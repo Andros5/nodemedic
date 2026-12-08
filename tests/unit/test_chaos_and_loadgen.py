@@ -67,3 +67,48 @@ def test_campaign_policy_overrides_keep_other_keys_and_add_missing_ones():
     assert policy.node_backoff_seconds == 0
     assert policy.capacity_floor == 1
     assert not policy.paused
+
+
+class _FakeCore:
+    """Just enough of CoreV1Api for the policy save/restore round trip."""
+
+    def __init__(self, text: str) -> None:
+        from types import SimpleNamespace
+
+        self.cm = SimpleNamespace(
+            data={"policy.yaml": text}, metadata=SimpleNamespace(annotations=None)
+        )
+
+    def read_namespaced_config_map(self, name: str, namespace: str) -> object:
+        return self.cm
+
+    def patch_namespaced_config_map(self, name: str, namespace: str, body: dict) -> None:
+        notes = dict(self.cm.metadata.annotations or {})
+        for k, v in body.get("metadata", {}).get("annotations", {}).items():
+            if v is None:
+                notes.pop(k, None)
+            else:
+                notes[k] = v
+        self.cm.metadata.annotations = notes or None
+        self.cm.data.update(body.get("data", {}))
+
+
+def test_restore_policy_round_trip_survives_a_dead_run() -> None:
+    from nodemedic.chaos.campaign import SAVED_POLICY_ANNOTATION, restore_policy
+
+    original = "rate-limit-per-hour: 6\nnode-backoff-seconds: 30\n"
+    core = _FakeCore(original)
+    assert restore_policy(core) is False  # nothing saved yet
+    # a run relaxes the policy and saves the original, then dies
+    core.patch_namespaced_config_map(
+        "x",
+        "y",
+        {
+            "metadata": {"annotations": {SAVED_POLICY_ANNOTATION: original}},
+            "data": {"policy.yaml": "rate-limit-per-hour: 600\n"},
+        },
+    )
+    assert restore_policy(core) is True
+    assert core.cm.data["policy.yaml"] == original
+    assert not (core.cm.metadata.annotations or {}).get(SAVED_POLICY_ANNOTATION)
+    assert restore_policy(core) is False  # idempotent

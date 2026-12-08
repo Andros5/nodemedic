@@ -20,6 +20,9 @@ on:
       copilot_model:
         description: Ollama model for the copilot replay
         default: qwen3.5:2b
+      inference:
+        description: stub (default; a 2-CPU runner cannot serve the real model inside T) or llamacpp
+        default: stub
 
 permissions:
   contents: write  # pushes the footage to a demo-footage/* branch
@@ -42,7 +45,11 @@ jobs:
         with:
           profile: lite
           copilot-mode: baseline-only
-          load-rate: "0.25"  # two CPUs: see campaign.yml
+          # On a 2-CPU runner llama.cpp answers in ~30 s against T = 4 s, so the SLO panels
+          # would read 100% errors before any fault. The stub serves the same API in ~1 s,
+          # which leaves the drain as the only thing that can hurt the SLI.
+          inference-engine: ${{ inputs.inference || 'stub' }}
+          load-rate: ${{ (inputs.inference || 'stub') == 'stub' && '2' || '0.25' }}
       - name: install Chromium for Playwright
         run: uv run --with playwright==1.65.3 playwright install --with-deps chromium
       - name: let the platform settle (5 min, no faults)

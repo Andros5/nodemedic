@@ -22,6 +22,10 @@ rules:
   - apiGroups: [""]
     resources: [events]
     verbs: [create]
+  # Attributes CPU pressure to a pod (noisy neighbour vs the service's own load).
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

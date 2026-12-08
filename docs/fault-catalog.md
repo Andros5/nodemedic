@@ -13,7 +13,7 @@ metric names follow [dcgm-exporter](https://docs.nvidia.com/datacenter/dcgm/late
 | `thermal` cooling failure | simulated | `DCGM_FI_DEV_GPU_TEMP` > 90 °C, thermal violation | SimGPUDegraded (ThermalThrottle) | FullCycle | `gpu_thermal` |
 | `xid-13` application fault | simulated | one Xid 13, all else normal | none (Event only) | **no action** | `application_fault` |
 | `net-degraded` slow interconnect | real `tc netem` on the node's eth0 (sim fallback where the kernel lacks netem) | collective check RTT/bandwidth to peers | SimInterconnectDegraded (CollectiveBandwidthLow) | FullCycle (reset removes the qdisc) | `network_degraded` |
-| `cpu-pressure` noisy neighbour | real CPU-bound pod `tenant-batch/batch-trainer-*` pinned to the node | node cgroup PSI or CFS throttling, LLM latency on that node | SimNodePressure (CPUPressure) | FullCycle (the drain evicts the hog) | `cpu_noisy_neighbor` |
+| `cpu-pressure` noisy neighbour | real CPU-bound pod `tenant-batch/batch-trainer-*` pinned to the node | node cgroup PSI or CFS throttling **and** a non-protected pod using ≥ 0.5 cores (named in the condition), LLM latency on that node | SimNodePressure (CPUPressure) | FullCycle (the drain evicts the hog) | `cpu_noisy_neighbor` |
 | `kubelet-down` node agent lost | real `systemctl stop kubelet` in the node container | `Ready=Unknown`, agent reports kubelet down | Ready (NodeStatusUnknown) | SkipDrain (reset restarts kubelet) | `kubelet_down` |
 
 Any fault can be made **persistent** (`--persistent`): it survives resets, which is how a

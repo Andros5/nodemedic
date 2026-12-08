@@ -9,7 +9,9 @@ node's cgroup cpu.pressure is the per-node signal.
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
+import time
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -104,3 +106,83 @@ def clear_qdisc(dev: str = "eth0") -> bool:
     except (OSError, subprocess.TimeoutExpired):
         return False
     return True
+
+
+# --- per-pod CPU attribution ----------------------------------------------------------------
+# A busy node is not a faulty node: the protected service saturating its own node is a
+# capacity problem, and draining it just moves the load (ping-pong, seen in CI). The
+# noisy-neighbour signal therefore needs pressure AND a pod outside the protected
+# namespaces burning CPU.
+
+
+def _pod_dir_names(uid: str) -> tuple[str, ...]:
+    under = uid.replace("-", "_")
+    return (f"pod{uid}", f"pod{under}.slice")
+
+
+def _pod_usage_ns(path: Path) -> int | None:
+    """Cumulative CPU time of one pod cgroup, in ns (cgroup v2 cpu.stat or v1 cpuacct)."""
+    try:
+        for line in (path / "cpu.stat").read_text().splitlines():
+            key, _, value = line.partition(" ")
+            if key == "usage_usec":
+                return int(value) * 1000
+    except OSError:
+        pass
+    try:
+        return int((path / "cpuacct.usage").read_text().strip())
+    except (OSError, ValueError):
+        return None
+
+
+class PodCpuProbe:
+    """CPU cores used per pod since the last read, from the node's pod cgroups."""
+
+    def __init__(self, root: Path = NODE_ROOT, max_depth: int = 6) -> None:
+        base = root / "sys/fs/cgroup"
+        self.trees = [base, base / "cpuacct", base / "cpu,cpuacct"]
+        self.max_depth = max_depth
+        self._paths: dict[str, Path] = {}
+        self._prev: dict[str, tuple[int, float]] = {}
+
+    @property
+    def visible(self) -> bool:
+        """True once at least one pod cgroup has been found on this node."""
+        return bool(self._paths)
+
+    def _find(self, uid: str) -> Path | None:
+        if uid in self._paths and self._paths[uid].exists():
+            return self._paths[uid]
+        names = _pod_dir_names(uid)
+        for tree in self.trees:
+            if not tree.is_dir():
+                continue
+            start_depth = len(tree.parts)
+            for dirpath, dirnames, _ in os.walk(tree):
+                if len(Path(dirpath).parts) - start_depth >= self.max_depth:
+                    dirnames[:] = []
+                    continue
+                for name in dirnames:
+                    if name.endswith(names):
+                        found = Path(dirpath) / name
+                        if _pod_usage_ns(found) is not None:
+                            self._paths[uid] = found
+                            return found
+        return None
+
+    def read(self, pods: dict[str, str], now: float | None = None) -> dict[str, float]:
+        """``pods`` maps pod UID to a display key; returns key -> cores used since last read."""
+        now = time.monotonic() if now is None else now
+        out: dict[str, float] = {}
+        for uid, key in pods.items():
+            path = self._find(uid)
+            usage = _pod_usage_ns(path) if path else None
+            if usage is None:
+                continue
+            prev = self._prev.get(uid)
+            self._prev[uid] = (usage, now)
+            if prev and now > prev[1]:
+                out[key] = max(0.0, (usage - prev[0]) / 1e9 / (now - prev[1]))
+        for uid in set(self._prev) - set(pods):
+            del self._prev[uid]
+        return out

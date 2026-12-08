@@ -166,3 +166,46 @@ def test_pressure_probe_falls_back_to_cgroup_v1_cpu_stat(tmp_path):
     stat.write_text("nr_periods 200\nnr_throttled 90\n")
     assert probe.read() == 80.0
     assert probe.source == "cpu.stat"
+
+
+def test_pressure_from_the_protected_service_alone_is_not_a_fault():
+    # Regression (CI): llama.cpp saturating its own node made both nodes ping-pong.
+    load_only = NodeSignals(cpu_pressure_pct=80.0, attribution=True, neighbor=None)
+    result, _ = run([], ticks=6, signals=load_only)
+    assert not result.conditions[ConditionType.NODE_PRESSURE].status
+
+
+def test_pressure_with_a_noisy_neighbour_is_a_fault():
+    noisy = NodeSignals(
+        cpu_pressure_pct=80.0,
+        attribution=True,
+        neighbor="tenant-batch/batch-trainer-1",
+        neighbor_cores=1.9,
+    )
+    result, _ = run([], ticks=6, signals=noisy)
+    state = result.conditions[ConditionType.NODE_PRESSURE]
+    assert state.status
+    assert "tenant-batch/batch-trainer-1" in state.message
+
+
+def test_pod_cpu_probe_reads_v2_and_v1_pod_cgroups(tmp_path):
+    from nodemedic.agent.node_probes import PodCpuProbe
+
+    v2 = (
+        tmp_path
+        / "sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice"
+        / "kubelet-kubepods-burstable-podaaaa_bbbb.slice"
+    )
+    v2.mkdir(parents=True)
+    v1 = tmp_path / "sys/fs/cgroup/cpuacct/kubepods/besteffort/podcccc-dddd"
+    v1.mkdir(parents=True)
+    (v2 / "cpu.stat").write_text("usage_usec 1000000\n")
+    (v1 / "cpuacct.usage").write_text("0\n")
+    probe = PodCpuProbe(root=tmp_path)
+    pods = {"aaaa-bbbb": "inference/llm", "cccc-dddd": "tenant-batch/hog", "eeee": "gone/pod"}
+    assert probe.read(pods, now=0.0) == {}
+    assert probe.visible
+    (v2 / "cpu.stat").write_text("usage_usec 1500000\n")  # +0.5 s CPU
+    (v1 / "cpuacct.usage").write_text("4000000000\n")  # +4 s CPU
+    usage = probe.read(pods, now=2.0)
+    assert usage == {"inference/llm": 0.25, "tenant-batch/hog": 2.0}

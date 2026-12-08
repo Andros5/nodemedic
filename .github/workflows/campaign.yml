@@ -75,7 +75,8 @@ jobs:
           ollama pull "${{ inputs.copilot_model }}"
       - name: replay the evidence packs through the model
         if: always()
-        timeout-minutes: 100
+        # ~2 min per pack on two CPUs; what is left over can be finished with replay.yml.
+        timeout-minutes: 140
         env:
           COPILOT_LLM_BASE_URL: http://localhost:11434/v1
           COPILOT_LLM_MODEL: ${{ inputs.copilot_model }}

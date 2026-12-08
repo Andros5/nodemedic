@@ -106,6 +106,9 @@ def campaign_run(
     prometheus_url: str = typer.Option("http://localhost:30090"),
     only: list[FaultType] = ONLY_OPTION,
     cooldown: float = typer.Option(20.0),
+    sli_gate: float = typer.Option(
+        0.05, help="Wait for the 1-min SLI error ratio to drop under this (1 = off)."
+    ),
 ) -> None:
     """Run a seeded, stratified campaign and write eval/ledger/<name>.jsonl."""
     import logging
@@ -125,6 +128,7 @@ def campaign_run(
         prometheus_url=prometheus_url,
         faults=only or None,
         cooldown_s=cooldown,
+        sli_gate=sli_gate,
     )
     path = Campaign(settings, injector=_injector()).run()
     typer.echo(f"ledger written to {path}")

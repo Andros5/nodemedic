@@ -82,6 +82,11 @@ class CampaignSettings:
     no_action_window_s: float = 75.0
     held_clear_after_s: float = 30.0
     cooldown_s: float = 20.0
+    # The next fault waits until the SLI error ratio over 1 min is under this. A small runner
+    # serving the model on two CPUs may never get there; 1.0 turns the gate off and the
+    # campaign then paces on cluster health alone.
+    sli_gate: float = 0.05
+    healthy_timeout_s: float = 600.0
     faults: list[FaultType] | None = None
     # Faults arrive ~25x faster than in a real fleet, so the rails that count history
     # (rate limit, per-node backoff, repeat offender) would turn the campaign into a test
@@ -167,13 +172,20 @@ class Campaign:
             if (o.get("status") or {}).get("phase") not in TERMINAL | {None}
         )
 
-    def cluster_healthy(self) -> bool:
+    def unhealthy_reason(self) -> str | None:
+        """Why the cluster is not ready for the next fault, or None when it is."""
         for raw in self.core.list_node(label_selector="nodemedic.io/gpu=true").items:
             state = node_state(raw)
-            if state.view.unschedulable or not state.ready or classify(state.view) is not None:
-                return False
+            name = raw.metadata.name
+            if state.view.unschedulable:
+                return f"{name} is cordoned"
+            if not state.ready:
+                return f"{name} is not Ready"
+            finding = classify(state.view)
+            if finding is not None:
+                return f"{name} still has {finding.fault_class}"
         if self.open_remediations():
-            return False
+            return "a remediation is still open"
         ready = self.core.list_namespaced_pod(
             "inference", label_selector="app.kubernetes.io/name=llm-server"
         )
@@ -183,9 +195,17 @@ class Campaign:
             if p.status.phase == "Running"
             and all(c.ready for c in (p.status.container_statuses or []))
         ]
-        return len(replicas) >= 2
+        if len(replicas) < 2:
+            return f"{len(replicas)} of 2 llm-server replicas ready"
+        sli = self.sli_error_ratio()
+        if sli is not None and sli >= self.s.sli_gate:
+            return f"SLI error ratio {sli:.3f} over 1 min (gate {self.s.sli_gate})"
+        return None
 
-    def sli_ok(self) -> bool:
+    def cluster_healthy(self) -> bool:
+        return self.unhealthy_reason() is None
+
+    def sli_error_ratio(self) -> float | None:
         try:
             resp = self.http.get(
                 f"{self.s.prometheus_url}/api/v1/query",
@@ -193,10 +213,12 @@ class Campaign:
             )
             result = resp.json()["data"]["result"]
         except (httpx.HTTPError, KeyError, ValueError):
-            return True  # without Prometheus the runner falls back to cluster health only
-        if not result:
-            return True
-        return float(result[0]["value"][1]) < 0.05
+            return None  # without Prometheus the runner paces on cluster health only
+        return float(result[0]["value"][1]) if result else None
+
+    def sli_ok(self) -> bool:
+        sli = self.sli_error_ratio()
+        return sli is None or sli < self.s.sli_gate
 
     def wait(
         self, what: str, predicate: Callable[[], bool], timeout: float, every: float = 3.0
@@ -235,7 +257,8 @@ class Campaign:
 
     # --- one fault ----------------------------------------------------------------------
     def run_one(self, seq: int, fault: FaultType, node_alias: str) -> LedgerEntry:
-        self.wait("a healthy cluster", lambda: self.cluster_healthy() and self.sli_ok(), 600)
+        if not self.wait("a healthy cluster", self.cluster_healthy, self.s.healthy_timeout_s):
+            LOG.warning("injecting anyway: %s", self.unhealthy_reason())
         spec = self.injector.inject(node_alias, fault)
         entry = LedgerEntry(
             campaign=self.s.name,

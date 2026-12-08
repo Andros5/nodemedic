@@ -57,7 +57,10 @@ The 50-fault campaign (MTTR, availability, goodput, copilot vs rule-based baseli
 ## Quickstart
 
 Prerequisites: Docker, Terraform ≥ 1.9, kubectl, kind, [uv](https://docs.astral.sh/uv/),
-make. 8 GB of RAM is enough for the lite profile (give WSL2 5 GB). For the copilot, run
+make. The lite profile needs about 5 GB for Docker (WSL2 `memory=5GB`) on top of what the
+host itself uses: plan on 12 GB of RAM or more. On an 8 GB laptop with a browser open it
+swaps until the desktop freezes; use a Codespace (`PROFILE=full`) there. On Windows, run
+every command from Git Bash (with `make` on the PATH, e.g. `scoop install make`). For the copilot, run
 [Ollama](https://ollama.com) with `ollama pull qwen3.5:2b` (or set `copilot_mode=baseline-only`).
 
 ```bash

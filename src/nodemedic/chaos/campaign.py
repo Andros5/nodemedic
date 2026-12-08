@@ -1,0 +1,319 @@
+"""The campaign runner: inject N faults in a seeded, stratified order, one at a time.
+
+For each fault it waits for a healthy cluster, injects, waits for the remediation's terminal
+state and for the copilot's report, records the outcome next to the ground truth, clears the
+fault and cools down until the SLI is back to normal. It needs no keyboard.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import random
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import httpx
+from kubernetes import client
+
+from nodemedic.chaos.faults import Injector, expects_remediation
+from nodemedic.chaos.ledger import Ledger
+from nodemedic.common.constants import CRD_GROUP, CRD_PLURAL, CRD_VERSION
+from nodemedic.common.kube import iso, parse_ts
+from nodemedic.common.models import FAULT_TO_ROOT_CAUSE, FaultType, LedgerEntry
+from nodemedic.controller.convert import node_state
+from nodemedic.controller.decide import classify
+
+LOG = logging.getLogger(__name__)
+
+# Campaign runs per fault from the plan's fault catalog (50 in total).
+CATALOG_WEIGHTS: dict[FaultType, int] = {
+    FaultType.XID_79: 8,
+    FaultType.XID_48: 7,
+    FaultType.ECC_SBE_STORM: 6,
+    FaultType.THERMAL: 6,
+    FaultType.XID_13: 6,
+    FaultType.NET_DEGRADED: 6,
+    FaultType.CPU_PRESSURE: 6,
+    FaultType.KUBELET_DOWN: 5,
+}
+TERMINAL = {"Succeeded", "Failed", "Quarantined"}
+
+
+def schedule(count: int, seed: int, faults: list[FaultType] | None = None) -> list[FaultType]:
+    """Stratified: each fault keeps its catalog share, then a seeded shuffle."""
+    pool = faults or list(CATALOG_WEIGHTS)
+    weights = {f: CATALOG_WEIGHTS[f] for f in pool}
+    total = sum(weights.values())
+    plan: list[FaultType] = []
+    shares = {f: count * w / total for f, w in weights.items()}
+    for f, share in shares.items():
+        plan.extend([f] * int(share))
+    leftovers = sorted(shares, key=lambda f: (-(shares[f] - int(shares[f])), f.value))
+    for f in leftovers[: count - len(plan)]:
+        plan.append(f)
+    rng = random.Random(seed)
+    rng.shuffle(plan)
+    return plan
+
+
+@dataclass
+class CampaignSettings:
+    name: str
+    count: int
+    seed: int
+    ledger_dir: Path
+    copilot_url: str = "http://localhost:30082"
+    prometheus_url: str = "http://localhost:30090"
+    remediation_timeout_s: float = 420.0
+    report_timeout_s: float = 300.0
+    no_action_window_s: float = 75.0
+    held_clear_after_s: float = 30.0
+    cooldown_s: float = 20.0
+    faults: list[FaultType] | None = None
+
+
+class Campaign:
+    def __init__(
+        self,
+        settings: CampaignSettings,
+        injector: Injector | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.s = settings
+        self.injector = injector or Injector()
+        self.core = self.injector.core
+        self.custom = client.CustomObjectsApi()
+        self.sleep = sleep
+        self.ledger = Ledger(settings.ledger_dir / f"{settings.name}.jsonl")
+        self.http = httpx.Client(timeout=10.0)
+
+    # --- observations ------------------------------------------------------------------
+    def remediations(self, node: str, since: datetime) -> list[dict[str, Any]]:
+        items = self.custom.list_cluster_custom_object(CRD_GROUP, CRD_VERSION, CRD_PLURAL)
+        out = []
+        for obj in items.get("items", []):
+            created = parse_ts(obj["metadata"].get("creationTimestamp"))
+            if obj["spec"].get("nodeName") == node and created and created >= since:
+                out.append(obj)
+        return sorted(out, key=lambda o: o["metadata"]["creationTimestamp"])
+
+    def open_remediations(self) -> int:
+        items = self.custom.list_cluster_custom_object(CRD_GROUP, CRD_VERSION, CRD_PLURAL)
+        return sum(
+            1
+            for o in items.get("items", [])
+            if (o.get("status") or {}).get("phase") not in TERMINAL | {None}
+        )
+
+    def cluster_healthy(self) -> bool:
+        for raw in self.core.list_node(label_selector="nodemedic.io/gpu=true").items:
+            state = node_state(raw)
+            if state.view.unschedulable or not state.ready or classify(state.view) is not None:
+                return False
+        if self.open_remediations():
+            return False
+        ready = self.core.list_namespaced_pod(
+            "inference", label_selector="app.kubernetes.io/name=llm-server"
+        )
+        replicas = [
+            p
+            for p in ready.items
+            if p.status.phase == "Running"
+            and all(c.ready for c in (p.status.container_statuses or []))
+        ]
+        return len(replicas) >= 2
+
+    def sli_ok(self) -> bool:
+        try:
+            resp = self.http.get(
+                f"{self.s.prometheus_url}/api/v1/query",
+                params={"query": "nodemedic:llm_sli_error_ratio:rate1m"},
+            )
+            result = resp.json()["data"]["result"]
+        except (httpx.HTTPError, KeyError, ValueError):
+            return True  # without Prometheus the runner falls back to cluster health only
+        if not result:
+            return True
+        return float(result[0]["value"][1]) < 0.05
+
+    def wait(
+        self, what: str, predicate: Callable[[], bool], timeout: float, every: float = 3.0
+    ) -> bool:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                if predicate():
+                    return True
+            except Exception:
+                LOG.warning("while waiting for %s", what, exc_info=True)
+            self.sleep(every)
+        LOG.warning("timed out waiting for %s", what)
+        return False
+
+    def report_for(self, node: str, since: datetime) -> dict[str, Any] | None:
+        try:
+            resp = self.http.get(
+                f"{self.s.copilot_url}/incidents", params={"node": node, "since": iso(since)}
+            )
+            resp.raise_for_status()
+            items = resp.json()
+        except (httpx.HTTPError, ValueError):
+            return None
+        return items[0] if items else None
+
+    # --- one fault ----------------------------------------------------------------------
+    def run_one(self, seq: int, fault: FaultType, node_alias: str) -> LedgerEntry:
+        self.wait("a healthy cluster", lambda: self.cluster_healthy() and self.sli_ok(), 600)
+        spec = self.injector.inject(node_alias, fault)
+        entry = LedgerEntry(
+            campaign=self.s.name,
+            seq=seq,
+            fault_id=spec.id,
+            fault=fault,
+            node=spec.node,
+            node_alias=node_alias,
+            injected_at=spec.injected_at,
+            expected_label=FAULT_TO_ROOT_CAUSE[fault],
+            expects_remediation=expects_remediation(fault),
+            mode=spec.mode,
+        )
+        self.ledger.append(entry)
+        outcome: dict[str, Any] = {}
+        if entry.expects_remediation:
+            nrm = self._follow_remediation(spec.node, spec.injected_at, fault, spec.id)
+            outcome.update(nrm)
+        else:
+            self.sleep(self.s.no_action_window_s)
+            outcome["remediation"] = None
+            outcome["false_positive"] = bool(self.remediations(spec.node, spec.injected_at))
+        report = None
+        if self.wait(
+            "the copilot report",
+            lambda: self.report_for(spec.node, spec.injected_at) is not None,
+            self.s.report_timeout_s,
+            every=5.0,
+        ):
+            report = self.report_for(spec.node, spec.injected_at)
+        if report:
+            outcome["report"] = {
+                "id": report.get("id"),
+                "label": report.get("root_cause_label"),
+                "baseline_label": report.get("baseline_label"),
+                "affected_node": report.get("affected_node"),
+                "source": report.get("source"),
+                "citations_valid": report.get("citations_valid"),
+                "cited_ids": report.get("cited_ids"),
+                "relevant_citations": report.get("relevant_citations"),
+                "latency_s": report.get("latency_s"),
+                "tokens": report.get("tokens"),
+            }
+        self.injector.clear(spec)
+        entry = entry.model_copy(update={"cleared_at": datetime.now(UTC), "outcome": outcome})
+        self.ledger.rewrite(
+            [e if e.fault_id != entry.fault_id else entry for e in self.ledger.entries()]
+        )
+        self.sleep(self.s.cooldown_s)
+        return entry
+
+    def _follow_remediation(
+        self, node: str, since: datetime, fault: FaultType, fault_id: str
+    ) -> dict[str, Any]:
+        found: dict[str, Any] = {}
+        held_since: float | None = None
+
+        def done() -> bool:
+            nonlocal held_since
+            items = self.remediations(node, since)
+            if not items:
+                return False
+            obj = items[-1]
+            phase = (obj.get("status") or {}).get("phase")
+            found["obj"] = obj
+            if phase == "Held":
+                held_since = held_since or time.monotonic()
+                if time.monotonic() - held_since > self.s.held_clear_after_s:
+                    # The storm subsides (the runner clears the fault); the node should return.
+                    self.injector._forget(fault_id)
+                return False
+            return phase in TERMINAL
+
+        self.wait(f"remediation of {node}", done, self.s.remediation_timeout_s, every=2.0)
+        obj = found.get("obj")
+        if obj is None:
+            return {"remediation": None, "missed": True}
+        status = obj.get("status") or {}
+        detected = parse_ts(obj["spec"].get("detectedAt"))
+        completed = parse_ts(status.get("completedAt"))
+        return {
+            "remediation": obj["metadata"]["name"],
+            "plan": obj["spec"].get("plan"),
+            "fault_class": obj["spec"].get("faultClass"),
+            "phase": status.get("phase"),
+            "detected_at": iso(detected) if detected else None,
+            "completed_at": iso(completed) if completed else None,
+            "time_to_detect_s": (detected - since).total_seconds() if detected else None,
+            "mttr_s": (completed - detected).total_seconds() if completed and detected else None,
+            "phase_timestamps": status.get("phaseTimestamps"),
+        }
+
+    # --- the whole campaign -------------------------------------------------------------
+    def run(self) -> Path:
+        nodes = [n.alias for n in self.injector.gpu_nodes()]
+        if not nodes:
+            raise RuntimeError("no GPU nodes found")
+        order = schedule(self.s.count, self.s.seed, self.s.faults)
+        rng = random.Random(self.s.seed + 1)
+        started = datetime.now(UTC)
+        LOG.info("campaign %s: %d faults over %s", self.s.name, len(order), nodes)
+        for seq, fault in enumerate(order, start=1):
+            node = rng.choice(nodes)
+            LOG.info("[%d/%d] %s on %s", seq, len(order), fault.value, node)
+            try:
+                self.run_one(seq, fault, node)
+            except Exception:
+                LOG.exception("fault %d failed; clearing and continuing", seq)
+                self.injector.clear_all()
+        finished = datetime.now(UTC)
+        meta = {
+            "campaign": self.s.name,
+            "seed": self.s.seed,
+            "count": len(order),
+            "started_at": iso(started),
+            "finished_at": iso(finished),
+            "nodes": nodes,
+            "prometheus": self.prometheus_summary(started, finished),
+        }
+        meta_path = self.s.ledger_dir / f"{self.s.name}.meta.json"
+        meta_path.write_text(json.dumps(meta, indent=2))
+        return self.ledger.path
+
+    def prometheus_summary(self, start: datetime, end: datetime) -> dict[str, float | None]:
+        window = f"{max(60, int((end - start).total_seconds()))}s"
+        queries = {
+            "availability": f"sum(increase(nodemedic_llm_requests_good_total[{window}])) / "
+            f"sum(increase(nodemedic_llm_requests_total[{window}]))",
+            "success_ratio": f'sum(increase(nodemedic_llm_requests_total{{outcome="success"}}'
+            f"[{window}])) / sum(increase(nodemedic_llm_requests_total[{window}]))",
+            "service_goodput": f'sum(increase(nodemedic_llm_tokens_total{{slo="good"}}'
+            f"[{window}])) / sum(increase(nodemedic_llm_tokens_total[{window}]))",
+            "requests": f"sum(increase(nodemedic_llm_requests_total[{window}]))",
+            "p95_latency_s": f"histogram_quantile(0.95, sum by (le) (increase("
+            f"nodemedic_llm_request_duration_seconds_bucket[{window}])))",
+        }
+        out: dict[str, float | None] = {}
+        for key, query in queries.items():
+            try:
+                resp = self.http.get(
+                    f"{self.s.prometheus_url}/api/v1/query",
+                    params={"query": query, "time": end.timestamp()},
+                )
+                result = resp.json()["data"]["result"]
+                out[key] = float(result[0]["value"][1]) if result else None
+            except (httpx.HTTPError, KeyError, ValueError, IndexError):
+                out[key] = None
+        return out

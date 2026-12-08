@@ -1,0 +1,48 @@
+{{- if .Values.loadgen.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  labels:
+    app.kubernetes.io/name: loadgen
+    app.kubernetes.io/part-of: nodemedic
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loadgen
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: loadgen
+        app.kubernetes.io/part-of: nodemedic
+    spec:
+      nodeSelector:
+        {{- toYaml .Values.systemNodeSelector | nindent 8 }}
+      tolerations:
+        {{- toYaml .Values.systemTolerations | nindent 8 }}
+      containers:
+        - name: loadgen
+          image: {{ .Values.loadgen.image.repository }}:{{ .Values.loadgen.image.tag }}
+          imagePullPolicy: {{ .Values.loadgen.image.pullPolicy }}
+          args: [loadgen]
+          env:
+            - name: LLM_URL
+              value: http://llm-server.{{ .Release.Namespace }}:8080
+            - name: LOAD_RATE
+              value: {{ .Values.loadgen.rate | quote }}
+            - name: LOAD_MAX_TOKENS
+              value: {{ .Values.loadgen.maxTokens | quote }}
+            - name: SLO_LATENCY_THRESHOLD_SECONDS
+              value: {{ .Values.loadgen.sloThresholdSeconds | quote }}
+          ports:
+            - name: metrics
+              containerPort: 9403
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            {{- toYaml .Values.loadgen.resources | nindent 12 }}
+{{- end }}

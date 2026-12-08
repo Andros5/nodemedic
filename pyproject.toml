@@ -1,0 +1,100 @@
+[project]
+name = "nodemedic"
+version = "1.0.0"
+description = "A self-healing GPU cluster simulator on Kubernetes: health agent, remediation controller, LLM SLO and an AI incident copilot."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.13"
+authors = [{ name = "Andrés Rubio Ramos" }]
+dependencies = [
+    "kopf>=1.45.2,<2",
+    "kubernetes>=33.1.0",
+    "fastapi>=0.120",
+    "uvicorn>=0.38",
+    "httpx>=0.28",
+    "prometheus-client>=0.23",
+    "pydantic>=2.12",
+    "typer>=0.20",
+    "openai>=2.8",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+nodemedic = "nodemedic.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "hypothesis>=6.148",
+    "ruff>=0.14",
+    "mypy>=1.18",
+    "types-PyYAML",
+    "pre-commit>=4.4",
+    "matplotlib>=3.10",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nodemedic"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests", "eval"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PTH", "C4", "PLE", "PLW", "TRY", "C90"]
+ignore = ["TRY003", "TRY300", "RUF012", "PLW0603", "B008"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 25
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PTH", "RUF059"]
+
+[tool.mypy]
+python_version = "3.13"
+mypy_path = "src"
+packages = ["nodemedic"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+# Kubernetes I/O glue: the client models make every field Optional; the tests and e2e cover it.
+module = [
+    "nodemedic.agent.main",
+    "nodemedic.chaos.*",
+    "nodemedic.copilot.collect",
+    "nodemedic.copilot.api",
+]
+disable_error_code = ["union-attr", "arg-type", "attr-defined", "misc", "return-value", "no-untyped-call"]
+
+[[tool.mypy.overrides]]
+module = [
+    "nodemedic.controller.decide",
+    "nodemedic.controller.state_machine",
+    "nodemedic.controller.drain",
+    "nodemedic.controller.model",
+    "nodemedic.controller.policy",
+    "nodemedic.common.models",
+]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-q"
+markers = ["e2e: needs a live kind cluster (make e2e)"]
+
+[tool.coverage.run]
+branch = true
+source = ["nodemedic"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

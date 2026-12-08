@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+build/
+*.egg-info/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform/**/nodemedic-config
+*.kubeconfig
+
+# Local artefacts
+eval/ledger/*.jsonl
+!eval/ledger/.gitkeep
+eval/runs/
+.env
+.DS_Store

@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-server
+  labels:
+    app.kubernetes.io/name: llm-server
+    app.kubernetes.io/part-of: nodemedic
+spec:
+  replicas: {{ .Values.llm.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: llm-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: llm-server
+        app.kubernetes.io/part-of: nodemedic
+    spec:
+      nodeSelector:
+        nodemedic.io/gpu: "true"
+      tolerations:
+        - key: nodemedic.io/gpu
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: {{ .Values.llm.unreachableTolerationSeconds }}
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: {{ .Values.llm.unreachableTolerationSeconds }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: llm-server
+      terminationGracePeriodSeconds: 15
+      containers:
+        - name: server
+          {{- if eq .Values.engine "stub" }}
+          image: {{ .Values.stub.image.repository }}:{{ .Values.stub.image.tag }}
+          imagePullPolicy: {{ .Values.stub.image.pullPolicy }}
+          args: [stub-llm, --port, "8080"]
+          env:
+            - name: STUB_TOKEN_DELAY_SECONDS
+              value: {{ .Values.stub.tokenDelaySeconds | quote }}
+            - name: STUB_TTFT_SECONDS
+              value: {{ .Values.stub.ttftSeconds | quote }}
+          {{- else }}
+          image: {{ .Values.llm.image.repository }}:{{ .Values.llm.image.tag }}
+          imagePullPolicy: {{ .Values.llm.image.pullPolicy }}
+          env:
+            - name: LLAMA_ARG_N_PARALLEL
+              value: {{ .Values.llm.parallel | quote }}
+            - name: LLAMA_ARG_THREADS
+              value: {{ .Values.llm.threads | quote }}
+            - name: LLAMA_ARG_CTX_SIZE
+              value: {{ .Values.llm.ctxSize | quote }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 3
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            # Let endpoints drop this pod before the server stops (no shell needed).
+            preStop:
+              sleep:
+                seconds: 5
+          resources:
+            {{- toYaml .Values.llm.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-server
+  labels:
+    app.kubernetes.io/name: llm-server
+spec:
+  selector:
+    app.kubernetes.io/name: llm-server
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: llm-server
+spec:
+  minAvailable: {{ .Values.llm.pdbMinAvailable }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: llm-server

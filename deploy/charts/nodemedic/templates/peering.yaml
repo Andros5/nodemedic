@@ -1,0 +1,5 @@
+# kopf peering object: with it, only one controller replica is active at a time.
+apiVersion: kopf.dev/v1
+kind: ClusterKopfPeering
+metadata:
+  name: nodemedic

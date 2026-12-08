@@ -1,0 +1,6 @@
+apiVersion: v2
+name: inference
+description: The LLM inference service (llama.cpp, 2 replicas across GPU nodes, PDB) and its open-loop load generator.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

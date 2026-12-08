@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nodemedic
+description: NodeMedic agent (DaemonSet), remediation controller, incident copilot, RBAC and policy.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

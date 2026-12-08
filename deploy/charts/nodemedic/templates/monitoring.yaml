@@ -1,0 +1,52 @@
+{{- if .Values.monitoring.podMonitors }}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: nodemedic-agent
+  labels:
+    {{- include "nodemedic.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nodemedic
+      app.kubernetes.io/component: agent
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 15s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_node_name]
+          targetLabel: node
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: nodemedic-controller
+  labels:
+    {{- include "nodemedic.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nodemedic
+      app.kubernetes.io/component: controller
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 15s
+{{- if .Values.copilot.enabled }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: nodemedic-copilot
+  labels:
+    {{- include "nodemedic.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nodemedic
+      app.kubernetes.io/component: copilot
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics/
+      interval: 30s
+{{- end }}
+{{- end }}

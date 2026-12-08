@@ -1,0 +1,51 @@
+# llamacpp: the real server with Qwen2.5-0.5B baked in. stub: a fake OpenAI-compatible server
+# from the nodemedic image (for machines that cannot download the model).
+engine: llamacpp
+
+llm:
+  image:
+    repository: nodemedic-llm
+    tag: dev
+    pullPolicy: IfNotPresent
+  replicas: 2
+  parallel: 2
+  threads: 2
+  ctxSize: 2048
+  resources:
+    requests: {cpu: 500m, memory: 640Mi}
+    limits: {memory: 1200Mi}
+  # Pods leave an unreachable node fast instead of after the default 300 s.
+  unreachableTolerationSeconds: 30
+  pdbMinAvailable: 1
+
+stub:
+  image:
+    repository: nodemedic
+    tag: dev
+    pullPolicy: IfNotPresent
+  tokenDelaySeconds: 0.02
+  ttftSeconds: 0.08
+
+loadgen:
+  enabled: true
+  image:
+    repository: nodemedic
+    tag: dev
+    pullPolicy: IfNotPresent
+  rate: 2
+  maxTokens: 48
+  # SLO latency threshold T, about 1.5 x the measured baseline P95 (docs/slo.md).
+  sloThresholdSeconds: 4.0
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {memory: 256Mi}
+
+systemNodeSelector:
+  nodemedic.io/pool: system
+systemTolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+monitoring:
+  podMonitors: true

@@ -20,10 +20,23 @@ Error budget = 1 − 0.99 = 1% of requests per hour (about 72 requests at 2 req/
 
 ## T, the latency threshold
 
-T = 1.5 × the P95 latency measured over 10 minutes with no faults. The chart default is
-**4.0 s** (`loadgen.sloThresholdSeconds`), a provisional value for Qwen2.5-0.5B on two
-CPU cores with 2 parallel slots. The campaign workflow measures a 10-minute baseline before
-injecting anything; if its P95 × 1.5 differs, update the value and this page.
+T = 1.5 × the P95 latency measured with no faults. The chart default is **4.0 s**
+(`loadgen.sloThresholdSeconds`), a provisional value for Qwen2.5-0.5B on two CPU cores
+with 2 parallel slots at 2 requests/s.
+
+Every campaign records the fault-free baseline: the 5 minutes before its first fault
+(`baseline_window_s`), with the P95 and the suggested T in the report's headline table.
+To calibrate the demo profile, use a campaign on the machine that runs the demo (at its
+real load), or let a healthy cluster run for 10 minutes and ask Prometheus directly:
+
+```promql
+histogram_quantile(0.95, sum by (le) (increase(nodemedic_llm_request_duration_seconds_bucket[10m])))
+```
+
+Multiply by 1.5, round up to the next half second, set `loadgen.sloThresholdSeconds` in
+`deploy/charts/inference/values.yaml`, and update this page. A CI campaign's baseline is
+measured at 0.25 requests/s on a 2-CPU runner (ADR 0019), so it is a lower bound for the
+demo's T, not a replacement for it.
 
 ## Burn-rate alerts
 

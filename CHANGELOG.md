@@ -29,5 +29,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
   one node, with earlier episodes closed at a recovery (ADR 0018).
 - Campaign safety: the original policy is saved on the ConfigMap before a campaign relaxes
   it, and `nodemedic chaos campaign restore-policy` puts it back after a killed run.
+- Campaign evidence-pack replay: `nodemedic copilot-replay` runs saved packs through the
+  live prompt, schema and validator; `eval/analyze.py` overlays the answers (ADR 0019).
+- Fault-free baseline before every campaign (P95 latency and the suggested SLO threshold
+  T in the report); the SLI gate between faults is configurable (`--sli-gate`, 1 = off)
+  and the campaign logs why it is waiting.
+- Load generator rate as a Terraform variable and chart value (`load_rate`, default 2).
+- Copilot `reasoningEffort` setting, `none` by default, to turn off a model's thinking mode.
 - CI: lint, type checks, unit/property tests with a coverage gate, chart and Terraform
   validation, image build; e2e on kind; release to GHCR; the fault campaign workflow.

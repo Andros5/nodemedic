@@ -13,7 +13,7 @@ import random
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -87,6 +87,9 @@ class CampaignSettings:
     # campaign then paces on cluster health alone.
     sli_gate: float = 0.05
     healthy_timeout_s: float = 600.0
+    # Fault-free window just before the first injection, used to calibrate the SLO's T
+    # (1.5 x its P95 latency, docs/slo.md). 0 skips it.
+    baseline_window_s: float = 300.0
     faults: list[FaultType] | None = None
     # Faults arrive ~25x faster than in a real fleet, so the rails that count history
     # (rate limit, per-node backoff, repeat offender) would turn the campaign into a test
@@ -413,6 +416,7 @@ class Campaign:
         order = schedule(self.s.count, self.s.seed, self.s.faults)
         rng = random.Random(self.s.seed + 1)
         started = datetime.now(UTC)
+        baseline = self.baseline_summary(started)
         LOG.info("campaign %s: %d faults over %s", self.s.name, len(order), nodes)
         for seq, fault in enumerate(order, start=1):
             node = rng.choice(nodes)
@@ -432,10 +436,24 @@ class Campaign:
             "nodes": nodes,
             "policy_overrides": self.s.policy_overrides,
             "prometheus": self.prometheus_summary(started, finished),
+            "baseline": baseline,
         }
         meta_path = self.s.ledger_dir / f"{self.s.name}.meta.json"
         meta_path.write_text(json.dumps(meta, indent=2))
         return self.ledger.path
+
+    def baseline_summary(self, started: datetime) -> dict[str, float | None] | None:
+        """Latency and availability over the fault-free window before the first fault."""
+        if self.s.baseline_window_s <= 0:
+            return None
+        summary = self.prometheus_summary(
+            started - timedelta(seconds=self.s.baseline_window_s), started
+        )
+        p95 = summary.get("p95_latency_s")
+        summary["suggested_threshold_s"] = round(1.5 * p95, 2) if p95 is not None else None
+        summary["window_s"] = self.s.baseline_window_s
+        LOG.info("fault-free baseline: %s", summary)
+        return summary
 
     def prometheus_summary(self, start: datetime, end: datetime) -> dict[str, float | None]:
         window = f"{max(60, int((end - start).total_seconds()))}s"

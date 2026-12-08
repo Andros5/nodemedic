@@ -1,0 +1,86 @@
+name: demo-video
+
+# Records raw footage for the demo video: builds the lite cluster like e2e, lets it settle,
+# then scripts/demo/capture.py screenshots Grafana, Argo CD, Prometheus and the copilot
+# while one fault is injected and remediated. The copilot runs rules-only on the cluster;
+# its evidence pack is then replayed through the LLM after the cluster is gone (ADR 0019).
+# Output: the demo-footage artifact. About 40 minutes of runner time.
+on:
+  push:  # TEMP: lets the branch record before the workflow is on main
+    branches: [claude/project-thread-manbzt]
+    paths: [".github/workflows/demo-video.yml", "scripts/demo/**"]
+  workflow_dispatch:
+    inputs:
+      fault:
+        description: fault to inject
+        default: xid-79
+      node:
+        description: GPU node alias
+        default: gpu-2
+      copilot_model:
+        description: Ollama model for the copilot replay
+        default: qwen3.5:2b
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-video
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      FAULT: ${{ inputs.fault || 'xid-79' }}
+      NODE: ${{ inputs.node || 'gpu-2' }}
+      MODEL: ${{ inputs.copilot_model || 'qwen3.5:2b' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/cluster
+        with:
+          profile: lite
+          copilot-mode: baseline-only
+          load-rate: "0.25"  # two CPUs: see campaign.yml
+      - name: install Chromium for Playwright
+        run: uv run --with playwright==1.65.3 playwright install --with-deps chromium
+      - name: let the platform settle (5 min, no faults)
+        run: sleep 300
+      - name: record
+        timeout-minutes: 20
+        run: uv run --with playwright==1.65.3 python scripts/demo/capture.py --out demo-out --node "$NODE" --fault "$FAULT"
+      - name: save the evidence pack
+        if: always()
+        run: |
+          set -euo pipefail
+          pod=$(kubectl -n nodemedic get pod -l app.kubernetes.io/component=copilot -o name | head -1)
+          kubectl -n nodemedic cp "${pod#pod/}:/data/incidents" demo-out/packs
+          find demo-out/packs -name '*.md' -delete
+          ls demo-out/packs
+      - name: diagnostics
+        if: always()
+        run: ./scripts/diagnostics.sh demo-out/diag
+      - name: delete the cluster to free the CPUs for the model
+        if: always()
+        run: kind delete cluster --name nodemedic || true
+      - name: install Ollama and pull the copilot model
+        run: |
+          set -euo pipefail
+          curl -fsSL https://ollama.com/install.sh | sh
+          for i in $(seq 1 30); do curl -fs http://localhost:11434/api/version && break; sleep 2; done
+          ollama pull "$MODEL"
+      - name: replay the evidence pack through the model
+        timeout-minutes: 20
+        env:
+          COPILOT_LLM_BASE_URL: http://localhost:11434/v1
+          COPILOT_LLM_MODEL: ${{ inputs.copilot_model || 'qwen3.5:2b' }}
+          COPILOT_LLM_REASONING_EFFORT: none
+          COPILOT_LLM_TIMEOUT: "300"
+        run: uv run nodemedic copilot-replay --packs demo-out/packs --out demo-out/replay.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-footage
+          path: demo-out/
+          retention-days: 14

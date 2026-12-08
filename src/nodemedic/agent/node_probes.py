@@ -139,6 +139,8 @@ class PodCpuProbe:
     """CPU cores used per pod since the last read, from the node's pod cgroups."""
 
     def __init__(self, root: Path = NODE_ROOT, max_depth: int = 6) -> None:
+        self.pressure: dict[str, float] = {}
+        """key -> the pod's own CPU PSI ``some avg10`` (cgroup v2 only), from the last read."""
         base = root / "sys/fs/cgroup"
         self.trees = [base, base / "cpuacct", base / "cpu,cpuacct"]
         self.max_depth = max_depth
@@ -174,11 +176,18 @@ class PodCpuProbe:
         """``pods`` maps pod UID to a display key; returns key -> cores used since last read."""
         now = time.monotonic() if now is None else now
         out: dict[str, float] = {}
+        self.pressure = {}
         for uid, key in pods.items():
             path = self._find(uid)
             usage = _pod_usage_ns(path) if path else None
-            if usage is None:
+            if path is None or usage is None:
                 continue
+            try:
+                stalled = parse_pressure((path / "cpu.pressure").read_text())
+            except OSError:
+                stalled = None
+            if stalled is not None:
+                self.pressure[key] = stalled
             prev = self._prev.get(uid)
             self._prev[uid] = (usage, now)
             if prev and now > prev[1]:

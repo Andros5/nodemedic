@@ -221,3 +221,68 @@ def test_every_xid13_occurrence_is_reported_not_just_the_first():
     for t in range(6, 12):
         events += ev.evaluate(sim.sample(t, [first, second]), NodeSignals()).xid_events
     assert events == [(2, 13), (2, 13)]
+
+
+def test_pod_cpu_probe_reads_each_pods_own_pressure(tmp_path):
+    from nodemedic.agent.node_probes import PodCpuProbe
+
+    pod = tmp_path / "sys/fs/cgroup/kubepods.slice/kubepods-besteffort-podaaaa_bbbb.slice"
+    pod.mkdir(parents=True)
+    (pod / "cpu.stat").write_text("usage_usec 0\n")
+    (pod / "cpu.pressure").write_text(
+        "some avg10=92.50 avg60=80.00 avg300=40.00 total=1\n"
+        "full avg10=0.00 avg60=0 avg300=0 total=0\n"
+    )
+    probe = PodCpuProbe(root=tmp_path)
+    probe.read({"aaaa-bbbb": "tenant-batch/hog"}, now=0.0)
+    assert probe.pressure == {"tenant-batch/hog": 92.5}
+
+
+def test_a_starved_besteffort_hog_is_still_the_noisy_neighbour():
+    from nodemedic.agent.main import pick_neighbor
+
+    # The hog gets 0.05 cores (squeezed by a pod with requests) but waits for CPU 90% of the time.
+    usage = {"tenant-batch/hog": 0.05, "monitoring/exporter": 0.1}
+    stalls = {"tenant-batch/hog": 90.0, "monitoring/exporter": 2.0}
+    assert pick_neighbor(usage, stalls, 0.5, 50.0) == ("tenant-batch/hog", 0.05, True)
+    # Busy enough on its own: usage still wins.
+    assert pick_neighbor({"a/x": 1.2}, {}, 0.5, 50.0) == ("a/x", 1.2, True)
+    # Light and not waiting: nobody to blame.
+    assert pick_neighbor(usage, {"tenant-batch/hog": 10.0}, 0.5, 50.0) == (None, 0.1, True)
+
+
+def test_a_peer_that_never_answered_is_not_a_broken_link_yet():
+    from nodemedic.agent.collective import CollectiveResult, LinkResult, drop_unseen_peers
+
+    seen: set[str] = set()
+    peers = {"worker2", "worker3"}
+    boot = CollectiveResult(
+        (
+            LinkResult("worker2", None, None, True),
+            LinkResult("worker3", None, None, True),
+            LinkResult("kube-apiserver", 0.001, None, False),
+        )
+    )
+    assert drop_unseen_peers(boot, seen, peers).degraded_ratio == 0.0
+    up = CollectiveResult(
+        (
+            LinkResult("worker2", 0.001, 1.0, False),
+            LinkResult("worker3", None, None, True),
+            LinkResult("kube-apiserver", 0.001, None, False),
+        )
+    )
+    assert [link.peer for link in drop_unseen_peers(up, seen, peers).links] == [
+        "worker2",
+        "kube-apiserver",
+    ]
+    # Once seen, a timeout counts again.
+    later = CollectiveResult(
+        (
+            LinkResult("worker2", None, None, True),
+            LinkResult("kube-apiserver", 0.001, None, False),
+        )
+    )
+    assert drop_unseen_peers(later, seen, peers).degraded_ratio == 0.5
+    # Cut off from the start: the API server link still catches it.
+    cut = CollectiveResult((LinkResult("kube-apiserver", None, None, True),))
+    assert drop_unseen_peers(cut, set(), {"worker2"}).degraded_ratio == 1.0

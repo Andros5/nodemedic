@@ -84,7 +84,13 @@ def test_summary_and_markdown(tmp_path):
     ledger = tmp_path / "t.jsonl"
     ledger.write_text("\n".join(json.dumps(e) for e in entries))
     (tmp_path / "t.meta.json").write_text(
-        json.dumps({"seed": 1, "prometheus": {"availability": 0.995}})
+        json.dumps(
+            {
+                "seed": 1,
+                "prometheus": {"availability": 0.995},
+                "baseline": {"p95_latency_s": 2.4, "suggested_threshold_s": 3.6},
+            }
+        )
     )
 
     loaded, meta = analyze.load("t", tmp_path)
@@ -101,6 +107,7 @@ def test_summary_and_markdown(tmp_path):
     md = analyze.render(s)
     assert "2/3 (67%)" in md
     assert "99.50%" in md
+    assert "| Suggested SLO threshold T (1.5 x baseline P95) | 3.60 s |" in md
     assert "| app_error | network_degraded ✗ | 1 |" in md
 
 

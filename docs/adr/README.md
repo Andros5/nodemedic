@@ -20,3 +20,4 @@ Each record: context, decision, consequences, rejected alternatives.
 - [ADR 0016: The kill switch lives in a ConfigMap Argo CD does not revert](0016-the-kill-switch-lives-in-a-configmap-argo-cd-does-not-revert.md)
 - [ADR 0017: The agent runs privileged on the node](0017-the-agent-runs-privileged-on-the-node.md)
 - [ADR 0018: One incident per remediation, and episodes end at a recovery](0018-one-incident-per-remediation-and-episode-boundaries.md)
+- [ADR 0019: The CI campaign replays evidence packs through the model afterwards](0019-the-ci-campaign-replays-evidence-packs-through-the-model.md)

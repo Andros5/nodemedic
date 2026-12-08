@@ -1,0 +1,90 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.9.18"
+  HELM_VERSION: "v4.3.3"
+  TERRAFORM_VERSION: "1.17.3"
+  KUBECONFORM_VERSION: "v0.8.0"
+  PROMETHEUS_VERSION: "3.16.0"
+  TFLINT_VERSION: "v0.66.0"
+  HADOLINT_VERSION: "v2.16.1"
+
+jobs:
+  python:
+    name: python (ruff, mypy, pytest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv sync --all-groups --frozen
+      - run: uv run ruff check src tests eval scripts
+      - run: uv run ruff format --check src tests eval scripts
+      - run: uv run mypy src
+      - name: unit and property tests (coverage gate on the decision engine)
+        run: uv run pytest --cov=nodemedic --cov-report=term --cov-report=xml
+      - name: decide + state machine branch coverage >= 90%
+        run: >
+          uv run coverage report --fail-under=90
+          --include='src/nodemedic/controller/decide.py,src/nodemedic/controller/state_machine.py'
+      - name: dashboards are generated from scripts/gen_dashboards.py
+        run: |
+          uv run python scripts/gen_dashboards.py
+          git diff --exit-code deploy/platform/dashboards
+
+  platform:
+    name: platform (helm, kubeconform, terraform, promtool, hadolint)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: install kubeconform, promtool, tflint, hadolint
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/bin" && echo "$HOME/bin" >> "$GITHUB_PATH"
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz -C "$HOME/bin" kubeconform
+          curl -fsSL "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz" \
+            | tar xz --strip-components=1 -C "$HOME/bin" "prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool"
+          curl -fsSL "https://github.com/terraform-linters/tflint/releases/download/${TFLINT_VERSION}/tflint_linux_amd64.zip" -o /tmp/tflint.zip
+          unzip -q /tmp/tflint.zip -d "$HOME/bin"
+          curl -fsSL "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64" -o "$HOME/bin/hadolint"
+          chmod +x "$HOME/bin/"*
+      - run: LINT_STRICT=1 ./scripts/lint-k8s.sh
+
+  image:
+    name: image build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: nodemedic:ci
+          cache-from: type=gha,scope=nodemedic
+          cache-to: type=gha,mode=max,scope=nodemedic

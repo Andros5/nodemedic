@@ -1,0 +1,59 @@
+# SLO for the LLM service. SLI: a request is good if it succeeds and finishes under T
+# (nodemedic_llm_slo_threshold_seconds). Objective: 99% good over a rolling 1 h window
+# (demo profile). Burn-rate windows follow the SRE workbook's multiwindow pattern, scaled
+# from 30 days down to 1 hour: see docs/slo.md for the arithmetic.
+groups:
+  - name: nodemedic-slo.recording
+    interval: 15s
+    rules:
+      - record: nodemedic:slo_objective:ratio
+        expr: vector(0.99)
+      - record: nodemedic:sli_error:ratio_rate1m
+        expr: 1 - (sum(rate(nodemedic_llm_requests_good_total[1m])) / sum(rate(nodemedic_llm_requests_total[1m])))
+      - record: nodemedic:sli_error:ratio_rate5m
+        expr: 1 - (sum(rate(nodemedic_llm_requests_good_total[5m])) / sum(rate(nodemedic_llm_requests_total[5m])))
+      - record: nodemedic:sli_error:ratio_rate30m
+        expr: 1 - (sum(rate(nodemedic_llm_requests_good_total[30m])) / sum(rate(nodemedic_llm_requests_total[30m])))
+      - record: nodemedic:sli_error:ratio_rate1h
+        expr: 1 - (sum(rate(nodemedic_llm_requests_good_total[1h])) / sum(rate(nodemedic_llm_requests_total[1h])))
+      - record: nodemedic:slo_burn_rate:1m
+        expr: nodemedic:sli_error:ratio_rate1m / 0.01
+      - record: nodemedic:slo_burn_rate:5m
+        expr: nodemedic:sli_error:ratio_rate5m / 0.01
+      - record: nodemedic:slo_burn_rate:30m
+        expr: nodemedic:sli_error:ratio_rate30m / 0.01
+      - record: nodemedic:slo_burn_rate:1h
+        expr: nodemedic:sli_error:ratio_rate1h / 0.01
+      - record: nodemedic:error_budget_remaining:ratio
+        expr: clamp_min(1 - nodemedic:sli_error:ratio_rate1h / 0.01, -1)
+      # Service goodput: tokens from SLO-compliant requests over all tokens.
+      - record: nodemedic:service_goodput:ratio_rate5m
+        expr: sum(rate(nodemedic_llm_tokens_total{slo="good"}[5m])) / sum(rate(nodemedic_llm_tokens_total[5m]))
+      # Fleet goodput: healthy, schedulable GPU nodes over provisioned GPU nodes.
+      - record: nodemedic:fleet_goodput:ratio
+        expr: sum(nodemedic_node_state{state="healthy"}) / sum(nodemedic_node_state)
+
+  - name: nodemedic-slo.alerts
+    rules:
+      - alert: LLMErrorBudgetFastBurn
+        # 14.4x burns the whole 1 h budget in ~4 min: page.
+        expr: nodemedic:slo_burn_rate:5m > 14.4 and nodemedic:slo_burn_rate:1m > 14.4
+        for: 1m
+        labels:
+          severity: page
+          slo: llm-latency
+        annotations:
+          summary: LLM service is burning its error budget fast ({{ $value | humanize }}x)
+          description: More than 14.4% of requests failed or were slower than T over the last 5 min and 1 min.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#llmerrorbudgetfastburn
+      - alert: LLMErrorBudgetSlowBurn
+        # 3x burns the budget in 20 min: a ticket, not a page.
+        expr: nodemedic:slo_burn_rate:30m > 3 and nodemedic:slo_burn_rate:5m > 3
+        for: 5m
+        labels:
+          severity: ticket
+          slo: llm-latency
+        annotations:
+          summary: LLM service is burning its error budget ({{ $value | humanize }}x over 30 min)
+          description: More than 3% of requests failed or were slower than T over 30 min and 5 min.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#llmerrorbudgetslowburn

@@ -55,6 +55,8 @@ max-complexity = 25
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PTH", "RUF059"]
+"scripts/gen_dashboards.py" = ["E501"]
+"eval/analyze.py" = ["E501"]  # Markdown table rows  # PromQL strings read better unbroken
 
 [tool.mypy]
 python_version = "3.13"

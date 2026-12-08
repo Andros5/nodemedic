@@ -16,7 +16,7 @@ step() { echo; echo "== $*"; }
 
 if have helm; then
   step "helm lint + kubeconform"
-  for chart in deploy/charts/*/; do
+  for chart in deploy/charts/*/ deploy/platform/ deploy/apps/ terraform/02-bootstrap/root-app/; do
     helm lint --quiet "$chart" || fail=1
     for values in "$chart"values-*.yaml; do
       [[ -e "$values" ]] || continue
@@ -24,7 +24,7 @@ if have helm; then
     done
   done
   if have kubeconform; then
-    for chart in deploy/charts/*/; do
+    for chart in deploy/charts/*/ deploy/platform/ deploy/apps/; do
       helm template ci "$chart" --namespace ci \
         | kubeconform -strict -summary -ignore-missing-schemas \
             -kubernetes-version "$K8S_VERSION" \

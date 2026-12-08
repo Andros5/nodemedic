@@ -1,0 +1,77 @@
+name: NodeMedic cluster
+description: kind cluster (Terraform stack 1), local images, Argo CD + root app at this commit (stack 2), then wait.
+inputs:
+  profile:
+    description: lite or full
+    default: lite
+  copilot-mode:
+    description: llm or baseline-only
+    default: baseline-only
+  copilot-llm-base-url:
+    description: OpenAI-compatible endpoint for the copilot
+    default: ""
+  copilot-llm-model:
+    description: model name for the copilot
+    default: qwen3.5:2b
+  inference-engine:
+    description: llamacpp or stub
+    default: llamacpp
+runs:
+  using: composite
+  steps:
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: "1.17.3"
+        terraform_wrapper: false
+    - uses: astral-sh/setup-uv@v7
+      with:
+        version: "0.9.18"
+        enable-cache: true
+    - shell: bash
+      run: uv sync --frozen
+    - name: build images
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker build -q -t nodemedic:dev .
+        if [[ "${{ inputs.inference-engine }}" == "llamacpp" ]]; then
+          docker build -q -t nodemedic-llm:dev images/llm-server
+        fi
+    - name: terraform stack 1 (kind)
+      shell: bash
+      run: |
+        set -euo pipefail
+        terraform -chdir=terraform/01-cluster init -input=false
+        terraform -chdir=terraform/01-cluster apply -input=false -auto-approve -var profile=${{ inputs.profile }}
+        echo "KUBECONFIG=$PWD/terraform/01-cluster/nodemedic-config" >> "$GITHUB_ENV"
+    - name: load images into kind
+      shell: bash
+      run: |
+        set -euo pipefail
+        go_kind="$(command -v kind || true)"
+        if [[ -z "$go_kind" ]]; then
+          sudo curl -fsSL -o /usr/local/bin/kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+          sudo chmod +x /usr/local/bin/kind
+        fi
+        images="nodemedic:dev"
+        if [[ "${{ inputs.inference-engine }}" == "llamacpp" ]]; then images="$images nodemedic-llm:dev"; fi
+        kind load docker-image $images --name nodemedic
+    - name: terraform stack 2 (Argo CD, root app at this commit)
+      shell: bash
+      env:
+        TF_VAR_github_token: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        base_url="${{ inputs.copilot-llm-base-url }}"
+        terraform -chdir=terraform/02-bootstrap init -input=false
+        terraform -chdir=terraform/02-bootstrap apply -input=false -auto-approve \
+          -var profile=${{ inputs.profile }} \
+          -var repo_url=https://github.com/${{ github.repository }}.git \
+          -var target_revision=${{ github.event.pull_request.head.sha || github.sha }} \
+          -var inference_engine=${{ inputs.inference-engine }} \
+          -var copilot_mode=${{ inputs.copilot-mode }} \
+          -var copilot_llm_model=${{ inputs.copilot-llm-model }} \
+          ${base_url:+-var copilot_llm_base_url=$base_url}
+    - name: wait for Argo CD and the workloads
+      shell: bash
+      run: TIMEOUT=1500 ./scripts/wait-ready.sh

@@ -105,6 +105,9 @@ prometheusOperator:
 prometheus-node-exporter:
   tolerations:
     - operator: Exists
+  # kind nodes' root is not a shared/slave mount, so the default rslave mount of / fails.
+  hostRootFsMount:
+    enabled: false
 
 # Control-plane components kind does not expose on reachable addresses.
 kubeEtcd: {enabled: false}

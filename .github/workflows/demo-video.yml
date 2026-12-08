@@ -6,9 +6,6 @@ name: demo-video
 # its evidence pack is then replayed through the LLM after the cluster is gone (ADR 0019).
 # Output: the demo-footage artifact. About 40 minutes of runner time.
 on:
-  push:  # TEMP: lets the branch record before the workflow is on main
-    branches: [claude/project-thread-manbzt]
-    paths: [".github/workflows/demo-video.yml", "scripts/demo/**", "src/nodemedic/copilot/replay.py"]
   workflow_dispatch:
     inputs:
       fault:

@@ -96,6 +96,27 @@ class CampaignSettings:
     )
 
 
+SAVED_POLICY_ANNOTATION = "nodemedic.io/policy-before-campaign"
+
+
+def restore_policy(core: client.CoreV1Api) -> bool:
+    """Put back the policy a campaign saved; returns True if there was one to restore."""
+    cm = core.read_namespaced_config_map(POLICY_CONFIGMAP, SYSTEM_NAMESPACE)
+    saved = (cm.metadata.annotations or {}).get(SAVED_POLICY_ANNOTATION)
+    if saved is None:
+        return False
+    core.patch_namespaced_config_map(
+        POLICY_CONFIGMAP,
+        SYSTEM_NAMESPACE,
+        {
+            "metadata": {"annotations": {SAVED_POLICY_ANNOTATION: None}},
+            "data": {"policy.yaml": saved},
+        },
+    )
+    LOG.info("policy restored from the campaign's saved copy")
+    return True
+
+
 def override_policy(text: str, overrides: dict[str, object]) -> str:
     """Return policy.yaml with the given dash-case keys set (added if missing)."""
     seen: set[str] = set()
@@ -313,25 +334,32 @@ class Campaign:
         )
 
     def apply_policy_overrides(self) -> str | None:
-        """Relax the history rails for the run; returns the original policy.yaml."""
+        """Relax the history rails for the run; returns the original policy.yaml.
+
+        The original is also saved in an annotation on the ConfigMap, so a campaign that
+        is killed can be undone with ``nodemedic chaos campaign restore-policy`` (and the
+        next campaign starts from the real policy, not from a relaxed leftover).
+        """
         if not self.s.policy_overrides:
             return None
+        restore_policy(self.core)  # a previous run that died left its overrides behind
         cm = self.core.read_namespaced_config_map(POLICY_CONFIGMAP, SYSTEM_NAMESPACE)
         original: str = (cm.data or {}).get("policy.yaml", "")
         relaxed = override_policy(original, self.s.policy_overrides)
         self.core.patch_namespaced_config_map(
-            POLICY_CONFIGMAP, SYSTEM_NAMESPACE, {"data": {"policy.yaml": relaxed}}
+            POLICY_CONFIGMAP,
+            SYSTEM_NAMESPACE,
+            {
+                "metadata": {"annotations": {SAVED_POLICY_ANNOTATION: original}},
+                "data": {"policy.yaml": relaxed},
+            },
         )
         LOG.info("campaign policy overrides: %s", self.s.policy_overrides)
         return original
 
     def restore_policy(self, original: str | None) -> None:
-        if original is None:
-            return
-        self.core.patch_namespaced_config_map(
-            POLICY_CONFIGMAP, SYSTEM_NAMESPACE, {"data": {"policy.yaml": original}}
-        )
-        LOG.info("policy restored")
+        if original is not None:
+            restore_policy(self.core)
 
     # --- the whole campaign -------------------------------------------------------------
     def run(self) -> Path:

@@ -88,6 +88,15 @@ def list_faults() -> None:
         )
 
 
+@campaign_app.command("restore-policy")
+def campaign_restore_policy() -> None:
+    """Undo the policy overrides of a campaign that was killed before it could clean up."""
+    from nodemedic.chaos.campaign import restore_policy
+
+    core = _injector().core
+    typer.echo("policy restored" if restore_policy(core) else "nothing to restore")
+
+
 @campaign_app.command("run")
 def campaign_run(
     count: int = typer.Option(50, min=1),

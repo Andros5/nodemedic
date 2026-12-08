@@ -34,19 +34,23 @@ class PolicyHolder:
     current: Policy = Policy()
 
 
-def read_policy(api: client.CoreV1Api) -> Policy:
+def load_policy(api: client.CoreV1Api) -> tuple[Policy, str | None]:
+    """The current policy and, when it is unusable, why (the controller then runs paused)."""
     try:
         cm = api.read_namespaced_config_map(POLICY_CONFIGMAP, SYSTEM_NAMESPACE)
     except ApiException as exc:
         if exc.status == 404:
-            LOG.warning("policy ConfigMap missing: running paused for safety")
-            return Policy(paused=True)
+            return Policy(paused=True), f"ConfigMap {POLICY_CONFIGMAP} not found"
         raise
     try:
-        return Policy.from_configmap_data(cm.data)
-    except Exception:
-        LOG.exception("invalid policy: running paused for safety")
-        return Policy(paused=True)
+        return Policy.from_configmap_data(cm.data), None
+    except Exception as exc:
+        first_line = str(exc).strip().splitlines()[0] if str(exc).strip() else type(exc).__name__
+        return Policy(paused=True), f"{type(exc).__name__}: {first_line}"
+
+
+def read_policy(api: client.CoreV1Api) -> Policy:
+    return load_policy(api)[0]
 
 
 class FleetController:
@@ -59,6 +63,7 @@ class FleetController:
         self.custom = custom or client.CustomObjectsApi()
         self._last_wait: dict[str, str] = {}
         self._dry_run_seen: set[str] = set()
+        self._policy_problem: str | None = None
 
     def list_remediations(self) -> list[dict[str, Any]]:
         resp: Any = self.custom.list_cluster_custom_object(CRD_GROUP, CRD_VERSION, CRD_PLURAL)
@@ -78,7 +83,28 @@ class FleetController:
 
     def tick(self, now: datetime | None = None) -> Decision:
         now = now or datetime.now(UTC)
-        policy = read_policy(self.core)
+        policy, problem = load_policy(self.core)
+        if problem != self._policy_problem:
+            self._policy_problem = problem
+            if problem:
+                LOG.error("invalid policy, running paused for safety: %s", problem)
+                emit_event(
+                    self.core,
+                    namespace=SYSTEM_NAMESPACE,
+                    involved={
+                        "kind": "ConfigMap",
+                        "name": POLICY_CONFIGMAP,
+                        "namespace": SYSTEM_NAMESPACE,
+                        "api_version": "v1",
+                    },
+                    reason="PolicyInvalid",
+                    message=f"running paused until the policy is fixed: {problem}",
+                    event_type="Warning",
+                    component="nodemedic-controller",
+                    now=now,
+                )
+            else:
+                LOG.info("policy valid again")
         PolicyHolder.current = policy
         metrics.PAUSED.set(1 if policy.paused else 0)
         metrics.DRY_RUN.set(1 if policy.dry_run else 0)

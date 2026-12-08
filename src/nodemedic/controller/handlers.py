@@ -26,7 +26,7 @@ from nodemedic.controller.convert import duration_seconds, spec_of
 from nodemedic.controller.fleet import EVENT_NAMESPACE, FleetController, PolicyHolder
 from nodemedic.controller.kube_port import KubernetesPort
 from nodemedic.controller.model import TERMINAL_PHASES, Phase
-from nodemedic.controller.state_machine import step
+from nodemedic.controller.state_machine import pause_patch, step
 
 LOG = logging.getLogger(__name__)
 TICK_SECONDS = float(os.environ.get("NODEMEDIC_TICK_SECONDS", "2"))
@@ -96,8 +96,12 @@ def advance(body: kopf.Body, patch: kopf.Patch, **_: Any) -> None:
     status = dict(obj.get("status") or {})
     now = datetime.now(UTC)
     policy = PolicyHolder.current
+    pause = pause_patch(status, policy.paused, now)
+    for key, value in pause.items():
+        patch.status[key] = value
     if policy.paused:
         return
+    status.update(pause)
     result = step(spec, status, _port(), policy, now)
     for key, value in result.patch.items():
         patch.status[key] = value

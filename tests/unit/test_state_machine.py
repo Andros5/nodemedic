@@ -249,3 +249,22 @@ def test_drain_plan_skips_daemonsets_mirrors_and_finished():
     assert [p.name for p in plan.waiting] == ["leaving"]
     assert not plan.done
     assert plan_drain([pods[1], pods[2]]).done
+
+
+def test_pause_shifts_phase_clocks_so_a_long_pause_is_not_a_timeout():
+    from datetime import UTC, datetime, timedelta
+
+    from nodemedic.common.kube import iso, parse_ts
+    from nodemedic.controller.state_machine import pause_patch
+
+    t0 = datetime(2026, 12, 8, 4, 0, tzinfo=UTC)
+    status = {"phase": "Draining", "phaseStartedAt": iso(t0), "resetRequestedAt": iso(t0)}
+    paused = pause_patch(status, paused=True, now=t0 + timedelta(seconds=10))
+    assert paused["pausedAt"] == iso(t0 + timedelta(seconds=10))
+    status.update(paused)
+    assert pause_patch(status, paused=True, now=t0 + timedelta(minutes=5)) == {}  # idempotent
+    resumed = pause_patch(status, paused=False, now=t0 + timedelta(seconds=310))
+    assert resumed["pausedAt"] is None
+    assert parse_ts(resumed["phaseStartedAt"]) == t0 + timedelta(seconds=300)
+    assert parse_ts(resumed["resetRequestedAt"]) == t0 + timedelta(seconds=300)
+    assert pause_patch({"phase": "Draining"}, paused=False, now=t0) == {}

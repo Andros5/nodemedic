@@ -88,7 +88,9 @@ resource "terraform_data" "cpu_caps" {
   triggers_replace = [kind_cluster.this.id, var.gpu_worker_cpus]
 
   provisioner "local-exec" {
-    command = <<-EOT
+    # bash on every host: Terraform defaults to cmd.exe on Windows (Git Bash provides bash).
+    interpreter = ["bash", "-c"]
+    command     = <<-EOT
       for n in $(docker ps --filter "label=io.x-k8s.kind.cluster=${var.cluster_name}" \
                   --filter "label=io.x-k8s.kind.role=worker" --format '{{.Names}}'); do
         docker update --cpus ${var.gpu_worker_cpus} "$n" >/dev/null

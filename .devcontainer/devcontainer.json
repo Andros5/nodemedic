@@ -4,6 +4,7 @@
   "hostRequirements": { "cpus": 4, "memory": "16gb" },
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/sshd:1": {},
     "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "minikube": "none" },
     "ghcr.io/devcontainers/features/terraform:1": { "version": "1.17.3" },
     "ghcr.io/devcontainers-extra/features/kind:1": { "version": "0.33.0" },

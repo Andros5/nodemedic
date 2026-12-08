@@ -1,6 +1,6 @@
 """Real signals from the node container: cgroup CPU pressure, kubelet health, and tc.
 
-The agent runs privileged with hostPID and hostNetwork (ADR 0011), so PID 1 is the kind
+The agent runs privileged with hostPID and hostNetwork (ADR 0017), so PID 1 is the kind
 node's systemd: its mount namespace shows the node container's own cgroup, and nsenter into
 it can restart the kubelet. All nodes share one kernel, so /proc/pressure is VM-wide; the
 node's cgroup cpu.pressure is the per-node signal.

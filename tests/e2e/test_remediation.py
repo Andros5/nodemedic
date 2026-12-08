@@ -135,3 +135,28 @@ def test_kill_switch_stops_and_resumes(clean: Cluster) -> None:
     clean.set_policy(paused=False)
     obj = wait_terminal(clean, name)
     assert clean.phase(obj) == "Succeeded", obj.get("status")
+
+
+def test_copilot_cannot_read_the_ground_truth(cluster: Cluster) -> None:
+    from kubernetes import client
+
+    authz = client.AuthorizationV1Api()
+    user = "system:serviceaccount:nodemedic:nodemedic-copilot"
+
+    def allowed(verb: str, resource: str, namespace: str = "", group: str = "") -> bool:
+        review = client.V1SubjectAccessReview(
+            spec=client.V1SubjectAccessReviewSpec(
+                user=user,
+                resource_attributes=client.V1ResourceAttributes(
+                    verb=verb, resource=resource, namespace=namespace or None, group=group
+                ),
+            )
+        )
+        return bool(authz.create_subject_access_review(review).status.allowed)
+
+    assert allowed("get", "nodes")
+    assert allowed("list", "noderemediations", group="nodemedic.io")
+    assert not allowed("get", "configmaps", "nodemedic-chaos")
+    assert not allowed("list", "configmaps", "nodemedic-chaos")
+    assert not allowed("patch", "nodes")
+    assert not allowed("create", "pods/eviction", "inference")

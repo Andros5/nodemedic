@@ -103,7 +103,7 @@ spec:
             baseUrl: {{ .Values.copilot.llmBaseUrl }}
             model: {{ .Values.copilot.llmModel }}
   # The kill switch and dry-run live in this ConfigMap; operators flip them by hand during an
-  # incident, so Argo CD must not revert them (ADR-0009).
+  # incident, so Argo CD must not revert them (ADR 0016).
   ignoreDifferences:
     - kind: ConfigMap
       name: nodemedic-policy

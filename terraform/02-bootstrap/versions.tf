@@ -13,7 +13,7 @@ terraform {
 }
 
 # Stack 1 writes its state locally; this stack reads the kubeconfig path from it, so the two
-# stacks can be applied and destroyed separately (ADR-0003).
+# stacks can be applied and destroyed separately (ADR 0002).
 data "terraform_remote_state" "cluster" {
   backend = "local"
   config = {

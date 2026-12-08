@@ -89,7 +89,7 @@ spec:
       tolerations:
         - operator: Exists
       # Like DCGM or node-problem-detector, the agent needs the node's network (tc on eth0),
-      # its PID namespace (nsenter to restart the kubelet) and its cgroup files (ADR 0011).
+      # its PID namespace (nsenter to restart the kubelet) and its cgroup files (ADR 0017).
       hostNetwork: true
       hostPID: true
       dnsPolicy: ClusterFirstWithHostNet

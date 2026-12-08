@@ -159,6 +159,7 @@ def summarize(name: str, entries: list[dict[str, Any]], meta: dict[str, Any]) ->
 def render(s: Summary) -> str:
     t = s.totals
     prom = s.meta.get("prometheus") or {}
+    base = s.meta.get("baseline") or {}
     lines = [
         f"# Campaign report: {s.name}",
         "",
@@ -180,6 +181,9 @@ def render(s: Summary) -> str:
         f"| LLM availability (good requests) | {fmt(_pct(prom.get('availability')), '%', 2)} |",
         f"| Service goodput (tokens inside the SLO) | {fmt(_pct(prom.get('service_goodput')), '%', 2)} |",
         f"| LLM P95 latency over the campaign | {fmt(prom.get('p95_latency_s'), ' s', 2)} |",
+        f"| LLM P95 latency before any fault (baseline) | {fmt(base.get('p95_latency_s'), ' s', 2)} |",
+        f"| Suggested SLO threshold T (1.5 x baseline P95) | "
+        f"{fmt(base.get('suggested_threshold_s'), ' s', 2)} |",
         f"| Copilot root cause correct | {ratio(t.copilot_correct, t.reports)} |",
         f"| Rule-based baseline correct | {ratio(t.baseline_correct, t.reports)} |",
         f"| Reports with only valid citations | {ratio(s.citations_valid, t.reports)} |",

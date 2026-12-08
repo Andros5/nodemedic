@@ -1,0 +1,183 @@
+Name:             llm-server-649869678d-zph4k
+Namespace:        inference
+Priority:         0
+Service Account:  default
+Node:             nodemedic-worker/172.18.0.3
+Start Time:       Tue, 08 Dec 2026 19:35:09 +0000
+Labels:           app.kubernetes.io/name=llm-server
+                  app.kubernetes.io/part-of=nodemedic
+                  pod-template-hash=649869678d
+Annotations:      <none>
+Status:           Running
+IP:               10.244.2.2
+IPs:
+  IP:           10.244.2.2
+Controlled By:  ReplicaSet/llm-server-649869678d
+Containers:
+  server:
+    Container ID:   containerd://77d2953363bc65fd93acc6e2b8bb7aa883ac541f2dc00fd2a1d2cca52cd7adef
+    Image:          nodemedic-llm:dev
+    Image ID:       sha256:a9a7faccc2cce311353e41b9da7095eccb40d28882df433ed0289c4d6dd20ff6
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Tue, 08 Dec 2026 19:35:09 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  1200Mi
+    Requests:
+      cpu:      500m
+      memory:   640Mi
+    Liveness:   http-get http://:http/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:http/health delay=0s timeout=1s period=3s successThreshold=1 failureThreshold=2
+    Startup:    http-get http://:http/health delay=0s timeout=1s period=2s successThreshold=1 failureThreshold=90
+    Environment:
+      LLAMA_ARG_N_PARALLEL:  2
+      LLAMA_ARG_THREADS:     2
+      LLAMA_ARG_CTX_SIZE:    2048
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-kfjfh (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-kfjfh:
+    Type:                     Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:   3607
+    ConfigMapName:            kube-root-ca.crt
+    Optional:                 false
+    DownwardAPI:              true
+QoS Class:                    Burstable
+Node-Selectors:               nodemedic.io/gpu=true
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 30s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 30s
+                              nodemedic.io/gpu=true:NoSchedule
+Topology Spread Constraints:  kubernetes.io/hostname:ScheduleAnyway when max skew 1 is exceeded for selector app.kubernetes.io/name=llm-server
+
+
+Name:             llm-server-649869678d-zzn9f
+Namespace:        inference
+Priority:         0
+Service Account:  default
+Node:             nodemedic-worker/172.18.0.3
+Start Time:       Tue, 08 Dec 2026 19:46:29 +0000
+Labels:           app.kubernetes.io/name=llm-server
+                  app.kubernetes.io/part-of=nodemedic
+                  pod-template-hash=649869678d
+Annotations:      <none>
+Status:           Running
+IP:               10.244.2.3
+IPs:
+  IP:           10.244.2.3
+Controlled By:  ReplicaSet/llm-server-649869678d
+Containers:
+  server:
+    Container ID:   containerd://a57ef5aa5de719a4ae2c24ef5d7f59b0f52c41d8d770fddac318b33550ee65ad
+    Image:          nodemedic-llm:dev
+    Image ID:       sha256:a9a7faccc2cce311353e41b9da7095eccb40d28882df433ed0289c4d6dd20ff6
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Tue, 08 Dec 2026 19:46:30 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  1200Mi
+    Requests:
+      cpu:      500m
+      memory:   640Mi
+    Liveness:   http-get http://:http/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:http/health delay=0s timeout=1s period=3s successThreshold=1 failureThreshold=2
+    Startup:    http-get http://:http/health delay=0s timeout=1s period=2s successThreshold=1 failureThreshold=90
+    Environment:
+      LLAMA_ARG_N_PARALLEL:  2
+      LLAMA_ARG_THREADS:     2
+      LLAMA_ARG_CTX_SIZE:    2048
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-8kffx (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-8kffx:
+    Type:                     Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:   3607
+    ConfigMapName:            kube-root-ca.crt
+    Optional:                 false
+    DownwardAPI:              true
+QoS Class:                    Burstable
+Node-Selectors:               nodemedic.io/gpu=true
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 30s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 30s
+                              nodemedic.io/gpu=true:NoSchedule
+Topology Spread Constraints:  kubernetes.io/hostname:ScheduleAnyway when max skew 1 is exceeded for selector app.kubernetes.io/name=llm-server
+
+
+Name:             loadgen-78594854cc-wkfdj
+Namespace:        inference
+Priority:         0
+Service Account:  default
+Node:             nodemedic-control-plane/172.18.0.2
+Start Time:       Tue, 08 Dec 2026 19:35:08 +0000
+Labels:           app.kubernetes.io/name=loadgen
+                  app.kubernetes.io/part-of=nodemedic
+                  pod-template-hash=78594854cc
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.15
+IPs:
+  IP:           10.244.0.15
+Controlled By:  ReplicaSet/loadgen-78594854cc
+Containers:
+  loadgen:
+    Container ID:  containerd://ceda1a27aea0f725fbd7b1e4602c26cd58135f4a7f5ca8d40b46d32e9efd180b
+    Image:         nodemedic:dev
+    Image ID:      docker.io/library/import-2026-12-08@sha256:6771ac667025d9189fb101b72979df6da891209fad1fd6aa88f107bab4153f8d
+    Port:          9403/TCP (metrics)
+    Host Port:     0/TCP (metrics)
+    Args:
+      loadgen
+    State:          Running
+      Started:      Tue, 08 Dec 2026 19:35:10 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  256Mi
+    Requests:
+      cpu:     50m
+      memory:  96Mi
+    Environment:
+      LLM_URL:                        http://llm-server.inference:8080
+      LOAD_RATE:                      0.25
+      LOAD_MAX_TOKENS:                48
+      SLO_LATENCY_THRESHOLD_SECONDS:  4
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dc5dr (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-dc5dr:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              nodemedic.io/pool=system
+Tolerations:                 node-role.kubernetes.io/control-plane:NoSchedule op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s

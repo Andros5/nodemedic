@@ -1,0 +1,29 @@
+{
+  "id": "inc-20261208-194623-worker2",
+  "node": "nodemedic-worker2",
+  "opened_at": "2026-12-08T19:46:23+00:00",
+  "t0": "2026-12-08T19:46:23+00:00",
+  "triggers": [
+    "NodeRemediation",
+    "alert:GPUNodeUnhealthy"
+  ],
+  "root_cause_label": "gpu_fell_off_bus",
+  "affected_node": "nodemedic-worker2",
+  "confidence": 0.6,
+  "summary": "Rule-based baseline: node condition reason XidFatal on nodemedic-worker2.",
+  "source": "baseline_only",
+  "baseline_label": "gpu_fell_off_bus",
+  "citations_valid": true,
+  "cited_ids": [
+    "E1"
+  ],
+  "relevant_citations": {
+    "E1": "condition:SimGPUError"
+  },
+  "latency_s": 0.0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "remediation": "nodemedic-worker2-gpu-fatal-20261208194624"
+}

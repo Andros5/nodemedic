@@ -1,0 +1,34 @@
+NAMESPACE            NAME                                                       READY   STATUS    RESTARTS      AGE     IP            NODE                      NOMINATED NODE   READINESS GATES
+argocd               argocd-application-controller-0                            1/1     Running   0             15m     10.244.0.8    nodemedic-control-plane   <none>           <none>
+argocd               argocd-applicationset-controller-f59797555-fn97x           1/1     Running   0             15m     10.244.0.10   nodemedic-control-plane   <none>           <none>
+argocd               argocd-redis-6689df47c5-r9rl5                              1/1     Running   0             15m     10.244.0.6    nodemedic-control-plane   <none>           <none>
+argocd               argocd-repo-server-58989b5597-hszrl                        1/1     Running   0             15m     10.244.0.7    nodemedic-control-plane   <none>           <none>
+argocd               argocd-server-7d94dd8c77-qldcf                             1/1     Running   0             15m     10.244.0.9    nodemedic-control-plane   <none>           <none>
+inference            llm-server-649869678d-zph4k                                1/1     Running   0             14m     10.244.2.2    nodemedic-worker          <none>           <none>
+inference            llm-server-649869678d-zzn9f                                1/1     Running   0             3m23s   10.244.2.3    nodemedic-worker          <none>           <none>
+inference            loadgen-78594854cc-wkfdj                                   1/1     Running   0             14m     10.244.0.15   nodemedic-control-plane   <none>           <none>
+kube-system          coredns-589f44dc88-cn5v5                                   1/1     Running   0             18m     10.244.0.3    nodemedic-control-plane   <none>           <none>
+kube-system          coredns-589f44dc88-hxn88                                   1/1     Running   0             18m     10.244.0.2    nodemedic-control-plane   <none>           <none>
+kube-system          etcd-nodemedic-control-plane                               1/1     Running   0             18m     172.18.0.2    nodemedic-control-plane   <none>           <none>
+kube-system          kindnet-b2zcc                                              1/1     Running   0             18m     172.18.0.4    nodemedic-worker2         <none>           <none>
+kube-system          kindnet-bzpwx                                              1/1     Running   0             18m     172.18.0.2    nodemedic-control-plane   <none>           <none>
+kube-system          kindnet-lfmr5                                              1/1     Running   0             18m     172.18.0.3    nodemedic-worker          <none>           <none>
+kube-system          kube-apiserver-nodemedic-control-plane                     1/1     Running   0             18m     172.18.0.2    nodemedic-control-plane   <none>           <none>
+kube-system          kube-controller-manager-nodemedic-control-plane            1/1     Running   0             18m     172.18.0.2    nodemedic-control-plane   <none>           <none>
+kube-system          kube-proxy-bsz8d                                           1/1     Running   0             18m     172.18.0.4    nodemedic-worker2         <none>           <none>
+kube-system          kube-proxy-dwt4q                                           1/1     Running   0             18m     172.18.0.2    nodemedic-control-plane   <none>           <none>
+kube-system          kube-proxy-jxzkq                                           1/1     Running   0             18m     172.18.0.3    nodemedic-worker          <none>           <none>
+kube-system          kube-scheduler-nodemedic-control-plane                     1/1     Running   0             18m     172.18.0.2    nodemedic-control-plane   <none>           <none>
+local-path-storage   local-path-provisioner-56c4685b7c-ncgwc                    1/1     Running   0             18m     10.244.0.4    nodemedic-control-plane   <none>           <none>
+monitoring           alertmanager-kube-prometheus-stack-alertmanager-0          2/2     Running   0             13m     10.244.0.18   nodemedic-control-plane   <none>           <none>
+monitoring           kube-prometheus-stack-grafana-99c7c4587-7487l              3/3     Running   0             14m     10.244.0.13   nodemedic-control-plane   <none>           <none>
+monitoring           kube-prometheus-stack-kube-state-metrics-5d75d8485-wxwww   1/1     Running   0             14m     10.244.0.12   nodemedic-control-plane   <none>           <none>
+monitoring           kube-prometheus-stack-operator-96f7c85c9-lzpkg             1/1     Running   3 (12m ago)   14m     10.244.0.14   nodemedic-control-plane   <none>           <none>
+monitoring           kube-prometheus-stack-prometheus-node-exporter-j4l7r       1/1     Running   0             14m     172.18.0.4    nodemedic-worker2         <none>           <none>
+monitoring           kube-prometheus-stack-prometheus-node-exporter-js6x7       1/1     Running   0             14m     172.18.0.3    nodemedic-worker          <none>           <none>
+monitoring           kube-prometheus-stack-prometheus-node-exporter-srczw       1/1     Running   0             14m     172.18.0.2    nodemedic-control-plane   <none>           <none>
+monitoring           prometheus-kube-prometheus-stack-prometheus-0              2/2     Running   0             12m     10.244.0.19   nodemedic-control-plane   <none>           <none>
+nodemedic            nodemedic-agent-kmskn                                      1/1     Running   0             14m     172.18.0.3    nodemedic-worker          <none>           <none>
+nodemedic            nodemedic-agent-xxdr9                                      1/1     Running   0             14m     172.18.0.4    nodemedic-worker2         <none>           <none>
+nodemedic            nodemedic-controller-95587ff5f-bjqtd                       1/1     Running   0             13m     10.244.0.17   nodemedic-control-plane   <none>           <none>
+nodemedic            nodemedic-copilot-65f4d8476d-whgtt                         1/1     Running   0             14m     10.244.0.16   nodemedic-control-plane   <none>           <none>

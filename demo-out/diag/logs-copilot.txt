@@ -1,0 +1,2 @@
+[pod/nodemedic-copilot-65f4d8476d-whgtt/copilot] {"ts": "2026-12-08T19:46:24.891+00:00", "level": "info", "logger": "nodemedic.copilot", "msg": "incident inc-20261208-194623-worker2 opened for nodemedic-worker2 by NodeRemediation"}
+[pod/nodemedic-copilot-65f4d8476d-whgtt/copilot] {"ts": "2026-12-08T19:47:13.537+00:00", "level": "info", "logger": "nodemedic.copilot", "msg": "report inc-20261208-194623-worker2: gpu_fell_off_bus (baseline_only)"}

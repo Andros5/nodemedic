@@ -1,0 +1,17 @@
+{
+  "node_alias": "gpu-2",
+  "fault": "xid-79",
+  "capture_start": 1796759096.218619,
+  "inject": 1796759173.542403,
+  "injected": 1796759182.6160884,
+  "node_name": "nodemedic-worker2",
+  "phase_Cordoning": 1796759187.5983598,
+  "phase_Draining": 1796759188.012544,
+  "phase_Resetting": 1796759201.2084148,
+  "phase_Verifying": 1796759227.3953772,
+  "phase_Uncordoning": 1796759232.6824517,
+  "phase_Succeeded": 1796759235.4160721,
+  "terminal": 1796759235.4173396,
+  "capture_end": 1796759387.6270487,
+  "done": 1796759389.732035
+}

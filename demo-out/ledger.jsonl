@@ -1,0 +1,1 @@
+{"campaign":"demo","seq":1,"fault_id":"xid-79-gpu-2-194622-1828","fault":"xid-79","node":"nodemedic-worker2","node_alias":"gpu-2","injected_at":"2026-12-08T19:46:22.080483Z","expected_label":"gpu_fell_off_bus","expects_remediation":true,"persistent":false,"mode":"sim","cleared_at":null,"outcome":{}}

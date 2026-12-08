@@ -1,0 +1,35 @@
+1796759062.029	NAME                      STATUS   ROLES           AGE   VERSION   ALIAS
+1796759062.029	nodemedic-control-plane   Ready    control-plane   13m   v1.36.4   
+1796759062.029	nodemedic-worker          Ready    <none>          13m   v1.36.4   gpu-1
+1796759062.029	nodemedic-worker2         Ready    <none>          13m   v1.36.4   gpu-2
+1796759081.573	nodemedic-worker          Ready    <none>          13m   v1.36.4   gpu-1
+1796759094.132	nodemedic-worker2         Ready    <none>          13m   v1.36.4   gpu-2
+1796759146.530	nodemedic-worker          Ready    <none>          14m   v1.36.4   gpu-1
+1796759159.255	nodemedic-worker2         Ready    <none>          14m   v1.36.4   gpu-2
+1796759183.914	nodemedic-worker2         Ready    <none>          15m   v1.36.4   gpu-2
+1796759183.973	nodemedic-worker2         Ready    <none>          15m   v1.36.4   gpu-2
+1796759185.915	nodemedic-control-plane   Ready    control-plane   15m   v1.36.4   
+1796759186.991	nodemedic-worker2         Ready,SchedulingDisabled   <none>          15m   v1.36.4   gpu-2
+1796759187.034	nodemedic-worker2         Ready,SchedulingDisabled   <none>          15m   v1.36.4   gpu-2
+1796759200.114	nodemedic-worker2         Ready,SchedulingDisabled   <none>          15m   v1.36.4   gpu-2
+1796759211.714	nodemedic-worker          Ready                      <none>          15m   v1.36.4   gpu-1
+1796759223.845	nodemedic-worker2         Ready,SchedulingDisabled   <none>          15m   v1.36.4   gpu-2
+1796759224.405	nodemedic-worker2         Ready,SchedulingDisabled   <none>          15m   v1.36.4   gpu-2
+1796759224.420	nodemedic-worker2         Ready,SchedulingDisabled   <none>          15m   v1.36.4   gpu-2
+1796759229.414	nodemedic-worker2         Ready,SchedulingDisabled   <none>          15m   v1.36.4   gpu-2
+1796759232.752	nodemedic-worker2         Ready                      <none>          15m   v1.36.4   gpu-2
+1796759232.768	nodemedic-worker2         Ready                      <none>          15m   v1.36.4   gpu-2
+1796759234.439	nodemedic-worker2         Ready                      <none>          15m   v1.36.4   gpu-2
+1796759239.398	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759244.394	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759249.413	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759254.433	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759259.428	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759264.410	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759265.466	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759269.397	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759276.371	nodemedic-worker          Ready                      <none>          16m   v1.36.4   gpu-1
+1796759289.425	nodemedic-worker2         Ready                      <none>          16m   v1.36.4   gpu-2
+1796759336.647	nodemedic-worker          Ready                      <none>          17m   v1.36.4   gpu-1
+1796759338.101	nodemedic-worker          Ready                      <none>          17m   v1.36.4   gpu-1
+1796759349.464	nodemedic-worker2         Ready                      <none>          17m   v1.36.4   gpu-2

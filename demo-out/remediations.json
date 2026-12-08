@@ -1,0 +1,51 @@
+{
+ "apiVersion": "v1",
+ "items": [
+  {
+   "apiVersion": "nodemedic.io/v1alpha1",
+   "kind": "NodeRemediation",
+   "metadata": {
+    "creationTimestamp": "2026-12-08T19:46:24Z",
+    "generation": 1,
+    "labels": {
+     "nodemedic.io/node": "nodemedic-worker2"
+    },
+    "name": "nodemedic-worker2-gpu-fatal-20261208194624",
+    "resourceVersion": "3421",
+    "uid": "d992c4b9-1e0a-4abb-b84b-91672273441d"
+   },
+   "spec": {
+    "decision": "gpu-fatal (XidFatal)",
+    "detectedAt": "2026-12-08T19:46:23Z",
+    "faultClass": "gpu-fatal",
+    "nodeName": "nodemedic-worker2",
+    "plan": "FullCycle",
+    "reason": "Approved"
+   },
+   "status": {
+    "attempts": 1,
+    "completedAt": "2026-12-08T19:47:12Z",
+    "durationSeconds": 49.7,
+    "message": "back in service",
+    "phase": "Succeeded",
+    "phaseStartedAt": "2026-12-08T19:47:12Z",
+    "phaseTimestamps": {
+     "Cordoning": "2026-12-08T19:46:24Z",
+     "Draining": "2026-12-08T19:46:26Z",
+     "Pending": "2026-12-08T19:46:24Z",
+     "Resetting": "2026-12-08T19:46:37Z",
+     "Succeeded": "2026-12-08T19:47:12Z",
+     "Uncordoning": "2026-12-08T19:47:10Z",
+     "Verifying": "2026-12-08T19:47:04Z"
+    },
+    "resetRequestedAt": "2026-12-08T19:46:40Z",
+    "resetUID": "d992c4b9-1",
+    "startedAt": "2026-12-08T19:46:24Z"
+   }
+  }
+ ],
+ "kind": "List",
+ "metadata": {
+  "resourceVersion": ""
+ }
+}

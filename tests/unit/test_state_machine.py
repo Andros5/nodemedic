@@ -268,3 +268,23 @@ def test_pause_shifts_phase_clocks_so_a_long_pause_is_not_a_timeout():
     assert parse_ts(resumed["phaseStartedAt"]) == t0 + timedelta(seconds=300)
     assert parse_ts(resumed["resetRequestedAt"]) == t0 + timedelta(seconds=300)
     assert pause_patch({"phase": "Draining"}, paused=False, now=t0) == {}
+
+
+def test_remediation_series_exist_at_zero_before_the_first_one() -> None:
+    from prometheus_client import REGISTRY
+
+    from nodemedic.controller import metrics
+
+    metrics.init_series()
+    labels = {"fault_class": "gpu-fatal", "result": "succeeded"}
+    assert REGISTRY.get_sample_value("nodemedic_remediations_total", labels) is not None
+    assert (
+        REGISTRY.get_sample_value("nodemedic_remediation_duration_seconds_count", labels)
+        is not None
+    )
+    assert (
+        REGISTRY.get_sample_value(
+            "nodemedic_remediation_phase_duration_seconds_count", {"phase": "Draining"}
+        )
+        is not None
+    )

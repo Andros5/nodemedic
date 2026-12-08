@@ -1,0 +1,48 @@
+name: e2e
+
+# The slow path (about 25 min): the same Terraform + Argo CD path as `make up`, then
+# tests/e2e. Private repo minutes are limited, so it runs on main, on PRs labelled
+# "e2e", and by hand.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md", "eval/reports/**"]
+  pull_request:
+    types: [labeled, synchronize, opened]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: lite (2 GPU workers) or full (3)
+        default: lite
+        type: choice
+        options: [lite, full]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/cluster
+        with:
+          profile: ${{ inputs.profile || 'lite' }}
+          copilot-mode: baseline-only
+      - name: end-to-end tests
+        run: uv run pytest tests/e2e -m e2e -p no:cacheprovider --no-cov -v --durations=0
+      - name: diagnostics
+        if: failure()
+        run: ./scripts/diagnostics.sh diag
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-diagnostics
+          path: diag/
+          retention-days: 7

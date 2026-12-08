@@ -327,6 +327,29 @@ def test_rate_limit_bucket_refills():
 def test_policy_from_configmap():
     policy = Policy.from_configmap_data({"policy.yaml": "paused: true\ncapacity-floor: 1\n"})
     assert policy.paused and policy.capacity_floor == 1
-    assert Policy.from_configmap_data(None) == Policy()
     with pytest.raises(TypeError):
         Policy.from_configmap_data({"policy.yaml": "- a list"})
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        None,
+        {},
+        {"policy.yaml": "   "},
+        {"policy.yaml": "[1, 2"},
+        {"policy.yaml": "capacity-floor: -1"},
+        {"policy.yaml": "paused: maybe"},
+        {"policy.yaml": "capacity-flor: 2"},  # a typo must not silently keep the default
+    ],
+)
+def test_unusable_policy_runs_paused(data):
+    from unittest.mock import MagicMock
+
+    from nodemedic.controller.fleet import load_policy
+
+    api = MagicMock()
+    api.read_namespaced_config_map.return_value = MagicMock(data=data)
+    policy, problem = load_policy(api)
+    assert policy.paused
+    assert problem

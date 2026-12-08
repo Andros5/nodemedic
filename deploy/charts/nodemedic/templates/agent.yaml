@@ -22,6 +22,10 @@ rules:
   - apiGroups: [""]
     resources: [events]
     verbs: [create]
+  # Attributes CPU pressure to a pod (noisy neighbour vs the service's own load).
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -89,7 +93,7 @@ spec:
       tolerations:
         - operator: Exists
       # Like DCGM or node-problem-detector, the agent needs the node's network (tc on eth0),
-      # its PID namespace (nsenter to restart the kubelet) and its cgroup files (ADR 0011).
+      # its PID namespace (nsenter to restart the kubelet) and its cgroup files (ADR 0017).
       hostNetwork: true
       hostPID: true
       dnsPolicy: ClusterFirstWithHostNet

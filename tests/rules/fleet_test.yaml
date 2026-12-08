@@ -1,0 +1,142 @@
+# promtool test rules tests/rules/*.yaml   (run from the repo root)
+rule_files:
+  - ../../deploy/platform/rules/fleet.yaml
+evaluation_interval: 15s
+
+tests:
+  - name: unhealthy node alerts after 30 s, healthy node never
+    interval: 15s
+    input_series:
+      - series: 'nodemedic_agent_condition{node="nodemedic-worker2",condition="SimGPUError",reason="XidFatal",pod="a"}'
+        values: 0 0 1 1 1 1 1
+      - series: 'nodemedic_agent_condition{node="nodemedic-worker",condition="SimGPUError",reason="XidFatal",pod="b"}'
+        values: 0x6
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: GPUNodeUnhealthy
+        exp_alerts: []
+      - eval_time: 75s
+        alertname: GPUNodeUnhealthy
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              node: nodemedic-worker2
+              condition: SimGPUError
+              reason: XidFatal
+            exp_annotations:
+              summary: "nodemedic-worker2: SimGPUError (XidFatal)"
+              description: The NodeMedic agent reports a GPU-node fault; the controller should open a remediation.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#gpunodeunhealthy
+
+  - name: remediation stuck only past 5 minutes in one phase
+    interval: 1m
+    input_series:
+      - series: 'nodemedic_remediation_phase_age_seconds{remediation="r1",node="n1",phase="Draining"}'
+        values: 60 120 180 240 300 360
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: RemediationStuck
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: RemediationStuck
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              remediation: r1
+              node: n1
+              phase: Draining
+            exp_annotations:
+              summary: r1 stuck in Draining for over 5 min
+              description: A remediation has not changed phase for 5 minutes; the state machine timeouts should have moved it.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationstuck
+
+  - name: a remediation held by the kill switch is not stuck
+    interval: 1m
+    input_series:
+      - series: 'nodemedic_remediation_phase_age_seconds{remediation="r1",node="n1",phase="Draining"}'
+        values: 60 120 180 240 300 360 420
+      - series: 'nodemedic_controller_paused{pod="c"}'
+        values: 1x7
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: RemediationStuck
+        exp_alerts: []
+
+  - name: a failed remediation pages, a succeeded one does not
+    interval: 1m
+    input_series:
+      - series: 'nodemedic_remediations_total{fault_class="gpu-fatal",result="Failed"}'
+        values: 0 0 1 1 1
+      - series: 'nodemedic_remediations_total{fault_class="gpu-fatal",result="Succeeded"}'
+        values: 0 1 2 3 4
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: RemediationFailed
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: RemediationFailed
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              fault_class: gpu-fatal
+            exp_annotations:
+              summary: A gpu-fatal remediation failed; the node stays cordoned
+              description: The node is still unhealthy after the maximum number of resets. A human must look at it.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationfailed
+
+  - name: quarantined node raises a ticket
+    interval: 1m
+    input_series:
+      - series: 'nodemedic_node_state{node="nodemedic-worker2",state="quarantined"}'
+        values: 0 1 1
+      - series: 'nodemedic_node_state{node="nodemedic-worker",state="quarantined"}'
+        values: 0 0 0
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: NodeQuarantined
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              node: nodemedic-worker2
+            exp_annotations:
+              summary: nodemedic-worker2 is quarantined as a repeat offender
+              description: The node failed too often inside the window. Open an RMA; release it with `nodemedic ops release`.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#nodequarantined
+
+  - name: controller down after 2 minutes without a healthy target
+    interval: 1m
+    input_series:
+      - series: 'up{job="nodemedic/nodemedic-controller",pod="c"}'
+        values: 1 1 0 0 0 0 0
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: RemediationControllerDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: RemediationControllerDown
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: The NodeMedic controller is down
+              description: No healthy controller target for 2 minutes. Faults are detected but nothing is remediated.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationcontrollerdown
+
+  - name: kill switch left on raises a ticket after 15 minutes
+    interval: 1m
+    input_series:
+      - series: 'nodemedic_controller_paused{pod="c"}'
+        values: 1x20
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: RemediationKillSwitchOn
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: RemediationKillSwitchOn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: Automatic remediation has been paused for 15 minutes
+              description: The kill switch (paused in the nodemedic-policy ConfigMap) is on. Turn it off when the incident is over.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationkillswitchon

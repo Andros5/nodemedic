@@ -62,6 +62,15 @@ def test_numbering_dedupes_and_limits():
             ],
             RootCause.CPU_NOISY_NEIGHBOR,
         ),
+        # Regression (live run, no Prometheus yet): the condition plus a slow collective check
+        # must read as CPU pressure, not as the network.
+        (
+            [
+                item("condition:SimNodePressure", "SimNodePressure=True", value="CPUPressure"),
+                item("collective", "1/2 links degraded", value=0.5),
+            ],
+            RootCause.CPU_NOISY_NEIGHBOR,
+        ),
         ([item("collective", "100% links degraded", value=1.0)], RootCause.NETWORK_DEGRADED),
         ([item("kubelet", "kubelet healthz failing", value=0)], RootCause.KUBELET_DOWN),
         ([item("xid", "xid 13", value=13)], RootCause.APPLICATION_FAULT),

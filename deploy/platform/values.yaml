@@ -1,0 +1,5 @@
+# Labels the kube-prometheus-stack release selects rules and dashboards by.
+ruleLabels:
+  release: kube-prometheus-stack
+dashboardLabel: grafana_dashboard
+grafanaFolder: NodeMedic

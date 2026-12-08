@@ -1,0 +1,98 @@
+# promtool test rules tests/rules/*.yaml   (run from the repo root)
+rule_files:
+  - ../../deploy/platform/rules/slo.yaml
+evaluation_interval: 15s
+
+tests:
+  - name: healthy service stays quiet and keeps its budget
+    interval: 15s
+    input_series:
+      # 2 req/s, all good.
+      - series: nodemedic_llm_requests_total
+        values: 0+30x240
+      - series: nodemedic_llm_requests_good_total
+        values: 0+30x240
+    alert_rule_test:
+      - eval_time: 55m
+        alertname: LLMErrorBudgetFastBurn
+        exp_alerts: []
+      - eval_time: 55m
+        alertname: LLMErrorBudgetSlowBurn
+        exp_alerts: []
+    promql_expr_test:
+      - expr: nodemedic:error_budget_remaining:ratio
+        eval_time: 55m
+        exp_samples:
+          - labels: nodemedic:error_budget_remaining:ratio
+            value: 1
+
+  - name: outage burns fast and pages
+    interval: 15s
+    input_series:
+      # 2 req/s; good requests stop after 10 min (100% errors).
+      - series: nodemedic_llm_requests_total
+        values: 0+30x120
+      - series: nodemedic_llm_requests_good_total
+        values: 0+30x40 1200x80
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: LLMErrorBudgetFastBurn
+        exp_alerts: []
+      - eval_time: 17m
+        alertname: LLMErrorBudgetFastBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              slo: llm-latency
+            exp_annotations:
+              summary: LLM service is burning its error budget fast (100x)
+              description: More than 14.4% of requests failed or were slower than T over the last 5 min and 1 min.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#llmerrorbudgetfastburn
+
+  - name: 5% errors is a slow burn, not a page
+    interval: 15s
+    input_series:
+      # 20 requests per 15 s, 19 good.
+      - series: nodemedic_llm_requests_total
+        values: 0+20x200
+      - series: nodemedic_llm_requests_good_total
+        values: 0+19x200
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: LLMErrorBudgetFastBurn
+        exp_alerts: []
+      - eval_time: 45m
+        alertname: LLMErrorBudgetSlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              slo: llm-latency
+            exp_annotations:
+              summary: LLM service is burning its error budget (5x over 30 min)
+              description: More than 3% of requests failed or were slower than T over 30 min and 5 min.
+              runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#llmerrorbudgetslowburn
+
+  - name: goodput ratios
+    interval: 15s
+    input_series:
+      - series: 'nodemedic_llm_tokens_total{slo="good"}'
+        values: 0+30x40
+      - series: 'nodemedic_llm_tokens_total{slo="bad"}'
+        values: 0+10x40
+      - series: 'nodemedic_node_state{node="a",state="healthy"}'
+        values: 1x40
+      - series: 'nodemedic_node_state{node="b",state="healthy"}'
+        values: 0x40
+      - series: 'nodemedic_node_state{node="b",state="remediating"}'
+        values: 1x40
+    promql_expr_test:
+      - expr: nodemedic:service_goodput:ratio_rate5m
+        eval_time: 8m
+        exp_samples:
+          - labels: nodemedic:service_goodput:ratio_rate5m
+            value: 0.75
+      - expr: nodemedic:fleet_goodput:ratio
+        eval_time: 8m
+        exp_samples:
+          - labels: nodemedic:fleet_goodput:ratio
+            value: 0.5

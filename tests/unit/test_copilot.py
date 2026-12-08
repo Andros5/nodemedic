@@ -343,3 +343,117 @@ def test_replay_reproduces_the_live_answer_from_a_saved_pack(tmp_path):
     assert replay_dir(tmp_path, out, bad) == 1  # type: ignore[arg-type]
     last = json.loads(out.read_text().splitlines()[-1])
     assert last["source"] == "baseline_fallback" and last["label"] == "gpu_fell_off_bus"
+
+
+def _evidence():
+    from nodemedic.copilot.evidence import Evidence
+
+    def ev(i, signal, summary, value=None, anomaly=True):
+        return Evidence(f"E{i}", "prometheus", signal, T, summary, value, anomaly)
+
+    return [
+        ev(1, "collective", "collective check: 2/3 links degraded"),
+        ev(
+            2,
+            "condition:SimInterconnectDegraded",
+            "SimInterconnectDegraded=True",
+            "CollectiveBandwidthLow",
+        ),
+        ev(3, "ecc_sbe", "correctable ECC errors rising on GPU 3"),
+        ev(4, "cpu_pressure", "CPU pressure 3%", anomaly=False),
+        ev(5, "cpu_pressure", "CPU pressure 85% with tenant-batch/hog using 1.4 cores"),
+    ]
+
+
+def _diag(label, chain, summary="Interconnect degraded on gpu-2."):
+    from nodemedic.copilot.schema import Diagnosis
+
+    return Diagnosis.model_validate(
+        {
+            "root_cause_label": label,
+            "affected_node": "nodemedic-worker2",
+            "confidence": 0.8,
+            "summary": summary,
+            "causal_chain": [{"claim": "see evidence", "evidence_ids": chain}],
+            "ruled_out": [],
+            "next_steps": [],
+        }
+    )
+
+
+NODES = {"nodemedic-worker", "nodemedic-worker2", "gpu-1", "gpu-2"}
+
+
+def test_consistent_diagnosis_passes():
+    from nodemedic.copilot.consistency import consistency_errors
+
+    assert (
+        consistency_errors(_diag("network_degraded", ["E1", "E2", "E4"]), _evidence(), NODES) == []
+    )
+
+
+def test_chain_citing_another_faults_evidence_is_rejected():
+    from nodemedic.copilot.consistency import consistency_errors
+
+    errors = consistency_errors(_diag("network_degraded", ["E1", "E3"]), _evidence(), NODES)
+    assert len(errors) == 1 and "E3 (gpu_ecc_sbe_storm)" in errors[0]
+
+
+def test_chain_without_any_of_its_own_evidence_is_rejected():
+    from nodemedic.copilot.consistency import consistency_errors
+
+    errors = consistency_errors(_diag("network_degraded", ["E4"]), _evidence(), NODES)
+    assert errors and "cites none of its own evidence: E1, E2" in errors[0]
+
+
+def test_noisy_neighbour_may_cite_the_slow_interconnect_it_causes():
+    from nodemedic.copilot.consistency import consistency_errors
+
+    diag = _diag("cpu_noisy_neighbor", ["E5", "E1"], summary="A tenant pod starves the node.")
+    assert consistency_errors(diag, _evidence(), NODES) == []
+
+
+@pytest.mark.parametrize(
+    ("summary", "fragment"),
+    [
+        ("The control plane (nodes 2 and 3) lost its links.", "topology"),
+        ("Links from nodemedic-worker7 are slow.", "nodemedic-worker7"),
+    ],
+)
+def test_invented_topology_or_nodes_are_rejected(summary, fragment):
+    from nodemedic.copilot.consistency import consistency_errors
+
+    errors = consistency_errors(_diag("network_degraded", ["E1"], summary), _evidence(), NODES)
+    assert any(fragment in e for e in errors)
+
+
+def test_words_that_contain_a_topology_term_are_fine():
+    from nodemedic.copilot.consistency import consistency_errors
+
+    diag = _diag("network_degraded", ["E1"], summary="Traffic switched paths; RTT tracked up.")
+    assert consistency_errors(diag, _evidence(), NODES) == []
+
+
+def test_pipeline_repairs_an_answer_that_blames_the_wrong_signal():
+    # The first answer blames the network with Xid evidence and invents a control plane.
+    wrong = good_answer(
+        root_cause_label="network_degraded",
+        summary="The control plane is unreachable.",
+    )
+    llm = FakeLlm([wrong, good_answer()])
+    report = analyze("inc-9", collected(), ["manual"], T, llm, None)  # type: ignore[arg-type]
+    assert report.source == "llm" and llm.calls == 2
+    assert report.diagnosis.root_cause_label is RootCause.GPU_FELL_OFF_BUS
+
+
+def test_schema_bounds_the_answer_so_it_fits_max_tokens():
+    from nodemedic.copilot.llm import LlmSettings
+
+    props = json_schema()["properties"]
+    assert props["summary"]["maxLength"] == 300
+    assert props["causal_chain"]["maxItems"] == 4
+    assert props["causal_chain"]["items"]["properties"]["claim"]["maxLength"] == 200
+    assert props["ruled_out"]["maxItems"] == 3 and props["next_steps"]["maxItems"] == 3
+    # Worst case under the grammar, in characters, stays well inside max_tokens (~3.5 chars/token).
+    worst = 300 + 4 * (200 + 4 * 6) + 3 * (150 + 4 * 6 + 30) + 3 * 120 + 600
+    assert worst / 3.5 < LlmSettings(base_url="x", model="m").max_tokens

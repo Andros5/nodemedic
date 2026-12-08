@@ -45,6 +45,7 @@ def configure(settings: kopf.OperatorSettings, **_: Any) -> None:
     settings.posting.enabled = False  # we write our own, meaningful Events
     settings.watching.server_timeout = 300
     if os.environ.get("NODEMEDIC_METRICS", "1") == "1":
+        metrics.init_series()
         start_http_server(CONTROLLER_METRICS_PORT)
 
 

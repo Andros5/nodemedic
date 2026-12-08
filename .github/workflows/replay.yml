@@ -1,0 +1,62 @@
+name: replay
+
+# Finish a campaign's copilot replay when the campaign job ran out of time for it. Reads the
+# evidence packs and the answers so far from campaign/<name>, asks the model only about the
+# packs without an answer (`copilot-replay` skips ids already in the replay file), rebuilds
+# the report and pushes it back to the same branch. No cluster: the runner's CPUs go to the
+# model.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: campaign name (branch campaign/<name>)
+        default: campaign-v1
+      copilot_model:
+        description: Ollama model, the same one the campaign used
+        default: qwen3.5:2b
+
+permissions:
+  contents: write  # pushes to campaign/<name>, never to main
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    env:
+      NAME: ${{ inputs.name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: campaign/${{ inputs.name }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.18"
+      - run: uv sync --frozen
+      - name: install Ollama and pull the copilot model
+        run: |
+          set -euo pipefail
+          curl -fsSL https://ollama.com/install.sh | sh
+          for i in $(seq 1 30); do curl -fs http://localhost:11434/api/version && break; sleep 2; done
+          ollama pull "${{ inputs.copilot_model }}"
+      - name: replay the packs that have no answer yet
+        timeout-minutes: 180
+        env:
+          COPILOT_LLM_BASE_URL: http://localhost:11434/v1
+          COPILOT_LLM_MODEL: ${{ inputs.copilot_model }}
+          COPILOT_LLM_REASONING_EFFORT: none
+          COPILOT_LLM_TIMEOUT: "300"
+        run: |
+          echo "packs: $(ls "eval/packs/$NAME" | wc -l), answered: $(wc -l < "eval/ledger/$NAME.replay.jsonl" 2>/dev/null || echo 0)"
+          uv run nodemedic copilot-replay --packs "eval/packs/$NAME" --out "eval/ledger/$NAME.replay.jsonl"
+      - name: analyse
+        if: always()
+        run: uv run python eval/analyze.py --name "$NAME" && cat "eval/reports/$NAME.md"
+      - name: push the results to campaign/${{ inputs.name }}
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "eval/ledger/$NAME.replay.jsonl" "eval/reports/$NAME.md"
+          git commit -m "Finish the $NAME copilot replay" || exit 0
+          git push origin "HEAD:campaign/$NAME"

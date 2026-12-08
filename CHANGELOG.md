@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The copilot's validator also checks that an answer fits its evidence: the causal chain
+  may not cite another fault's anomalies (a noisy neighbour may cite the slow interconnect
+  it causes), must cite the chosen cause's own evidence when there is some, and the summary
+  may not name nodes or topology (control plane, rack, switch) the evidence never mentions.
+  A failing answer gets the repair turn, then falls back to the rule baseline.
+
 ### Fixed
 - The agent no longer flags its interconnect as degraded right after a rollout, when peer
   agents are not listening yet: a peer link counts once it has answered once.

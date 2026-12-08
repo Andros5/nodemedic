@@ -72,6 +72,7 @@ spec:
             tag: {{ .Values.image.tag | quote }}
             pullPolicy: {{ .Values.image.pullPolicy }}
         loadgen:
+          rate: {{ .Values.inference.loadRate | default 2 }}
           image:
             repository: {{ .Values.image.repository }}
             tag: {{ .Values.image.tag | quote }}

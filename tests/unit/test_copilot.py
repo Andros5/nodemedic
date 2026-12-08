@@ -71,6 +71,37 @@ def test_numbering_dedupes_and_limits():
             ],
             RootCause.CPU_NOISY_NEIGHBOR,
         ),
+        # Regression (live run): during a reset the node is dark, so the collective check
+        # degrades too; the condition reason must still win.
+        (
+            [
+                item("condition:SimGPUError", "SimGPUError=True (XidFatal)", value="XidFatal"),
+                item("collective", "1/2 links degraded", value=0.5),
+            ],
+            RootCause.GPU_FELL_OFF_BUS,
+        ),
+        (
+            [
+                item("condition:SimGPUError", "Event EccUncorrectable", value="EccUncorrectable"),
+                item("xid", "xid 79 seen earlier", value=79),
+            ],
+            RootCause.GPU_ECC_UNCORRECTABLE,
+        ),
+        (
+            [item("condition:SimGPUDegraded", "storm", value="EccCorrectableStorm")],
+            RootCause.GPU_ECC_SBE_STORM,
+        ),
+        (
+            [item("condition:SimGPUDegraded", "hot", value="ThermalThrottle")],
+            RootCause.GPU_THERMAL,
+        ),
+        (
+            [
+                item("node_ready", "Node Ready=Unknown", value="Unknown"),
+                item("condition:SimGPUError", "stale", value="XidFatal"),
+            ],
+            RootCause.KUBELET_DOWN,
+        ),
         ([item("collective", "100% links degraded", value=1.0)], RootCause.NETWORK_DEGRADED),
         ([item("kubelet", "kubelet healthz failing", value=0)], RootCause.KUBELET_DOWN),
         ([item("xid", "xid 13", value=13)], RootCause.APPLICATION_FAULT),

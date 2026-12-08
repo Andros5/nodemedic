@@ -102,3 +102,29 @@ def test_summary_and_markdown(tmp_path):
     assert "2/3 (67%)" in md
     assert "99.50%" in md
     assert "| app_error | network_degraded ✗ | 1 |" in md
+
+
+def test_replayed_answers_replace_the_live_rules_only_reports(tmp_path):
+    live = report("gpu_ecc_uncorrectable", "gpu_ecc_uncorrectable") | {
+        "id": "inc-1",
+        "source": "baseline_only",
+    }
+    e = entry(
+        1,
+        "xid-79",
+        "gpu_fell_off_bus",
+        True,
+        {"remediation": "r1", "phase": "Succeeded", "mttr_s": 40.0, "report": live},
+    )
+    (tmp_path / "t.jsonl").write_text(json.dumps(e) + "\n")
+    answer = {"id": "inc-1", "label": "gpu_fell_off_bus", "source": "llm", "latency_s": 42.0}
+    (tmp_path / "t.replay.jsonl").write_text(json.dumps(answer) + "\n")
+    entries, meta = analyze.load("t", tmp_path)
+    assert meta["replayed"] == 1
+    got = entries[0]["outcome"]["report"]
+    assert got["label"] == "gpu_fell_off_bus" and got["source"] == "llm"
+    assert (
+        got["baseline_label"] == "gpu_ecc_uncorrectable"
+    )  # the rules' answer stays for comparison
+    text = analyze.render(analyze.summarize("t", entries, meta))
+    assert "replayed offline" in text and "llm: 1" in text

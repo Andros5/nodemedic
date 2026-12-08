@@ -47,6 +47,8 @@ class Report:
     validation_errors: list[str] = field(default_factory=list)
     timeline: list[tuple[str, str]] = field(default_factory=list)
     remediation: str | None = None
+    nodes: list[str] = field(default_factory=list)
+    window: str = ""
 
     def summary_dict(self) -> dict[str, Any]:
         signals = {e.id: e.signal for e in self.evidence}
@@ -77,6 +79,8 @@ class Report:
                 "diagnosis": self.diagnosis.model_dump(mode="json"),
                 "evidence": [e.to_dict() for e in self.evidence],
                 "baseline_rule": self.baseline_rule,
+                "nodes": self.nodes,
+                "window": self.window,
                 "validation_errors": self.validation_errors,
                 "timeline": self.timeline,
             }
@@ -143,39 +147,8 @@ def analyze(
     ids = {e.id for e in evidence}
     base = baseline.classify(evidence)
     window = f"{collected.window.start:%H:%M:%S} to {collected.window.end:%H:%M:%S} UTC"
-    tokens = {"prompt": 0, "completion": 0}
-    errors: list[str] = []
-    result: ValidationResult | None = None
-    source = "baseline_only"
-    if llm is not None and llm.s.enabled:
-        messages = [
-            {"role": "system", "content": prompts.system_prompt()},
-            {
-                "role": "user",
-                "content": prompts.user_prompt(collected.node, collected.nodes, window, evidence),
-            },
-        ]
-        for attempt in range(2):
-            try:
-                answer = llm.chat(messages, json_schema())
-            except Exception as exc:
-                errors.append(f"LLM call failed: {type(exc).__name__}: {exc}"[:300])
-                break
-            tokens["prompt"] += answer.prompt_tokens
-            tokens["completion"] += answer.completion_tokens
-            result = validate(answer.text, ids, set(collected.nodes))
-            if result.ok:
-                source = "llm"
-                break
-            REJECTED.inc()
-            errors.extend(result.errors)
-            if attempt == 0:
-                messages += [
-                    {"role": "assistant", "content": answer.text},
-                    {"role": "user", "content": prompts.repair_prompt(result.errors)},
-                ]
-        if source != "llm":
-            source = "baseline_fallback"
+    asked = ask_llm(llm, collected.node, collected.nodes, window, evidence)
+    tokens, errors, source, result = asked.tokens, asked.errors, asked.source, asked.result
     TOKENS.labels("prompt").inc(tokens["prompt"])
     TOKENS.labels("completion").inc(tokens["completion"])
 
@@ -215,7 +188,56 @@ def analyze(
         validation_errors=errors,
         timeline=timeline,
         remediation=remediation,
+        nodes=list(collected.nodes),
+        window=window,
     )
+
+
+@dataclass
+class LlmOutcome:
+    source: str  # llm | baseline_fallback | baseline_only
+    result: ValidationResult | None
+    tokens: dict[str, int]
+    errors: list[str]
+    latency_s: float = 0.0
+
+
+def ask_llm(
+    llm: LlmClient | None, node: str, nodes: list[str], window: str, evidence: list[Evidence]
+) -> LlmOutcome:
+    """Ask the model once, repair once, validate; shared by the live copilot and the replay."""
+    started = time.perf_counter()
+    ids = {e.id for e in evidence}
+    tokens = {"prompt": 0, "completion": 0}
+    errors: list[str] = []
+    result: ValidationResult | None = None
+    if llm is None or not llm.s.enabled:
+        return LlmOutcome("baseline_only", None, tokens, errors)
+    source = "baseline_fallback"
+    messages = [
+        {"role": "system", "content": prompts.system_prompt()},
+        {"role": "user", "content": prompts.user_prompt(node, nodes, window, evidence)},
+    ]
+    for attempt in range(2):
+        try:
+            answer = llm.chat(messages, json_schema())
+        except Exception as exc:
+            errors.append(f"LLM call failed: {type(exc).__name__}: {exc}"[:300])
+            break
+        tokens["prompt"] += answer.prompt_tokens
+        tokens["completion"] += answer.completion_tokens
+        result = validate(answer.text, ids, set(nodes))
+        if result.ok:
+            source = "llm"
+            break
+        REJECTED.inc()
+        errors.extend(result.errors)
+        if attempt == 0:
+            messages += [
+                {"role": "assistant", "content": answer.text},
+                {"role": "user", "content": prompts.repair_prompt(result.errors)},
+            ]
+    return LlmOutcome(source, result, tokens, errors, time.perf_counter() - started)
 
 
 def baseline_diagnosis(

@@ -30,10 +30,20 @@ class Diagnosis(BaseModel):
     next_steps: list[str] = Field(default_factory=list, max_length=6)
 
 
+def _text(limit: int) -> dict[str, Any]:
+    return {"type": "string", "maxLength": limit}
+
+
 def json_schema() -> dict[str, Any]:
-    """A compact schema for response_format; llama.cpp and Ollama both accept it."""
+    """A compact schema for response_format; llama.cpp and Ollama both accept it.
+
+    The lengths and counts are tighter than the Diagnosis model's: they become the decoding
+    grammar, so a small model cannot ramble past ``max_tokens`` and leave unterminated JSON
+    (most rejected answers in the first CI campaign were cut off that way). The model stays
+    more permissive, so an answer from a server that ignores the limits is still accepted.
+    """
     labels = [label.value for label in RootCause]
-    ids = {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 8}
+    ids = {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 4}
     return {
         "type": "object",
         "additionalProperties": False,
@@ -50,33 +60,37 @@ def json_schema() -> dict[str, Any]:
             "root_cause_label": {"type": "string", "enum": labels},
             "affected_node": {"type": "string"},
             "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-            "summary": {"type": "string"},
+            "summary": _text(300),
             "causal_chain": {
                 "type": "array",
                 "minItems": 1,
-                "maxItems": 6,
+                "maxItems": 4,
                 "items": {
                     "type": "object",
                     "additionalProperties": False,
                     "required": ["claim", "evidence_ids"],
-                    "properties": {"claim": {"type": "string"}, "evidence_ids": ids},
+                    "properties": {"claim": _text(200), "evidence_ids": ids},
                 },
             },
             "ruled_out": {
                 "type": "array",
-                "maxItems": 8,
+                "maxItems": 3,
                 "items": {
                     "type": "object",
                     "additionalProperties": False,
                     "required": ["label", "reason", "evidence_ids"],
                     "properties": {
                         "label": {"type": "string", "enum": labels},
-                        "reason": {"type": "string"},
-                        "evidence_ids": {"type": "array", "items": {"type": "string"}},
+                        "reason": _text(150),
+                        "evidence_ids": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "maxItems": 4,
+                        },
                     },
                 },
             },
-            "next_steps": {"type": "array", "items": {"type": "string"}, "maxItems": 6},
+            "next_steps": {"type": "array", "items": _text(120), "maxItems": 3},
         },
     }
 

@@ -21,6 +21,8 @@ Rules:
   mention.
 - List in ruled_out the plausible labels you rejected, each with a short reason.
 - next_steps are short operator actions.
+- Be brief: a one- or two-sentence summary, at most 4 claims, 3 ruled-out labels and
+  3 next steps.
 - Answer with one JSON object that matches the schema. No prose outside the JSON."""
 
 

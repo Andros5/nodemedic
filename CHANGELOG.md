@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- The copilot's JSON schema bounds every answer (summary 300 characters, 4 claims, 3
+  ruled-out labels, 3 next steps) and `maxTokens` is 1000: in the first CI campaign most
+  replayed answers ran past 700 tokens and were cut off mid-JSON, so the rules answered.
 - The copilot's validator also checks that an answer fits its evidence: the causal chain
   may not cite another fault's anomalies (a noisy neighbour may cite the slow interconnect
   it causes), must cite the chosen cause's own evidence when there is some, and the summary

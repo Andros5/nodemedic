@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The agent no longer flags its interconnect as degraded right after a rollout, when peer
+  agents are not listening yet: a peer link counts once it has answered once.
+- A BestEffort CPU hog next to the LLM server (which has requests) gets little CPU and
+  stayed under the 0.5-core bar; a non-protected pod that waits for CPU most of the time
+  (its own PSI) now counts as the noisy neighbour too.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added

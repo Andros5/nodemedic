@@ -16,6 +16,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
   A failing answer gets the repair turn, then falls back to the rule baseline.
 
 ### Fixed
+- The Remediation dashboard read "No data" (or 0) after the first remediation: labelled
+  counters and histograms are now created at zero when the controller starts, so
+  `increase()` has a sample to compare with.
 - The agent no longer flags its interconnect as degraded right after a rollout, when peer
   agents are not listening yet: a peer link counts once it has answered once.
 - A BestEffort CPU hog next to the LLM server (which has requests) gets little CPU and

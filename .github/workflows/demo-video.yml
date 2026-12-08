@@ -8,7 +8,7 @@ name: demo-video
 on:
   push:  # TEMP: lets the branch record before the workflow is on main
     branches: [claude/project-thread-manbzt]
-    paths: [".github/workflows/demo-video.yml", "scripts/demo/**"]
+    paths: [".github/workflows/demo-video.yml", "scripts/demo/**", "src/nodemedic/copilot/replay.py"]
   workflow_dispatch:
     inputs:
       fault:

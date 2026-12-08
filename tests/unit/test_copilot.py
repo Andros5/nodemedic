@@ -444,3 +444,16 @@ def test_pipeline_repairs_an_answer_that_blames_the_wrong_signal():
     report = analyze("inc-9", collected(), ["manual"], T, llm, None)  # type: ignore[arg-type]
     assert report.source == "llm" and llm.calls == 2
     assert report.diagnosis.root_cause_label is RootCause.GPU_FELL_OFF_BUS
+
+
+def test_schema_bounds_the_answer_so_it_fits_max_tokens():
+    from nodemedic.copilot.llm import LlmSettings
+
+    props = json_schema()["properties"]
+    assert props["summary"]["maxLength"] == 300
+    assert props["causal_chain"]["maxItems"] == 4
+    assert props["causal_chain"]["items"]["properties"]["claim"]["maxLength"] == 200
+    assert props["ruled_out"]["maxItems"] == 3 and props["next_steps"]["maxItems"] == 3
+    # Worst case under the grammar, in characters, stays well inside max_tokens (~3.5 chars/token).
+    worst = 300 + 4 * (200 + 4 * 6) + 3 * (150 + 4 * 6 + 30) + 3 * 120 + 600
+    assert worst / 3.5 < LlmSettings(base_url="x", model="m").max_tokens

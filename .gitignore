@@ -28,3 +28,6 @@ eval/ledger/*.jsonl
 eval/runs/
 .env
 .DS_Store
+eval/ledger/*.meta.json
+# sandbox dev runs; real campaign results are committed from campaign/<name>
+eval/reports/sb-*.md

@@ -1,8 +1,8 @@
 name: campaign
 
 # The 50-fault evaluation (about 2-3 h). The copilot runs qwen3.5:2b through Ollama on the
-# runner, the served LLM is the real 0.5B model. The report and ledger come back as an
-# artifact; commit them with a PR (eval/reports/<name>.md).
+# runner, the served LLM is the real 0.5B model. The report and ledger are pushed to the
+# branch campaign/<name> (open a PR from it), printed to the log and kept as an artifact.
 on:
   workflow_dispatch:
     inputs:
@@ -21,7 +21,7 @@ on:
         default: qwen3.5:2b
 
 permissions:
-  contents: read
+  contents: write  # pushes the results to campaign/<name>, never to main
 
 jobs:
   campaign:
@@ -58,6 +58,23 @@ jobs:
       - name: analyse
         if: always()
         run: uv run python eval/analyze.py --name "${{ inputs.name }}"
+      - name: print the report
+        if: always()
+        run: cat "eval/reports/${{ inputs.name }}.md" || true
+      - name: push the results to campaign/${{ inputs.name }}
+        if: always()
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          set -euo pipefail
+          [ -f "eval/ledger/$NAME.jsonl" ] || { echo "no ledger"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "campaign/$NAME"
+          git add -f "eval/ledger/$NAME.jsonl" "eval/ledger/$NAME.meta.json" "eval/reports/$NAME.md" 2>/dev/null \
+            || git add -f "eval/ledger/$NAME.jsonl" "eval/reports/$NAME.md"
+          git commit -m "Add the $NAME campaign results"
+          git push -f origin "campaign/$NAME"
       - name: diagnostics
         if: always()
         run: ./scripts/diagnostics.sh diag

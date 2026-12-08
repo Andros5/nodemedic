@@ -19,7 +19,7 @@ from kubernetes import client
 
 from nodemedic.common.constants import SYSTEM_NAMESPACE
 from nodemedic.common.kube import parse_ts
-from nodemedic.copilot.evidence import RawItem
+from nodemedic.copilot.evidence import RawItem, close_earlier_episodes
 
 LOG = logging.getLogger(__name__)
 POD_NAMESPACES = [
@@ -563,6 +563,7 @@ class Collector:
                     recent and p.limits == "none",
                 )
             )
+        out.items = close_earlier_episodes(out.items, w.t0)
         nrm_obj = None
         try:
             item, nrm_obj = self.remediation(node, w)

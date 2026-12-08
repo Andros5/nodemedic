@@ -221,3 +221,102 @@ def test_pipeline_without_llm_is_baseline_only_and_has_timeline():
     assert report.source == "baseline_only"
     assert report.timeline[0][0] == "Cordoning"
     assert report.summary_dict()["remediation"] == "n1-gpu-fatal-1"
+
+
+def test_incidents_split_per_remediation_but_merge_alerts(tmp_path, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    from nodemedic.copilot import api
+
+    monkeypatch.setattr(api.Copilot, "_work", lambda self, inc: None)
+    collector = SimpleNamespace(snapshot_pods=lambda node: [])
+    cp = api.Copilot(tmp_path, collector, None)  # type: ignore[arg-type]
+    t = datetime(2026, 12, 8, 5, 35, tzinfo=UTC)
+    alert = cp.trigger("n2", "alert:GPUNodeUnhealthy", t)
+    first = cp.trigger("n2", "NodeRemediation", t + timedelta(seconds=5), remediation="nrm-a")
+    assert first is alert and first.remediation == "nrm-a"  # the alert's incident adopts it
+    again = cp.trigger("n2", "NodeRemediation", t + timedelta(seconds=6), remediation="nrm-a")
+    assert again is first  # the same remediation seen twice
+    second = cp.trigger("n2", "NodeRemediation", t + timedelta(seconds=65), remediation="nrm-b")
+    assert second is not first and second.remediation == "nrm-b"
+    late_alert = cp.trigger("n2", "alert:GPUNodeUnhealthy", t + timedelta(seconds=70))
+    assert late_alert in (first, second)  # alerts still merge
+    other = cp.trigger("n1", "NodeRemediation", t, remediation="nrm-c")
+    assert other not in (first, second)
+
+
+def test_second_fault_on_a_node_is_not_read_as_the_first():
+    from datetime import UTC, datetime, timedelta
+
+    from nodemedic.copilot.baseline import classify
+    from nodemedic.copilot.evidence import RawItem, close_earlier_episodes, number
+
+    t0 = datetime(2026, 12, 8, 5, 47, 44, tzinfo=UTC)
+    before = t0 - timedelta(seconds=56)
+    items = [
+        RawItem("event", "condition:SimGPUError", before, "Xid 48", "EccUncorrectable", True),
+        RawItem("log", "xid", before, "xid 48", 48, True),
+        RawItem("event", "remediation", t0 - timedelta(seconds=20), "back", "BackInService"),
+        RawItem("event", "condition:SimGPUError", t0, "Xid 79", "XidFatal", True),
+        RawItem("log", "xid", t0, "xid 79", 79, True),
+    ]
+    closed = close_earlier_episodes(items, t0)
+    assert [r.anomaly for r in closed] == [False, False, False, True, True]
+    assert "earlier episode" in closed[0].summary
+    assert classify(number(closed)).label is RootCause.GPU_FELL_OFF_BUS
+    # even without the reset boundary, the newest condition change wins
+    assert classify(number(items)).label is RootCause.GPU_FELL_OFF_BUS
+    assert close_earlier_episodes(items[:2], t0) == items[:2]
+
+
+def test_kubelet_recovery_closes_the_episode_for_a_later_xid_13():
+    from datetime import UTC, datetime, timedelta
+
+    from nodemedic.copilot.baseline import classify
+    from nodemedic.copilot.evidence import RawItem, close_earlier_episodes, number
+
+    t0 = datetime(2026, 12, 8, 6, 14, 15, tzinfo=UTC)
+    items = [
+        RawItem("log", "kubelet", t0 - timedelta(seconds=163), "kubelet down", None, True),
+        RawItem("event", "event:KubeletRecovered", t0 - timedelta(seconds=163.4), "back"),
+        RawItem("log", "xid", t0 - timedelta(seconds=72), "xid 13", 13, True),
+    ]
+    assert classify(number(items)).label is RootCause.KUBELET_DOWN  # the bug
+    assert classify(number(close_earlier_episodes(items, t0))).label is (
+        RootCause.APPLICATION_FAULT
+    )
+
+
+def test_a_manual_question_always_opens_a_fresh_incident(tmp_path, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    from nodemedic.copilot import api
+
+    monkeypatch.setattr(api.Copilot, "_work", lambda self, inc: None)
+    cp = api.Copilot(tmp_path, SimpleNamespace(snapshot_pods=lambda node: []), None)  # type: ignore[arg-type]
+    t = datetime(2026, 12, 8, 6, 19, tzinfo=UTC)
+    done = cp.trigger("n2", "NodeRemediation", t, remediation="nrm-a")
+    asked = cp.trigger("n2", "manual", t + timedelta(seconds=150))
+    assert asked is not done and asked.opened_at == t + timedelta(seconds=150)
+
+
+def test_xid13_event_outranks_one_collective_log_line():
+    from datetime import UTC, datetime
+
+    from nodemedic.copilot.baseline import classify
+    from nodemedic.copilot.evidence import RawItem, number
+
+    t = datetime(2026, 12, 8, 6, 40, tzinfo=UTC)
+    items = [
+        RawItem("event", "event:XidApplicationError", t, "Xid 13", "XidApplicationError", True),
+        RawItem("log", "collective", t, "collective check degraded", None, True),
+        RawItem("log", "xid", t, "xid 13", 13, True),
+    ]
+    result = classify(number(items))
+    assert result.label is RootCause.APPLICATION_FAULT and len(result.cited) == 2
+    # a real condition still wins over the Xid 13 Event
+    net = "condition:SimInterconnectDegraded"
+    items.append(RawItem("event", net, t, "net", "CollectiveBandwidthLow", True))
+    assert classify(number(items)).label is RootCause.NETWORK_DEGRADED

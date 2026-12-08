@@ -93,7 +93,8 @@ Codespace when you are done; the free tier is 120 core-hours a month.
   open-loop load generator; SLI = success under T; 99% over 1 h; multiwindow burn-rate
   alerts.
 - **Copilot**: evidence E1..En from Events, conditions, metrics and logs; the LLM answers
-  in a JSON schema and must cite evidence; a validator rejects bad citations; a rule
+  in a JSON schema and must cite evidence; a validator rejects bad citations, evidence of
+  another fault in the causal chain, and invented nodes or topology; a rule
   baseline runs beside it and takes over on failure.
 
 ## Safety rails

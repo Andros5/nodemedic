@@ -53,7 +53,7 @@ copilot:
     baseUrl: http://host.docker.internal:11434/v1
     model: qwen3.5:2b
     timeoutSeconds: 180
-    maxTokens: 700
+    maxTokens: 1000
     # Qwen3.5 thinks by default; the diagnosis is a short JSON answer, so thinking only costs
     # time on a CPU. Ollama reads reasoning_effort; set "" for a backend that rejects it.
     reasoningEffort: none

@@ -40,6 +40,7 @@ class Incident:
     triggers: list[str] = field(default_factory=list)
     pods: list[PodSnapshot] = field(default_factory=list)
     t0: datetime | None = None
+    remediation: str | None = None  # the NodeRemediation this incident explains
     report: Report | None = None
     error: str | None = None
 
@@ -70,15 +71,36 @@ class Copilot:
             except (OSError, ValueError, KeyError):
                 continue
 
-    def trigger(self, node: str, source: str, at: datetime | None = None) -> Incident:
+    def trigger(
+        self,
+        node: str,
+        source: str,
+        at: datetime | None = None,
+        remediation: str | None = None,
+    ) -> Incident:
+        """Open an incident, or join the one already open for this node.
+
+        Alerts within ten minutes of each other on one node are one incident. A new
+        NodeRemediation is a new incident unless the open one has no remediation yet:
+        two faults on one node a minute apart get two reports. A person asking by hand
+        always gets a fresh analysis.
+        """
         at = at or datetime.now(UTC)
         with self.lock:
             for inc in self.incidents.values():
-                if inc.node == node and abs(inc.opened_at - at) <= INCIDENT_WINDOW:
-                    if source not in inc.triggers:
-                        inc.triggers.append(source)
-                    return inc
+                if source == "manual":
+                    break
+                if inc.node != node or abs(inc.opened_at - at) > INCIDENT_WINDOW:
+                    continue
+                if remediation and inc.remediation not in (None, remediation):
+                    continue
+                if remediation:
+                    inc.remediation = remediation
+                if source not in inc.triggers:
+                    inc.triggers.append(source)
+                return inc
             inc = Incident(f"inc-{at:%Y%m%d-%H%M%S}-{node.split('-')[-1]}", node, at, [source])
+            inc.remediation = remediation
             try:
                 inc.pods = self.collector.snapshot_pods(node)
             except Exception:
@@ -94,6 +116,10 @@ class Copilot:
         )
         best = None
         for obj in resp.get("items", []):
+            if inc.remediation:
+                if obj["metadata"].get("name") == inc.remediation:
+                    return obj  # type: ignore[no-any-return]
+                continue
             created = parse_ts(obj["metadata"].get("creationTimestamp"))
             if (
                 obj["spec"].get("nodeName") == inc.node
@@ -173,6 +199,7 @@ class Copilot:
                             obj["spec"]["nodeName"],
                             "NodeRemediation",
                             parse_ts(obj["spec"].get("detectedAt")) or created,
+                            remediation=obj["metadata"].get("name"),
                         )
             except Exception:
                 LOG.warning("remediation watch restarting", exc_info=True)

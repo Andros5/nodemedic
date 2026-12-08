@@ -209,3 +209,15 @@ def test_pod_cpu_probe_reads_v2_and_v1_pod_cgroups(tmp_path):
     (v1 / "cpuacct.usage").write_text("4000000000\n")  # +4 s CPU
     usage = probe.read(pods, now=2.0)
     assert usage == {"inference/llm": 0.25, "tenant-batch/hog": 2.0}
+
+
+def test_every_xid13_occurrence_is_reported_not_just_the_first():
+    sim, ev = GpuSimulator("n1"), HealthEvaluator()
+    events = []
+    first = fault(FaultType.XID_13)
+    second = first.model_copy(update={"id": "xid-13-y"})
+    for t in range(6):
+        events += ev.evaluate(sim.sample(t, [first]), NodeSignals()).xid_events
+    for t in range(6, 12):
+        events += ev.evaluate(sim.sample(t, [first, second]), NodeSignals()).xid_events
+    assert events == [(2, 13), (2, 13)]

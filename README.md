@@ -106,7 +106,7 @@ See [docs/fault-catalog.md](docs/fault-catalog.md) and [docs/runbook.md](docs/ru
 
 ## Design decisions
 
-Seventeen short ADRs in [docs/adr](docs/adr/README.md): why kind, two Terraform stacks,
+Eighteen short ADRs in [docs/adr](docs/adr/README.md): why kind, two Terraform stacks,
 Argo CD owning workloads, kopf, the custom resource, the pure decision function, the
 annotation handshake, the Eviction API, simulated resets, RBAC-isolated ground truth, the
 evidence-pack copilot, and more.
@@ -117,10 +117,15 @@ evidence-pack copilot, and more.
   faults. A reset is a model of a reboot.
 - kind nodes share one kernel and one host; this is one small cluster, not a fleet.
 - MTBF is synthetic because failures are injected.
+- Replicas do not move back after a node is uncordoned; a descheduler would rebalance them.
+- Deleting old NodeRemediation objects also forgets the backoff, rate-limit and
+  repeat-offender history, which is counted from them.
+- If every GPU node fails at once the capacity floor blocks remediation and pages a human
+  (like NodeHealthCheck's minHealthy): a correlated failure is not something to automate.
 
 ## Future work
 
-A Go controller with controller-runtime; node-problem-detector + DCGM on real hardware;
+A Go controller with controller-runtime; a descheduler for rebalancing; node-problem-detector + DCGM on real hardware;
 BMC-style power cycling; evicting only the noisy neighbour; Loki for logs; multi-cluster.
 
 ## License and acknowledgements

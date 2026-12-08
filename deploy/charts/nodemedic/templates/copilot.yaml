@@ -101,6 +101,8 @@ spec:
               value: {{ .Values.copilot.llm.timeoutSeconds | quote }}
             - name: COPILOT_LLM_MAX_TOKENS
               value: {{ .Values.copilot.llm.maxTokens | quote }}
+            - name: COPILOT_LLM_REASONING_EFFORT
+              value: {{ .Values.copilot.llm.reasoningEffort | quote }}
             {{- if .Values.copilot.llm.apiKeySecret }}
             - name: COPILOT_LLM_API_KEY
               valueFrom:

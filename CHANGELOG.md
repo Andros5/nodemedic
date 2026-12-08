@@ -25,5 +25,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
   constrained by a JSON schema and validated, with fallback to the baseline.
 - Terraform (kind cluster, Argo CD bootstrap), Argo CD app-of-apps with sync waves,
   Helm charts, lite and full profiles.
+- Incident correlation: one report per NodeRemediation, even for back-to-back faults on
+  one node, with earlier episodes closed at a recovery (ADR 0018).
+- Campaign safety: the original policy is saved on the ConfigMap before a campaign relaxes
+  it, and `nodemedic chaos campaign restore-policy` puts it back after a killed run.
 - CI: lint, type checks, unit/property tests with a coverage gate, chart and Terraform
   validation, image build; e2e on kind; release to GHCR; the fault campaign workflow.

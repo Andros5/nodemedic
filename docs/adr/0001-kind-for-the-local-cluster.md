@@ -4,7 +4,7 @@ Status: accepted (v1.0, December 2026)
 
 ## Context
 
-NodeMedic needs a multi-node Kubernetes cluster that runs on an 8 GB laptop, in a 4-core Codespace and on a GitHub Actions runner, and that behaves like upstream Kubernetes so that what is learned transfers to real fleets.
+NodeMedic needs a multi-node Kubernetes cluster that runs on a 16 GB laptop, in a 4-core Codespace and on a GitHub Actions runner, and that behaves like upstream Kubernetes so that what is learned transfers to real fleets.
 
 ## Decision
 

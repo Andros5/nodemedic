@@ -13,6 +13,7 @@ from prometheus_client import Counter, Histogram
 from nodemedic.common.models import RootCause
 from nodemedic.copilot import baseline, prompts
 from nodemedic.copilot.collect import Collected
+from nodemedic.copilot.consistency import consistency_errors
 from nodemedic.copilot.evidence import Evidence, number
 from nodemedic.copilot.llm import LlmClient
 from nodemedic.copilot.schema import Diagnosis, ValidationResult, json_schema, validate
@@ -227,6 +228,10 @@ def ask_llm(
         tokens["prompt"] += answer.prompt_tokens
         tokens["completion"] += answer.completion_tokens
         result = validate(answer.text, ids, set(nodes))
+        if result.ok and result.diagnosis is not None:
+            extra = consistency_errors(result.diagnosis, evidence, set(nodes))
+            if extra:
+                result = result.model_copy(update={"ok": False, "errors": extra})
         if result.ok:
             source = "llm"
             break

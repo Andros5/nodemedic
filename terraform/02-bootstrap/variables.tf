@@ -85,3 +85,9 @@ variable "argocd_node_port" {
   type    = number
   default = 30081
 }
+
+variable "load_rate" {
+  description = "Requests per second from the load generator (lower it on a two-CPU CI runner)."
+  type        = number
+  default     = 2
+}

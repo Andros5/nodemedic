@@ -45,6 +45,7 @@ jobs:
         with:
           profile: ${{ inputs.profile }}
           copilot-mode: baseline-only
+          load-rate: "0.25"  # two CPUs: at 2 req/s every request misses T and the SLI reads 100% errors
       - name: let the platform settle (5 min, no faults)
         run: sleep 300
       - name: run the campaign

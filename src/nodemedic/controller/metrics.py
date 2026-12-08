@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from prometheus_client import Counter, Gauge, Histogram
 
+from nodemedic.controller.model import TERMINAL_PHASES, FaultClass, Phase
+
 REMEDIATIONS = Counter(
     "nodemedic_remediations_total", "Finished remediations", ["fault_class", "result"]
 )
@@ -32,3 +34,20 @@ ACTIVE = Gauge("nodemedic_remediations_active", "Open (non-terminal) remediation
 PAUSED = Gauge("nodemedic_controller_paused", "1 when the kill switch is on")
 DRY_RUN = Gauge("nodemedic_controller_dry_run", "1 when dry-run is on")
 NODE_STATES = ("healthy", "unhealthy", "remediating", "held", "quarantined", "cordoned")
+
+
+def init_series() -> None:
+    """Create every labelled series at zero when the controller starts.
+
+    A labelled series is otherwise born at its first observation, so ``increase()`` and
+    ``rate()`` have no earlier sample to compare with and the dashboards show "No data" (or
+    0) after the first remediation, and every first one per label after a restart.
+    """
+    outcomes = [p.value.lower() for p in TERMINAL_PHASES]
+    for fault_class in FaultClass:
+        for outcome in outcomes:
+            REMEDIATIONS.labels(fault_class.value, outcome)
+            REMEDIATION_DURATION.labels(fault_class.value, outcome)
+    for phase in Phase:
+        if phase not in TERMINAL_PHASES:
+            PHASE_DURATION.labels(phase.value)

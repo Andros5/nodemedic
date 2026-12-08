@@ -1,0 +1,123 @@
+# kube-prometheus-stack values shared by both profiles (Argo CD multi-source, see deploy/apps).
+# Release name must stay "kube-prometheus-stack": the copilot and rules rely on the service names.
+fullnameOverride: kube-prometheus-stack
+crds:
+  enabled: true
+
+# Pick up every PodMonitor/ServiceMonitor/PrometheusRule, not only the chart's own.
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090
+  prometheusSpec:
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 24h
+    retentionSize: 2GB
+    walCompression: true
+    nodeSelector: {nodemedic.io/pool: system}
+    tolerations:
+      - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+    resources:
+      requests: {cpu: 100m, memory: 400Mi}
+      limits: {memory: 1Gi}
+
+alertmanager:
+  alertmanagerSpec:
+    nodeSelector: {nodemedic.io/pool: system}
+    tolerations:
+      - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 128Mi}
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: [alertname, node]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes:
+        # Every NodeMedic alert also goes to the copilot, which opens or enriches an incident.
+        - receiver: copilot
+          matchers: ['alertname=~"GPUNodeUnhealthy|RemediationStuck|RemediationFailed|NodeQuarantined|LLMErrorBudgetFastBurn|LLMErrorBudgetSlowBurn"']
+          continue: true
+        - receiver: "null"
+          matchers: ['alertname=~"Watchdog|InfoInhibitor"']
+    receivers:
+      - name: "null"
+      - name: copilot
+        webhook_configs:
+          - url: http://copilot.nodemedic.svc:8080/alertmanager
+            send_resolved: true
+            max_alerts: 20
+
+grafana:
+  adminPassword: nodemedic
+  service:
+    type: NodePort
+    nodePort: 30080
+  nodeSelector: {nodemedic.io/pool: system}
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {memory: 640Mi}
+  # First start runs the database migrations, which takes minutes on a 2-core runner.
+  livenessProbe:
+    httpGet: {path: /api/health, port: 3000}
+    initialDelaySeconds: 180
+    periodSeconds: 15
+    timeoutSeconds: 10
+    failureThreshold: 10
+  defaultDashboardsEnabled: false
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+    dashboards:
+      default_home_dashboard_path: /tmp/dashboards/NodeMedic/fleet.json
+
+kube-state-metrics:
+  nodeSelector: {nodemedic.io/pool: system}
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+
+prometheusOperator:
+  nodeSelector: {nodemedic.io/pool: system}
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+  admissionWebhooks:
+    patch:
+      nodeSelector: {nodemedic.io/pool: system}
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+
+# node-exporter runs everywhere (it is a DaemonSet); in kind it sees the shared host kernel.
+prometheus-node-exporter:
+  tolerations:
+    - operator: Exists
+  # kind nodes' root is not a shared/slave mount, so the default rslave mount of / fails.
+  hostRootFsMount:
+    enabled: false
+
+# Control-plane components kind does not expose on reachable addresses.
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}

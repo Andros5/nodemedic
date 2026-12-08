@@ -8,6 +8,8 @@
 #   --secret id=ca,src=/path/to/ca-bundle.crt .
 FROM ubuntu:24.04 AS base
 ARG APT_MIRROR=""
+# $opts is split on purpose; Ubuntu package versions are pinned by the base image digest.
+# hadolint ignore=DL3008,SC2086
 RUN --mount=type=secret,id=ca,required=false,mode=0444 \
     set -eu; \
     opts=""; \

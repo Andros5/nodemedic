@@ -1,0 +1,12 @@
+{{- range $path, $_ := .Files.Glob "rules/*.yaml" }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: nodemedic-{{ base $path | trimSuffix ".yaml" }}
+  labels:
+    app.kubernetes.io/part-of: nodemedic
+    {{- toYaml $.Values.ruleLabels | nindent 4 }}
+spec:
+  {{- $.Files.Get $path | nindent 2 }}
+{{- end }}

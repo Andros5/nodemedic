@@ -1,0 +1,32 @@
+# Set by terraform/02-bootstrap (helm values of the root Application).
+profile: lite            # lite | full
+repoURL: https://github.com/Andros5/nodemedic.git
+targetRevision: main
+argocdNamespace: argocd
+
+# Images: local tags loaded into kind by `make images`, or GHCR tags after a release.
+image:
+  repository: nodemedic
+  tag: dev
+  pullPolicy: IfNotPresent
+
+inference:
+  engine: llamacpp        # stub on machines that cannot build/download the model
+  image:
+    repository: nodemedic-llm
+    tag: dev
+
+copilot:
+  mode: llm               # baseline-only when no model is reachable
+  llmBaseUrl: http://host.docker.internal:11434/v1
+  llmModel: qwen3.5:2b
+
+kubePrometheusStack:
+  repoURL: https://prometheus-community.github.io/helm-charts
+  chart: kube-prometheus-stack
+  version: 94.5.0
+
+syncPolicy:
+  automated:
+    prune: true
+    selfHeal: true

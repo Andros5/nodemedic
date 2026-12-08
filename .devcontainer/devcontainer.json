@@ -1,0 +1,31 @@
+{
+  "name": "NodeMedic (full profile)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "minikube": "none" },
+    "ghcr.io/devcontainers/features/terraform:1": { "version": "1.17.3" },
+    "ghcr.io/devcontainers-extra/features/kind:1": { "version": "0.33.0" },
+    "ghcr.io/va-h/devcontainers-features/uv:1": { "version": "0.9.18" }
+  },
+  "postCreateCommand": "uv sync --all-groups",
+  "forwardPorts": [30080, 30081, 30082, 30090],
+  "portsAttributes": {
+    "30080": { "label": "Grafana" },
+    "30081": { "label": "Argo CD" },
+    "30082": { "label": "Copilot" },
+    "30090": { "label": "Prometheus" }
+  },
+  "containerEnv": { "PROFILE": "full" },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "hashicorp.terraform",
+        "ms-kubernetes-tools.vscode-kubernetes-tools"
+      ]
+    }
+  }
+}

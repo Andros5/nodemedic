@@ -1,0 +1,112 @@
+# Wave 0: CRDs (ours and the Prometheus Operator's) and the monitoring stack.
+# Wave 1: rules/dashboards and the inference service (its namespace must exist before
+#         the copilot's RoleBinding in it).  Wave 2: NodeMedic itself.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  {{- include "apps.meta" (dict "root" . "wave" 0) | nindent 2 }}
+spec:
+  project: default
+  destination: {server: https://kubernetes.default.svc, namespace: monitoring}
+  sources:
+    - repoURL: {{ .Values.kubePrometheusStack.repoURL }}
+      chart: {{ .Values.kubePrometheusStack.chart }}
+      targetRevision: {{ .Values.kubePrometheusStack.version }}
+      helm:
+        releaseName: kube-prometheus-stack
+        valueFiles:
+          - $values/deploy/platform/kps/values.yaml
+          - $values/deploy/platform/kps/values-{{ .Values.profile }}.yaml
+    - {{- include "apps.source" . | nindent 6 }}
+      ref: values
+  {{- include "apps.sync" . | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nodemedic-crds
+  {{- include "apps.meta" (dict "root" . "wave" 0) | nindent 2 }}
+spec:
+  project: default
+  destination: {server: https://kubernetes.default.svc, namespace: nodemedic}
+  source:
+    {{- include "apps.source" . | nindent 4 }}
+    path: deploy/charts/nodemedic-crds
+  {{- include "apps.sync" . | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nodemedic-platform
+  {{- include "apps.meta" (dict "root" . "wave" 1) | nindent 2 }}
+spec:
+  project: default
+  destination: {server: https://kubernetes.default.svc, namespace: monitoring}
+  source:
+    {{- include "apps.source" . | nindent 4 }}
+    path: deploy/platform
+  {{- include "apps.sync" . | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inference
+  {{- include "apps.meta" (dict "root" . "wave" 1) | nindent 2 }}
+spec:
+  project: default
+  destination: {server: https://kubernetes.default.svc, namespace: inference}
+  source:
+    {{- include "apps.source" . | nindent 4 }}
+    path: deploy/charts/inference
+    helm:
+      valuesObject:
+        engine: {{ .Values.inference.engine }}
+        llm:
+          image:
+            repository: {{ .Values.inference.image.repository }}
+            tag: {{ .Values.inference.image.tag | quote }}
+        stub:
+          image:
+            repository: {{ .Values.image.repository }}
+            tag: {{ .Values.image.tag | quote }}
+            pullPolicy: {{ .Values.image.pullPolicy }}
+        loadgen:
+          image:
+            repository: {{ .Values.image.repository }}
+            tag: {{ .Values.image.tag | quote }}
+            pullPolicy: {{ .Values.image.pullPolicy }}
+  {{- include "apps.sync" . | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nodemedic
+  {{- include "apps.meta" (dict "root" . "wave" 2) | nindent 2 }}
+spec:
+  project: default
+  destination: {server: https://kubernetes.default.svc, namespace: nodemedic}
+  source:
+    {{- include "apps.source" . | nindent 4 }}
+    path: deploy/charts/nodemedic
+    helm:
+      valueFiles:
+        - values-{{ .Values.profile }}.yaml
+      valuesObject:
+        image:
+          repository: {{ .Values.image.repository }}
+          tag: {{ .Values.image.tag | quote }}
+          pullPolicy: {{ .Values.image.pullPolicy }}
+        copilot:
+          mode: {{ .Values.copilot.mode }}
+          llm:
+            baseUrl: {{ .Values.copilot.llmBaseUrl }}
+            model: {{ .Values.copilot.llmModel }}
+  # The kill switch and dry-run live in this ConfigMap; operators flip them by hand during an
+  # incident, so Argo CD must not revert them (ADR 0016).
+  ignoreDifferences:
+    - kind: ConfigMap
+      name: nodemedic-policy
+      namespace: nodemedic
+      jsonPointers: [/data]
+  {{- include "apps.sync" . | nindent 2 }}

@@ -38,10 +38,14 @@ class Policy(BaseModel):
 
     @classmethod
     def from_configmap_data(cls, data: dict[str, str] | None) -> Policy:
-        """Parse the ConfigMap's ``policy.yaml`` key; missing keys keep their defaults."""
-        if not data or "policy.yaml" not in data:
-            return cls()
-        raw: Any = yaml.safe_load(data["policy.yaml"]) or {}
+        """Parse the ConfigMap's ``policy.yaml`` key; missing keys keep their defaults.
+
+        An empty or missing ``policy.yaml`` is an error, not "use the defaults": someone
+        wiped the policy, and the controller should stop rather than guess.
+        """
+        if not data or not (data.get("policy.yaml") or "").strip():
+            raise ValueError("policy.yaml is missing or empty")
+        raw: Any = yaml.safe_load(data["policy.yaml"])
         if not isinstance(raw, dict):
             raise TypeError("policy.yaml must be a mapping")
         return cls.model_validate({k.replace("-", "_"): v for k, v in raw.items()})

@@ -14,6 +14,7 @@ import argparse
 import base64
 import contextlib
 import json
+import shutil
 import subprocess
 import threading
 import time
@@ -230,8 +231,6 @@ def main() -> None:
         mark("inject")
         subprocess.run(
             [
-                "uv",
-                "run",
                 "nodemedic",
                 "chaos",
                 "inject",
@@ -302,6 +301,8 @@ def main() -> None:
         proc.terminate()
     with contextlib.suppress(Exception):
         (out / "events.json").write_text(json.dumps(kubectl_json("get", "events", "-A"), indent=1))
+    with contextlib.suppress(Exception):
+        shutil.copy("eval/ledger/demo.jsonl", out / "ledger.jsonl")
     with contextlib.suppress(Exception):
         (out / "remediations.json").write_text(
             json.dumps(kubectl_json("get", "noderemediations"), indent=1)

@@ -19,6 +19,9 @@ on:
       seed:
         description: schedule seed
         default: "42"
+      sli_gate:
+        description: wait for the 1-min SLI error ratio to drop under this before each fault (1 = off; two CPUs cannot serve the model inside the SLO)
+        default: "1"
       profile:
         default: lite
         type: choice
@@ -46,7 +49,7 @@ jobs:
         run: sleep 300
       - name: run the campaign
         timeout-minutes: 200
-        run: uv run nodemedic chaos campaign run --count "${{ inputs.count }}" --seed "${{ inputs.seed }}" --name "$NAME"
+        run: uv run nodemedic chaos campaign run --count "${{ inputs.count }}" --seed "${{ inputs.seed }}" --name "$NAME" --sli-gate "${{ inputs.sli_gate }}"
       - name: save the evidence packs
         if: always()
         run: |

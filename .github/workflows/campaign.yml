@@ -1,0 +1,72 @@
+name: campaign
+
+# The 50-fault evaluation (about 2-3 h). The copilot runs qwen3.5:2b through Ollama on the
+# runner, the served LLM is the real 0.5B model. The report and ledger come back as an
+# artifact; commit them with a PR (eval/reports/<name>.md).
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: number of faults
+        default: "50"
+      name:
+        description: campaign name (ledger and report file name)
+        default: campaign-v1
+      profile:
+        default: lite
+        type: choice
+        options: [lite, full]
+      copilot_model:
+        description: Ollama model for the copilot
+        default: qwen3.5:2b
+
+permissions:
+  contents: read
+
+jobs:
+  campaign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+      - name: install Ollama and pull the copilot model
+        run: |
+          set -euo pipefail
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo mkdir -p /etc/systemd/system/ollama.service.d
+          printf '[Service]\nEnvironment="OLLAMA_HOST=0.0.0.0:11434"\nEnvironment="OLLAMA_KEEP_ALIVE=24h"\nEnvironment="OLLAMA_NUM_PARALLEL=1"\n' \
+            | sudo tee /etc/systemd/system/ollama.service.d/override.conf
+          sudo systemctl daemon-reload && sudo systemctl restart ollama
+          for i in $(seq 1 30); do curl -fs http://localhost:11434/api/version && break; sleep 2; done
+          ollama pull "${{ inputs.copilot_model }}"
+      - name: find the address pods use to reach the runner
+        id: host
+        run: |
+          docker network create kind >/dev/null 2>&1 || true
+          gw=$(docker network inspect kind -f '{{(index .IPAM.Config 0).Gateway}}')
+          echo "url=http://${gw}:11434/v1" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/cluster
+        with:
+          profile: ${{ inputs.profile }}
+          copilot-mode: llm
+          copilot-llm-base-url: ${{ steps.host.outputs.url }}
+          copilot-llm-model: ${{ inputs.copilot_model }}
+      - name: measure the baseline (10 min, no faults) before the campaign
+        run: sleep 600
+      - name: run the campaign
+        run: uv run nodemedic chaos campaign run --count "${{ inputs.count }}" --name "${{ inputs.name }}"
+      - name: analyse
+        if: always()
+        run: uv run python eval/analyze.py --name "${{ inputs.name }}"
+      - name: diagnostics
+        if: always()
+        run: ./scripts/diagnostics.sh diag
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-${{ inputs.name }}
+          path: |
+            eval/ledger/
+            eval/reports/
+            diag/
+          retention-days: 30

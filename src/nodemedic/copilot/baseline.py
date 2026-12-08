@@ -33,8 +33,18 @@ RULES: tuple[tuple[str, RootCause, tuple[str, ...]], ...] = (
     ("double-bit ECC errors", RootCause.GPU_ECC_UNCORRECTABLE, ("ecc_dbe",)),
     ("GPU over temperature", RootCause.GPU_THERMAL, ("gpu_temp", "thermal_violation")),
     ("correctable ECC storm", RootCause.GPU_ECC_SBE_STORM, ("ecc_sbe", "remapped_rows")),
-    ("node CPU pressure", RootCause.CPU_NOISY_NEIGHBOR, ("cpu_pressure",)),
-    ("collective check degraded", RootCause.NETWORK_DEGRADED, ("collective",)),
+    # CPU starvation also slows the collective check, so pressure is tested first; the node
+    # condition counts as well, for when Prometheus has no samples yet.
+    (
+        "node CPU pressure",
+        RootCause.CPU_NOISY_NEIGHBOR,
+        ("cpu_pressure", "condition:SimNodePressure"),
+    ),
+    (
+        "collective check degraded",
+        RootCause.NETWORK_DEGRADED,
+        ("collective", "condition:SimInterconnectDegraded"),
+    ),
 )
 
 

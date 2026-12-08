@@ -1,0 +1,55 @@
+# GPU fleet and remediation alerts. Each has a runbook section in docs/runbook.md.
+groups:
+  - name: nodemedic-fleet.alerts
+    rules:
+      - alert: GPUNodeUnhealthy
+        expr: max by (node, condition, reason) (nodemedic_agent_condition) == 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.node }}: {{ $labels.condition }} ({{ $labels.reason }})"
+          description: The NodeMedic agent reports a GPU-node fault; the controller should open a remediation.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#gpunodeunhealthy
+      - alert: RemediationStuck
+        expr: max by (remediation, node, phase) (nodemedic_remediation_phase_age_seconds) > 300
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $labels.remediation }} stuck in {{ $labels.phase }} for over 5 min"
+          description: A remediation has not changed phase for 5 minutes; the state machine timeouts should have moved it.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationstuck
+      - alert: RemediationFailed
+        expr: sum by (fault_class) (increase(nodemedic_remediations_total{result="Failed"}[10m])) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: A {{ $labels.fault_class }} remediation failed; the node stays cordoned
+          description: The node is still unhealthy after the maximum number of resets. A human must look at it.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationfailed
+      - alert: NodeQuarantined
+        expr: max by (node) (nodemedic_node_state{state="quarantined"}) == 1
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.node }} is quarantined as a repeat offender"
+          description: The node failed too often inside the window. Open an RMA; release it with `nodemedic ops release`.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#nodequarantined
+      - alert: RemediationControllerDown
+        expr: absent(up{job="nodemedic/nodemedic-controller"} == 1)
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: The NodeMedic controller is down
+          description: No healthy controller target for 2 minutes. Faults are detected but nothing is remediated.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationcontrollerdown
+      - alert: RemediationKillSwitchOn
+        expr: max(nodemedic_controller_paused) == 1
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Automatic remediation has been paused for 15 minutes
+          description: The kill switch (paused in the nodemedic-policy ConfigMap) is on. Turn it off when the incident is over.
+          runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationkillswitchon

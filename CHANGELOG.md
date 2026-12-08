@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to NodeMedic. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-14
+
+### Added
+- Health agent (DaemonSet): eight simulated GPUs per node with DCGM-style metrics, Xid
+  events, ECC counters and thermals; real node probes (cgroup CPU pressure, kubelet
+  healthz, a TCP collective check) and `Sim*` node conditions.
+- Remediation controller (kopf): a pure `decide()` with safety rails (kill switch, dry-run,
+  scope, one at a time, token-bucket rate limit, debounce, capacity floor, per-node
+  backoff, repeat-offender quarantine) and a `NodeRemediation` state machine (cordon,
+  drain through the Eviction API, reset handshake, verify, uncordon) that survives restarts.
+- Chaos CLI with a ground-truth ledger, eight faults (five simulated, three real) and
+  seeded campaigns; `nodemedic ops` for manual reset and release.
+- LLM inference service (llama.cpp, Qwen2.5-0.5B) with PDB, spread and probes; an
+  open-loop load generator measuring TTFT, latency and the SLI.
+- SLO recording rules, multiwindow burn-rate alerts, fleet and remediation alerts, all
+  with promtool tests; three Grafana dashboards generated from code.
+- Incident copilot: evidence collection with IDs, a rule-based baseline, an LLM diagnosis
+  constrained by a JSON schema and validated, with fallback to the baseline.
+- Terraform (kind cluster, Argo CD bootstrap), Argo CD app-of-apps with sync waves,
+  Helm charts, lite and full profiles.
+- CI: lint, type checks, unit/property tests with a coverage gate, chart and Terraform
+  validation, image build; e2e on kind; release to GHCR; the fault campaign workflow.

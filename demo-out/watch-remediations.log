@@ -1,0 +1,13 @@
+1796760751.064	NAME                                         NODE                FAULT       PLAN        PHASE   ATTEMPTS   DURATION   AGE
+1796760751.064	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle                                 0s
+1796760751.110	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Pending   0                     0s
+1796760751.148	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Pending   0                     0s
+1796760751.160	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Cordoning   0                     0s
+1796760753.414	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Draining    0                     2s
+1796760755.794	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Draining    0                     4s
+1796760762.630	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Resetting   0                     11s
+1796760764.749	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Resetting   1                     13s
+1796760791.143	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Verifying   1                     40s
+1796760795.275	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Uncordoning   1                     44s
+1796760797.454	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Succeeded     1          48.3       46s
+1796760797.469	nodemedic-worker2-gpu-fatal-20261208201231   nodemedic-worker2   gpu-fatal   FullCycle   Succeeded     1          48.3       46s

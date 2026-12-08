@@ -1,0 +1,10 @@
+[pod/nodemedic-agent-npxpr/agent] {"ts": "2026-12-08T20:03:48.794+00:00", "level": "info", "logger": "nodemedic.agent", "msg": "agent started", "node": "nodemedic-worker", "interval": 5.0}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:03:49.006+00:00", "level": "info", "logger": "nodemedic.agent", "msg": "agent started", "node": "nodemedic-worker2", "interval": 5.0}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:12:29.035+00:00", "level": "error", "logger": "nodemedic.agent", "msg": "GPU Xid error", "gpu": 0, "xid": 79, "uuid": "GPU-2c85c2c6-b94c-a6c2-f1eb-cfcc93281555"}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:12:29.045+00:00", "level": "warning", "logger": "nodemedic.agent", "msg": "condition set", "condition": "SimGPUError", "reason": "XidFatal", "detail": "GPU 0 Xid 79: fell off the bus (no response)"}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:12:34.030+00:00", "level": "error", "logger": "nodemedic.agent", "msg": "GPU Xid error", "gpu": 0, "xid": 79, "uuid": "GPU-2c85c2c6-b94c-a6c2-f1eb-cfcc93281555"}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:12:39.049+00:00", "level": "error", "logger": "nodemedic.agent", "msg": "GPU Xid error", "gpu": 0, "xid": 79, "uuid": "GPU-2c85c2c6-b94c-a6c2-f1eb-cfcc93281555"}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:12:44.029+00:00", "level": "error", "logger": "nodemedic.agent", "msg": "GPU Xid error", "gpu": 0, "xid": 79, "uuid": "GPU-2c85c2c6-b94c-a6c2-f1eb-cfcc93281555"}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:12:49.026+00:00", "level": "warning", "logger": "nodemedic.agent", "msg": "reset requested: node going dark", "uid": "b345ceba-1", "seconds": 20.0}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:13:09.052+00:00", "level": "info", "logger": "nodemedic.agent", "msg": "reset complete", "uid": "b345ceba-1"}
+[pod/nodemedic-agent-44sl8/agent] {"ts": "2026-12-08T20:13:09.589+00:00", "level": "info", "logger": "nodemedic.agent", "msg": "condition cleared", "condition": "SimGPUError"}

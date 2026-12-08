@@ -1,0 +1,10 @@
+apiVersion: v1
+data:
+  xid-79-gpu-2-201224-e66f: '{"id":"xid-79-gpu-2-201224-e66f","fault":"xid-79","node":"nodemedic-worker2","gpu":0,"persistent":false,"injected_at":"2026-12-08T20:12:24.444547Z","mode":"sim"}'
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2026-12-08T20:12:24Z"
+  name: nodemedic-faults
+  namespace: nodemedic-chaos
+  resourceVersion: "2899"
+  uid: e94869bb-1a60-45a7-b4af-0f2e9a9dc096

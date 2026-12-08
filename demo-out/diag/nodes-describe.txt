@@ -1,0 +1,254 @@
+Name:               nodemedic-control-plane
+Roles:              control-plane
+Labels:             beta.kubernetes.io/arch=amd64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=amd64
+                    kubernetes.io/hostname=nodemedic-control-plane
+                    kubernetes.io/os=linux
+                    node-role.kubernetes.io/control-plane=
+                    node.kubernetes.io/exclude-from-external-load-balancers=
+                    nodemedic.io/pool=system
+Annotations:        node.alpha.kubernetes.io/ttl: 0
+                    volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Tue, 08 Dec 2026 20:00:32 +0000
+Taints:             <none>
+Unschedulable:      false
+Lease:
+  HolderIdentity:  nodemedic-control-plane
+  AcquireTime:     <unset>
+  RenewTime:       Tue, 08 Dec 2026 20:15:43 +0000
+Conditions:
+  Type             Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----             ------  -----------------                 ------------------                ------                       -------
+  MemoryPressure   False   Tue, 08 Dec 2026 20:12:19 +0000   Tue, 08 Dec 2026 20:00:30 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure     False   Tue, 08 Dec 2026 20:12:19 +0000   Tue, 08 Dec 2026 20:00:30 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure      False   Tue, 08 Dec 2026 20:12:19 +0000   Tue, 08 Dec 2026 20:00:30 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready            True    Tue, 08 Dec 2026 20:12:19 +0000   Tue, 08 Dec 2026 20:00:54 +0000   KubeletReady                 kubelet is posting ready status
+Addresses:
+  InternalIP:  172.18.0.2
+  Hostname:    nodemedic-control-plane
+Capacity:
+  cpu:                2
+  ephemeral-storage:  75085112Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             8122960Ki
+  pods:               110
+Allocatable:
+  cpu:                2
+  ephemeral-storage:  75085112Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             8122960Ki
+  pods:               110
+System Info:
+  Machine ID:                 a82921a28e524c37b5805a01ebf849d0
+  System UUID:                8c317d44-4509-4b94-96eb-a90da3883654
+  Boot ID:                    7177435f-dcaf-4d6b-87f2-4c775414f13e
+  Kernel Version:             7.0.0-1020-azure
+  OS Image:                   Debian GNU/Linux 13 (trixie)
+  Operating System:           linux
+  Architecture:               amd64
+  Container Runtime Version:  containerd://2.3.4
+  Kubelet Version:            v1.36.4
+PodCIDR:                      10.244.0.0/24
+PodCIDRs:                     10.244.0.0/24
+ProviderID:                   kind://docker/nodemedic/nodemedic-control-plane
+Non-terminated Pods:          (23 in total)
+  Namespace                   Name                                                        CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                                                        ------------  ----------  ---------------  -------------  ---
+  argocd                      argocd-application-controller-0                             100m (5%)     0 (0%)      256Mi (3%)       768Mi (9%)     13m
+  argocd                      argocd-applicationset-controller-f59797555-hqx8p            0 (0%)        0 (0%)      0 (0%)           0 (0%)         13m
+  argocd                      argocd-redis-6689df47c5-bsjhd                               20m (1%)      0 (0%)      32Mi (0%)        128Mi (1%)     13m
+  argocd                      argocd-repo-server-58989b5597-kbnjj                         50m (2%)      0 (0%)      128Mi (1%)       512Mi (6%)     13m
+  argocd                      argocd-server-7d94dd8c77-w9znw                              50m (2%)      0 (0%)      128Mi (1%)       256Mi (3%)     13m
+  inference                   loadgen-6745d99768-wmbgt                                    50m (2%)      0 (0%)      96Mi (1%)        256Mi (3%)     12m
+  kube-system                 coredns-589f44dc88-czgvx                                    100m (5%)     0 (0%)      70Mi (0%)        170Mi (2%)     15m
+  kube-system                 coredns-589f44dc88-mhgsz                                    100m (5%)     0 (0%)      70Mi (0%)        170Mi (2%)     15m
+  kube-system                 etcd-nodemedic-control-plane                                100m (5%)     0 (0%)      100Mi (1%)       0 (0%)         15m
+  kube-system                 kindnet-qmhqp                                               100m (5%)     0 (0%)      50Mi (0%)        0 (0%)         15m
+  kube-system                 kube-apiserver-nodemedic-control-plane                      250m (12%)    0 (0%)      0 (0%)           0 (0%)         15m
+  kube-system                 kube-controller-manager-nodemedic-control-plane             200m (10%)    0 (0%)      0 (0%)           0 (0%)         15m
+  kube-system                 kube-proxy-6rskq                                            0 (0%)        0 (0%)      0 (0%)           0 (0%)         15m
+  kube-system                 kube-scheduler-nodemedic-control-plane                      100m (5%)     0 (0%)      0 (0%)           0 (0%)         15m
+  local-path-storage          local-path-provisioner-56c4685b7c-wtvb4                     0 (0%)        0 (0%)      0 (0%)           0 (0%)         15m
+  monitoring                  alertmanager-kube-prometheus-stack-alertmanager-0           10m (0%)      0 (0%)      32Mi (0%)        128Mi (1%)     12m
+  monitoring                  kube-prometheus-stack-grafana-99c7c4587-cs8q2               20m (1%)      0 (0%)      160Mi (2%)       512Mi (6%)     12m
+  monitoring                  kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd    0 (0%)        0 (0%)      0 (0%)           0 (0%)         12m
+  monitoring                  kube-prometheus-stack-operator-96f7c85c9-9cpqt              0 (0%)        0 (0%)      0 (0%)           0 (0%)         12m
+  monitoring                  kube-prometheus-stack-prometheus-node-exporter-pcckb        0 (0%)        0 (0%)      0 (0%)           0 (0%)         12m
+  monitoring                  prometheus-kube-prometheus-stack-prometheus-0               50m (2%)      0 (0%)      256Mi (3%)       640Mi (8%)     12m
+  nodemedic                   nodemedic-controller-95587ff5f-4sfxh                        20m (1%)      0 (0%)      96Mi (1%)        256Mi (3%)     12m
+  nodemedic                   nodemedic-copilot-65f4d8476d-4rg85                          20m (1%)      0 (0%)      128Mi (1%)       384Mi (4%)     12m
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                1340m (67%)   0 (0%)
+  memory             1602Mi (20%)  4180Mi (52%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+
+
+Name:               nodemedic-worker
+Roles:              <none>
+Labels:             beta.kubernetes.io/arch=amd64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=amd64
+                    kubernetes.io/hostname=nodemedic-worker
+                    kubernetes.io/os=linux
+                    nodemedic.io/alias=gpu-1
+                    nodemedic.io/gpu=true
+                    nodemedic.io/pool=gpu
+Annotations:        node.alpha.kubernetes.io/ttl: 0
+                    nodemedic.io/checks-passed: 10
+                    volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Tue, 08 Dec 2026 20:00:48 +0000
+Taints:             nodemedic.io/gpu=true:NoSchedule
+Unschedulable:      false
+Lease:
+  HolderIdentity:  nodemedic-worker
+  AcquireTime:     <unset>
+  RenewTime:       Tue, 08 Dec 2026 20:15:48 +0000
+Conditions:
+  Type                      Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----                      ------  -----------------                 ------------------                ------                       -------
+  SimGPUError               False   Tue, 08 Dec 2026 20:15:43 +0000   Tue, 08 Dec 2026 20:03:49 +0000   Healthy                      all GPUs respond, no fatal Xid
+  SimGPUDegraded            False   Tue, 08 Dec 2026 20:15:43 +0000   Tue, 08 Dec 2026 20:03:49 +0000   Healthy                      ECC and thermals within limits
+  SimInterconnectDegraded   False   Tue, 08 Dec 2026 20:15:43 +0000   Tue, 08 Dec 2026 20:03:49 +0000   Healthy                      collective check passing
+  SimNodePressure           False   Tue, 08 Dec 2026 20:15:43 +0000   Tue, 08 Dec 2026 20:03:49 +0000   Healthy                      CPU pressure normal
+  MemoryPressure            False   Tue, 08 Dec 2026 20:15:35 +0000   Tue, 08 Dec 2026 20:00:48 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure              False   Tue, 08 Dec 2026 20:15:35 +0000   Tue, 08 Dec 2026 20:00:48 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure               False   Tue, 08 Dec 2026 20:15:35 +0000   Tue, 08 Dec 2026 20:00:48 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                     True    Tue, 08 Dec 2026 20:15:35 +0000   Tue, 08 Dec 2026 20:01:05 +0000   KubeletReady                 kubelet is posting ready status
+Addresses:
+  InternalIP:  172.18.0.4
+  Hostname:    nodemedic-worker
+Capacity:
+  cpu:                2
+  ephemeral-storage:  75085112Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             8122960Ki
+  pods:               110
+Allocatable:
+  cpu:                2
+  ephemeral-storage:  75085112Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             8122960Ki
+  pods:               110
+System Info:
+  Machine ID:                 027965e20f8f493082073c63d6af3f43
+  System UUID:                d4ebcddc-e949-435d-acf9-f2cfd731f422
+  Boot ID:                    7177435f-dcaf-4d6b-87f2-4c775414f13e
+  Kernel Version:             7.0.0-1020-azure
+  OS Image:                   Debian GNU/Linux 13 (trixie)
+  Operating System:           linux
+  Architecture:               amd64
+  Container Runtime Version:  containerd://2.3.4
+  Kubelet Version:            v1.36.4
+PodCIDR:                      10.244.1.0/24
+PodCIDRs:                     10.244.1.0/24
+ProviderID:                   kind://docker/nodemedic/nodemedic-worker
+Non-terminated Pods:          (6 in total)
+  Namespace                   Name                                                    CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                                                    ------------  ----------  ---------------  -------------  ---
+  inference                   llm-server-5f9c497465-pfm8m                             500m (25%)    0 (0%)      640Mi (8%)       1200Mi (15%)   3m17s
+  inference                   llm-server-5f9c497465-qwgrd                             500m (25%)    0 (0%)      640Mi (8%)       1200Mi (15%)   12m
+  kube-system                 kindnet-c4zkj                                           100m (5%)     0 (0%)      50Mi (0%)        0 (0%)         15m
+  kube-system                 kube-proxy-6v82t                                        0 (0%)        0 (0%)      0 (0%)           0 (0%)         15m
+  monitoring                  kube-prometheus-stack-prometheus-node-exporter-sm5z8    0 (0%)        0 (0%)      0 (0%)           0 (0%)         12m
+  nodemedic                   nodemedic-agent-npxpr                                   20m (1%)      0 (0%)      64Mi (0%)        160Mi (2%)     12m
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                1120m (56%)   0 (0%)
+  memory             1394Mi (17%)  2560Mi (32%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+
+
+Name:               nodemedic-worker2
+Roles:              <none>
+Labels:             beta.kubernetes.io/arch=amd64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=amd64
+                    kubernetes.io/hostname=nodemedic-worker2
+                    kubernetes.io/os=linux
+                    nodemedic.io/alias=gpu-2
+                    nodemedic.io/gpu=true
+                    nodemedic.io/pool=gpu
+Annotations:        node.alpha.kubernetes.io/ttl: 0
+                    nodemedic.io/checks-passed: 10
+                    nodemedic.io/last-reset-at: 2026-12-08T20:13:09Z
+                    nodemedic.io/reset-ack: b345ceba-1
+                    nodemedic.io/reset-request: b345ceba-1
+                    volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Tue, 08 Dec 2026 20:00:48 +0000
+Taints:             nodemedic.io/gpu=true:NoSchedule
+Unschedulable:      false
+Lease:
+  HolderIdentity:  nodemedic-worker2
+  AcquireTime:     <unset>
+  RenewTime:       Tue, 08 Dec 2026 20:15:49 +0000
+Conditions:
+  Type                      Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----                      ------  -----------------                 ------------------                ------                       -------
+  SimGPUError               False   Tue, 08 Dec 2026 20:15:19 +0000   Tue, 08 Dec 2026 20:13:09 +0000   Healthy                      all GPUs respond, no fatal Xid
+  SimGPUDegraded            False   Tue, 08 Dec 2026 20:15:19 +0000   Tue, 08 Dec 2026 20:03:49 +0000   Healthy                      ECC and thermals within limits
+  SimInterconnectDegraded   False   Tue, 08 Dec 2026 20:15:19 +0000   Tue, 08 Dec 2026 20:03:49 +0000   Healthy                      collective check passing
+  SimNodePressure           False   Tue, 08 Dec 2026 20:15:19 +0000   Tue, 08 Dec 2026 20:03:49 +0000   Healthy                      CPU pressure normal
+  MemoryPressure            False   Tue, 08 Dec 2026 20:12:13 +0000   Tue, 08 Dec 2026 20:00:48 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure              False   Tue, 08 Dec 2026 20:12:13 +0000   Tue, 08 Dec 2026 20:00:48 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure               False   Tue, 08 Dec 2026 20:12:13 +0000   Tue, 08 Dec 2026 20:00:48 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                     True    Tue, 08 Dec 2026 20:12:13 +0000   Tue, 08 Dec 2026 20:01:04 +0000   KubeletReady                 kubelet is posting ready status
+Addresses:
+  InternalIP:  172.18.0.3
+  Hostname:    nodemedic-worker2
+Capacity:
+  cpu:                2
+  ephemeral-storage:  75085112Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             8122960Ki
+  pods:               110
+Allocatable:
+  cpu:                2
+  ephemeral-storage:  75085112Ki
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             8122960Ki
+  pods:               110
+System Info:
+  Machine ID:                 6c3cc792b7b94f239dc883cefcc0ce01
+  System UUID:                adceaac2-8825-45a0-b640-40f2fd9fcf9a
+  Boot ID:                    7177435f-dcaf-4d6b-87f2-4c775414f13e
+  Kernel Version:             7.0.0-1020-azure
+  OS Image:                   Debian GNU/Linux 13 (trixie)
+  Operating System:           linux
+  Architecture:               amd64
+  Container Runtime Version:  containerd://2.3.4
+  Kubelet Version:            v1.36.4
+PodCIDR:                      10.244.2.0/24
+PodCIDRs:                     10.244.2.0/24
+ProviderID:                   kind://docker/nodemedic/nodemedic-worker2
+Non-terminated Pods:          (4 in total)
+  Namespace                   Name                                                    CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                   ----                                                    ------------  ----------  ---------------  -------------  ---
+  kube-system                 kindnet-v7w5c                                           100m (5%)     0 (0%)      50Mi (0%)        0 (0%)         15m
+  kube-system                 kube-proxy-jlzsm                                        0 (0%)        0 (0%)      0 (0%)           0 (0%)         15m
+  monitoring                  kube-prometheus-stack-prometheus-node-exporter-nm27s    0 (0%)        0 (0%)      0 (0%)           0 (0%)         12m
+  nodemedic                   nodemedic-agent-44sl8                                   20m (1%)      0 (0%)      64Mi (0%)        160Mi (2%)     12m
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                120m (6%)   0 (0%)
+  memory             114Mi (1%)  160Mi (2%)
+  ephemeral-storage  0 (0%)      0 (0%)
+  hugepages-1Gi      0 (0%)      0 (0%)
+  hugepages-2Mi      0 (0%)      0 (0%)

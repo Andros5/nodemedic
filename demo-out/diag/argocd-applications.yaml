@@ -1,0 +1,3086 @@
+apiVersion: v1
+items:
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      argocd.argoproj.io/sync-wave: "1"
+      argocd.argoproj.io/tracking-id: nodemedic-root:argoproj.io/Application:argocd/inference
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{"argocd.argoproj.io/sync-wave":"1","argocd.argoproj.io/tracking-id":"nodemedic-root:argoproj.io/Application:argocd/inference"},"finalizers":["resources-finalizer.argocd.argoproj.io"],"labels":{"app.kubernetes.io/part-of":"nodemedic"},"name":"inference","namespace":"argocd"},"spec":{"destination":{"namespace":"inference","server":"https://kubernetes.default.svc"},"project":"default","source":{"helm":{"valuesObject":{"engine":"stub","llm":{"image":{"repository":"nodemedic-llm","tag":"dev"}},"loadgen":{"image":{"pullPolicy":"IfNotPresent","repository":"nodemedic","tag":"dev"},"rate":2},"stub":{"image":{"pullPolicy":"IfNotPresent","repository":"nodemedic","tag":"dev"}}}},"path":"deploy/charts/inference","repoURL":"https://github.com/Andros5/nodemedic.git","targetRevision":"862e9c81d7b6021a90a230fe04deb767d1e8dd03"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"retry":{"backoff":{"duration":"10s","factor":2,"maxDuration":"3m"},"limit":10},"syncOptions":["CreateNamespace=true","ServerSideApply=true","RespectIgnoreDifferences=true"]}}}
+    creationTimestamp: "2026-12-08T20:03:06Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 14
+    labels:
+      app.kubernetes.io/part-of: nodemedic
+    name: inference
+    namespace: argocd
+    resourceVersion: "2989"
+    uid: 639fa940-3fee-4577-9eb3-6e0f6fa82b5b
+  spec:
+    destination:
+      namespace: inference
+      server: https://kubernetes.default.svc
+    project: default
+    source:
+      helm:
+        valuesObject:
+          engine: stub
+          llm:
+            image:
+              repository: nodemedic-llm
+              tag: dev
+          loadgen:
+            image:
+              pullPolicy: IfNotPresent
+              repository: nodemedic
+              tag: dev
+            rate: 2
+          stub:
+            image:
+              pullPolicy: IfNotPresent
+              repository: nodemedic
+              tag: dev
+      path: deploy/charts/inference
+      repoURL: https://github.com/Andros5/nodemedic.git
+      targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      retry:
+        backoff:
+          duration: 10s
+          factor: 2
+          maxDuration: 3m
+        limit: 10
+      syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-08T20:12:41Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-08T20:03:08Z"
+      deployedAt: "2026-12-08T20:03:19Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      source:
+        helm:
+          valuesObject:
+            engine: stub
+            llm:
+              image:
+                repository: nodemedic-llm
+                tag: dev
+            loadgen:
+              image:
+                pullPolicy: IfNotPresent
+                repository: nodemedic
+                tag: dev
+              rate: 2
+            stub:
+              image:
+                pullPolicy: IfNotPresent
+                repository: nodemedic
+                tag: dev
+        path: deploy/charts/inference
+        repoURL: https://github.com/Andros5/nodemedic.git
+        targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    operationState:
+      finishedAt: "2026-12-08T20:03:19Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+          limit: 10
+        sync:
+          prune: true
+          revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          source:
+            helm:
+              valuesObject:
+                engine: stub
+                llm:
+                  image:
+                    repository: nodemedic-llm
+                    tag: dev
+                loadgen:
+                  image:
+                    pullPolicy: IfNotPresent
+                    repository: nodemedic
+                    tag: dev
+                  rate: 2
+                stub:
+                  image:
+                    pullPolicy: IfNotPresent
+                    repository: nodemedic
+                    tag: dev
+            path: deploy/charts/inference
+            repoURL: https://github.com/Andros5/nodemedic.git
+            targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true
+      phase: Succeeded
+      startedAt: "2026-12-08T20:03:08Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: Namespace
+          message: namespace/inference serverside-applied
+          name: inference
+          namespace: ""
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: policy
+          hookPhase: Running
+          kind: PodDisruptionBudget
+          message: poddisruptionbudget.policy/llm-server serverside-applied
+          name: llm-server
+          namespace: inference
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: Service
+          message: service/llm-server serverside-applied
+          name: llm-server
+          namespace: inference
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - nodemedic:dev
+          kind: Deployment
+          message: deployment.apps/loadgen serverside-applied
+          name: loadgen
+          namespace: inference
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - nodemedic:dev
+          kind: Deployment
+          message: deployment.apps/llm-server serverside-applied
+          name: llm-server
+          namespace: inference
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Running
+          kind: PodMonitor
+          message: podmonitor.monitoring.coreos.com/loadgen serverside-applied
+          name: loadgen
+          namespace: inference
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Running
+          kind: PodMonitor
+          message: podmonitor.monitoring.coreos.com/llm-server serverside-applied
+          name: llm-server
+          namespace: inference
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+        source:
+          helm:
+            valuesObject:
+              engine: stub
+              llm:
+                image:
+                  repository: nodemedic-llm
+                  tag: dev
+              loadgen:
+                image:
+                  pullPolicy: IfNotPresent
+                  repository: nodemedic
+                  tag: dev
+                rate: 2
+              stub:
+                image:
+                  pullPolicy: IfNotPresent
+                  repository: nodemedic
+                  tag: dev
+          path: deploy/charts/inference
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    reconciledAt: "2026-12-08T20:12:35Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: llm-server
+      namespace: inference
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: llm-server
+      namespace: inference
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: loadgen
+      namespace: inference
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PodMonitor
+      name: llm-server
+      namespace: inference
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PodMonitor
+      name: loadgen
+      namespace: inference
+      status: Synced
+      version: v1
+    - group: policy
+      kind: PodDisruptionBudget
+      name: llm-server
+      namespace: inference
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary:
+      images:
+      - nodemedic:dev
+    sync:
+      comparedTo:
+        destination:
+          namespace: inference
+          server: https://kubernetes.default.svc
+        source:
+          helm:
+            valuesObject:
+              engine: stub
+              llm:
+                image:
+                  repository: nodemedic-llm
+                  tag: dev
+              loadgen:
+                image:
+                  pullPolicy: IfNotPresent
+                  repository: nodemedic
+                  tag: dev
+                rate: 2
+              stub:
+                image:
+                  pullPolicy: IfNotPresent
+                  repository: nodemedic
+                  tag: dev
+          path: deploy/charts/inference
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      argocd.argoproj.io/sync-wave: "0"
+      argocd.argoproj.io/tracking-id: nodemedic-root:argoproj.io/Application:argocd/kube-prometheus-stack
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{"argocd.argoproj.io/sync-wave":"0","argocd.argoproj.io/tracking-id":"nodemedic-root:argoproj.io/Application:argocd/kube-prometheus-stack"},"finalizers":["resources-finalizer.argocd.argoproj.io"],"labels":{"app.kubernetes.io/part-of":"nodemedic"},"name":"kube-prometheus-stack","namespace":"argocd"},"spec":{"destination":{"namespace":"monitoring","server":"https://kubernetes.default.svc"},"project":"default","sources":[{"chart":"kube-prometheus-stack","helm":{"releaseName":"kube-prometheus-stack","valueFiles":["$values/deploy/platform/kps/values.yaml","$values/deploy/platform/kps/values-lite.yaml"]},"repoURL":"https://prometheus-community.github.io/helm-charts","targetRevision":"94.5.0"},{"ref":"values","repoURL":"https://github.com/Andros5/nodemedic.git","targetRevision":"862e9c81d7b6021a90a230fe04deb767d1e8dd03"}],"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"retry":{"backoff":{"duration":"10s","factor":2,"maxDuration":"3m"},"limit":10},"syncOptions":["CreateNamespace=true","ServerSideApply=true","RespectIgnoreDifferences=true"]}}}
+    creationTimestamp: "2026-12-08T20:02:27Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 38
+    labels:
+      app.kubernetes.io/part-of: nodemedic
+    name: kube-prometheus-stack
+    namespace: argocd
+    resourceVersion: "3245"
+    uid: 92d2d1cf-0dac-4298-a8d7-4e9f0ad3a177
+  spec:
+    destination:
+      namespace: monitoring
+      server: https://kubernetes.default.svc
+    project: default
+    sources:
+    - chart: kube-prometheus-stack
+      helm:
+        releaseName: kube-prometheus-stack
+        valueFiles:
+        - $values/deploy/platform/kps/values.yaml
+        - $values/deploy/platform/kps/values-lite.yaml
+      repoURL: https://prometheus-community.github.io/helm-charts
+      targetRevision: 94.5.0
+    - ref: values
+      repoURL: https://github.com/Andros5/nodemedic.git
+      targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      retry:
+        backoff:
+          duration: 10s
+          factor: 2
+          maxDuration: 3m
+        limit: 10
+      syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-08T20:04:33Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-08T20:02:33Z"
+      deployedAt: "2026-12-08T20:05:56Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revisions:
+      - 94.5.0
+      - 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      source:
+        repoURL: ""
+      sources:
+      - chart: kube-prometheus-stack
+        helm:
+          releaseName: kube-prometheus-stack
+          valueFiles:
+          - $values/deploy/platform/kps/values.yaml
+          - $values/deploy/platform/kps/values-lite.yaml
+        repoURL: https://prometheus-community.github.io/helm-charts
+        targetRevision: 94.5.0
+      - ref: values
+        repoURL: https://github.com/Andros5/nodemedic.git
+        targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    operationState:
+      finishedAt: "2026-12-08T20:05:57Z"
+      message: successfully synced (no more tasks)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+          limit: 10
+        sync:
+          prune: true
+          revisions:
+          - 94.5.0
+          - 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          sources:
+          - chart: kube-prometheus-stack
+            helm:
+              releaseName: kube-prometheus-stack
+              valueFiles:
+              - $values/deploy/platform/kps/values.yaml
+              - $values/deploy/platform/kps/values-lite.yaml
+            repoURL: https://prometheus-community.github.io/helm-charts
+            targetRevision: 94.5.0
+          - ref: values
+            repoURL: https://github.com/Andros5/nodemedic.git
+            targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true
+      phase: Succeeded
+      retryCount: 1
+      startedAt: "2026-12-08T20:02:33Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Succeeded
+          hookType: PreSync
+          kind: ServiceAccount
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PreSync
+          kind: ClusterRole
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PreSync
+          kind: ClusterRoleBinding
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PreSync
+          kind: Role
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PreSync
+          kind: RoleBinding
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: batch
+          hookPhase: Succeeded
+          hookType: PreSync
+          images:
+          - ghcr.io/jkroepke/kube-webhook-certgen:1.11.2
+          kind: Job
+          message: Reached expected number of succeeded pods
+          name: kube-prometheus-stack-admission-create
+          namespace: monitoring
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ServiceAccount
+          message: serviceaccount/kube-prometheus-stack-alertmanager serverside-applied
+          name: kube-prometheus-stack-alertmanager
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ServiceAccount
+          message: serviceaccount/kube-prometheus-stack-kube-state-metrics serverside-applied
+          name: kube-prometheus-stack-kube-state-metrics
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ServiceAccount
+          message: serviceaccount/kube-prometheus-stack-grafana serverside-applied
+          name: kube-prometheus-stack-grafana
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ServiceAccount
+          message: serviceaccount/kube-prometheus-stack-prometheus serverside-applied
+          name: kube-prometheus-stack-prometheus
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ServiceAccount
+          message: serviceaccount/kube-prometheus-stack-prometheus-node-exporter serverside-applied
+          name: kube-prometheus-stack-prometheus-node-exporter
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ServiceAccount
+          message: serviceaccount/kube-prometheus-stack-operator serverside-applied
+          name: kube-prometheus-stack-operator
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Secret
+          message: secret/kube-prometheus-stack-prometheus-token serverside-applied
+          name: kube-prometheus-stack-prometheus-token
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Secret
+          message: secret/kube-prometheus-stack-grafana serverside-applied
+          name: kube-prometheus-stack-grafana
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Secret
+          message: secret/alertmanager-kube-prometheus-stack-alertmanager serverside-applied
+          name: alertmanager-kube-prometheus-stack-alertmanager
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ConfigMap
+          message: configmap/kube-prometheus-stack-grafana serverside-applied
+          name: kube-prometheus-stack-grafana
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ConfigMap
+          message: configmap/kube-prometheus-stack-grafana-config-dashboards serverside-applied
+          name: kube-prometheus-stack-grafana-config-dashboards
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: ConfigMap
+          message: configmap/kube-prometheus-stack-grafana-datasource serverside-applied
+          name: kube-prometheus-stack-grafana-datasource
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: prometheusrules.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: podmonitors.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: probes.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: servicemonitors.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: alertmanagerconfigs.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: alertmanagers.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: thanosrulers.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: prometheusagents.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: scrapeconfigs.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Succeeded
+          kind: CustomResourceDefinition
+          message: CRD is healthy
+          name: prometheuses.monitoring.coreos.com
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/kube-prometheus-stack-operator
+            serverside-applied
+          name: kube-prometheus-stack-operator
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/kube-prometheus-stack-prometheus
+            serverside-applied
+          name: kube-prometheus-stack-prometheus
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/kube-prometheus-stack-kube-state-metrics
+            serverside-applied
+          name: kube-prometheus-stack-kube-state-metrics
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/kube-prometheus-stack-grafana-clusterrole
+            serverside-applied
+          name: kube-prometheus-stack-grafana-clusterrole
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRoleBinding
+          message: clusterrolebinding.rbac.authorization.k8s.io/kube-prometheus-stack-operator
+            serverside-applied
+          name: kube-prometheus-stack-operator
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRoleBinding
+          message: clusterrolebinding.rbac.authorization.k8s.io/kube-prometheus-stack-kube-state-metrics
+            serverside-applied
+          name: kube-prometheus-stack-kube-state-metrics
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRoleBinding
+          message: clusterrolebinding.rbac.authorization.k8s.io/kube-prometheus-stack-grafana-clusterrolebinding
+            serverside-applied
+          name: kube-prometheus-stack-grafana-clusterrolebinding
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          kind: ClusterRoleBinding
+          message: clusterrolebinding.rbac.authorization.k8s.io/kube-prometheus-stack-prometheus
+            serverside-applied
+          name: kube-prometheus-stack-prometheus
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Service
+          message: service/kube-prometheus-stack-operator serverside-applied
+          name: kube-prometheus-stack-operator
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Service
+          message: service/kube-prometheus-stack-alertmanager serverside-applied
+          name: kube-prometheus-stack-alertmanager
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Service
+          message: service/kube-prometheus-stack-kube-state-metrics serverside-applied
+          name: kube-prometheus-stack-kube-state-metrics
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Service
+          message: service/kube-prometheus-stack-grafana serverside-applied
+          name: kube-prometheus-stack-grafana
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Service
+          message: service/kube-prometheus-stack-coredns serverside-applied
+          name: kube-prometheus-stack-coredns
+          namespace: kube-system
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Service
+          message: service/kube-prometheus-stack-prometheus-node-exporter serverside-applied
+          name: kube-prometheus-stack-prometheus-node-exporter
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          kind: Service
+          message: service/kube-prometheus-stack-prometheus serverside-applied
+          name: kube-prometheus-stack-prometheus
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Succeeded
+          images:
+          - quay.io/prometheus/node-exporter:v1.13.1-distroless
+          kind: DaemonSet
+          message: daemonset.apps/kube-prometheus-stack-prometheus-node-exporter serverside-applied
+          name: kube-prometheus-stack-prometheus-node-exporter
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Succeeded
+          images:
+          - registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
+          kind: Deployment
+          message: deployment.apps/kube-prometheus-stack-kube-state-metrics serverside-applied
+          name: kube-prometheus-stack-kube-state-metrics
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Succeeded
+          images:
+          - quay.io/kiwigrid/k8s-sidecar:2.14.3
+          - quay.io/kiwigrid/k8s-sidecar:2.14.3
+          - docker.io/grafana/grafana:13.3.2-distroless
+          kind: Deployment
+          message: deployment.apps/kube-prometheus-stack-grafana serverside-applied
+          name: kube-prometheus-stack-grafana
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Succeeded
+          images:
+          - quay.io/prometheus-operator/prometheus-operator:v0.95.2
+          kind: Deployment
+          message: deployment.apps/kube-prometheus-stack-operator serverside-applied
+          name: kube-prometheus-stack-operator
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: admissionregistration.k8s.io
+          hookPhase: Succeeded
+          kind: MutatingWebhookConfiguration
+          message: mutatingwebhookconfiguration.admissionregistration.k8s.io/kube-prometheus-stack-admission
+            serverside-applied
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: admissionregistration.k8s.io
+          hookPhase: Succeeded
+          kind: ValidatingWebhookConfiguration
+          message: validatingwebhookconfiguration.admissionregistration.k8s.io/kube-prometheus-stack-admission
+            serverside-applied
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-alertmanager
+            serverside-applied
+          name: kube-prometheus-stack-alertmanager
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: Alertmanager
+          message: All instances are available
+          name: kube-prometheus-stack-alertmanager
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-alertmanager.rules
+            serverside-applied
+          name: kube-prometheus-stack-alertmanager.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-apiserver
+            serverside-applied
+          name: kube-prometheus-stack-apiserver
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-config-reloaders
+            serverside-applied
+          name: kube-prometheus-stack-config-reloaders
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-coredns
+            serverside-applied
+          name: kube-prometheus-stack-coredns
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-general.rules
+            serverside-applied
+          name: kube-prometheus-stack-general.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-grafana
+            serverside-applied
+          name: kube-prometheus-stack-grafana
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-k8s.rules.pod-owner
+            serverside-applied
+          name: kube-prometheus-stack-k8s.rules.pod-owner
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kube-apiserver-slos
+            serverside-applied
+          name: kube-prometheus-stack-kube-apiserver-slos
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kube-state-metrics
+            serverside-applied
+          name: kube-prometheus-stack-kube-state-metrics
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-k8s.rules.container-memory-rss
+            serverside-applied
+          name: kube-prometheus-stack-k8s.rules.container-memory-rss
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-k8s.rules.container-resource
+            serverside-applied
+          name: kube-prometheus-stack-k8s.rules.container-resource
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kube-apiserver-burnrate.rules
+            serverside-applied
+          name: kube-prometheus-stack-kube-apiserver-burnrate.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-k8s.rules.container-memory-working-set-by
+            serverside-applied
+          name: kube-prometheus-stack-k8s.rules.container-memory-working-set-by
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-k8s.rules.container-memory-cache
+            serverside-applied
+          name: kube-prometheus-stack-k8s.rules.container-memory-cache
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kube-apiserver-availability.rules
+            serverside-applied
+          name: kube-prometheus-stack-kube-apiserver-availability.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kube-prometheus-node-recording.rules
+            serverside-applied
+          name: kube-prometheus-stack-kube-prometheus-node-recording.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kube-apiserver-histogram.rules
+            serverside-applied
+          name: kube-prometheus-stack-kube-apiserver-histogram.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kube-prometheus-general.rules
+            serverside-applied
+          name: kube-prometheus-stack-kube-prometheus-general.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-k8s.rules.container-cpu-usage-seconds-tot
+            serverside-applied
+          name: kube-prometheus-stack-k8s.rules.container-cpu-usage-seconds-tot
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-k8s.rules.container-memory-swap
+            serverside-applied
+          name: kube-prometheus-stack-k8s.rules.container-memory-swap
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-kube-state-metrics
+            serverside-applied
+          name: kube-prometheus-stack-kube-state-metrics
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-kubelet
+            serverside-applied
+          name: kube-prometheus-stack-kubelet
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kubelet.rules
+            serverside-applied
+          name: kube-prometheus-stack-kubelet.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kubernetes-resources
+            serverside-applied
+          name: kube-prometheus-stack-kubernetes-resources
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-node-exporter.rules
+            serverside-applied
+          name: kube-prometheus-stack-node-exporter.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-node-exporter
+            serverside-applied
+          name: kube-prometheus-stack-node-exporter
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-node-network
+            serverside-applied
+          name: kube-prometheus-stack-node-network
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kubernetes-system
+            serverside-applied
+          name: kube-prometheus-stack-kubernetes-system
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kubernetes-storage
+            serverside-applied
+          name: kube-prometheus-stack-kubernetes-storage
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kubernetes-system-kubelet
+            serverside-applied
+          name: kube-prometheus-stack-kubernetes-system-kubelet
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kubernetes-system-apiserver
+            serverside-applied
+          name: kube-prometheus-stack-kubernetes-system-apiserver
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-node.rules
+            serverside-applied
+          name: kube-prometheus-stack-node.rules
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-kubernetes-apps
+            serverside-applied
+          name: kube-prometheus-stack-kubernetes-apps
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-prometheus
+            serverside-applied
+          name: kube-prometheus-stack-prometheus
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-operator
+            serverside-applied
+          name: kube-prometheus-stack-operator
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-prometheus
+            serverside-applied
+          name: kube-prometheus-stack-prometheus
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: Prometheus
+          message: All instances are available
+          name: kube-prometheus-stack-prometheus
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: ServiceMonitor
+          message: servicemonitor.monitoring.coreos.com/kube-prometheus-stack-prometheus-node-exporter
+            serverside-applied
+          name: kube-prometheus-stack-prometheus-node-exporter
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Succeeded
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/kube-prometheus-stack-prometheus-operator
+            serverside-applied
+          name: kube-prometheus-stack-prometheus-operator
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Succeeded
+          hookType: PostSync
+          kind: ServiceAccount
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PostSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PostSync
+          kind: ClusterRole
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PostSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PostSync
+          kind: ClusterRoleBinding
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PostSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PostSync
+          kind: Role
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PostSync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Succeeded
+          hookType: PostSync
+          kind: RoleBinding
+          message: kube-prometheus-stack-admission created
+          name: kube-prometheus-stack-admission
+          namespace: monitoring
+          status: Synced
+          syncPhase: PostSync
+          version: v1
+        - group: batch
+          hookPhase: Succeeded
+          hookType: PostSync
+          images:
+          - ghcr.io/jkroepke/kube-webhook-certgen:1.11.2
+          kind: Job
+          message: Reached expected number of succeeded pods
+          name: kube-prometheus-stack-admission-patch
+          namespace: monitoring
+          status: Synced
+          syncPhase: PostSync
+          version: v1
+        revision: ""
+        revisions:
+        - 94.5.0
+        - 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+        source:
+          repoURL: ""
+        sources:
+        - chart: kube-prometheus-stack
+          helm:
+            releaseName: kube-prometheus-stack
+            valueFiles:
+            - $values/deploy/platform/kps/values.yaml
+            - $values/deploy/platform/kps/values-lite.yaml
+          repoURL: https://prometheus-community.github.io/helm-charts
+          targetRevision: 94.5.0
+        - ref: values
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    reconciledAt: "2026-12-08T20:14:50Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: ConfigMap
+      name: kube-prometheus-stack-grafana
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ConfigMap
+      name: kube-prometheus-stack-grafana-config-dashboards
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ConfigMap
+      name: kube-prometheus-stack-grafana-datasource
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Secret
+      name: alertmanager-kube-prometheus-stack-alertmanager
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Secret
+      name: kube-prometheus-stack-grafana
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Secret
+      name: kube-prometheus-stack-prometheus-token
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Service
+      name: kube-prometheus-stack-coredns
+      namespace: kube-system
+      status: Synced
+      version: v1
+    - kind: Service
+      name: kube-prometheus-stack-alertmanager
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Service
+      name: kube-prometheus-stack-grafana
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Service
+      name: kube-prometheus-stack-kube-state-metrics
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Service
+      name: kube-prometheus-stack-operator
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Service
+      name: kube-prometheus-stack-prometheus
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: Service
+      name: kube-prometheus-stack-prometheus-node-exporter
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: kube-prometheus-stack-alertmanager
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: kube-prometheus-stack-grafana
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: kube-prometheus-stack-kube-state-metrics
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: kube-prometheus-stack-operator
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: kube-prometheus-stack-prometheus
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: kube-prometheus-stack-prometheus-node-exporter
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      name: kube-prometheus-stack-admission
+      status: Synced
+      version: v1
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: kube-prometheus-stack-admission
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: alertmanagerconfigs.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: alertmanagers.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: podmonitors.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: probes.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: prometheusagents.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: prometheuses.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: prometheusrules.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: scrapeconfigs.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: servicemonitors.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: thanosrulers.monitoring.coreos.com
+      status: Synced
+      version: v1
+    - group: apps
+      kind: DaemonSet
+      name: kube-prometheus-stack-prometheus-node-exporter
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: kube-prometheus-stack-grafana
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: kube-prometheus-stack-kube-state-metrics
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: kube-prometheus-stack-operator
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: Alertmanager
+      name: kube-prometheus-stack-alertmanager
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: Prometheus
+      name: kube-prometheus-stack-prometheus
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-alertmanager.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-config-reloaders
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-general.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-k8s.rules.container-cpu-usage-seconds-tot
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-k8s.rules.container-memory-cache
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-k8s.rules.container-memory-rss
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-k8s.rules.container-memory-swap
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-k8s.rules.container-memory-working-set-by
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-k8s.rules.container-resource
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-k8s.rules.pod-owner
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kube-apiserver-availability.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kube-apiserver-burnrate.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kube-apiserver-histogram.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kube-apiserver-slos
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kube-prometheus-general.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kube-prometheus-node-recording.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kube-state-metrics
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kubelet.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kubernetes-apps
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kubernetes-resources
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kubernetes-storage
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kubernetes-system
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kubernetes-system-apiserver
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-kubernetes-system-kubelet
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-node-exporter
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-node-exporter.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-node-network
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-node.rules
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-prometheus
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: kube-prometheus-stack-prometheus-operator
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-alertmanager
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-apiserver
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-coredns
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-grafana
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-kube-state-metrics
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-kubelet
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-operator
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-prometheus
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+      name: kube-prometheus-stack-prometheus-node-exporter
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: kube-prometheus-stack-grafana-clusterrole
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: kube-prometheus-stack-kube-state-metrics
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: kube-prometheus-stack-operator
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: kube-prometheus-stack-prometheus
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: kube-prometheus-stack-grafana-clusterrolebinding
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: kube-prometheus-stack-kube-state-metrics
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: kube-prometheus-stack-operator
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: kube-prometheus-stack-prometheus
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceTypes:
+    - Helm
+    - ""
+    summary:
+      images:
+      - docker.io/grafana/grafana:13.3.2-distroless
+      - quay.io/kiwigrid/k8s-sidecar:2.14.3
+      - quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2
+      - quay.io/prometheus-operator/prometheus-operator:v0.95.2
+      - quay.io/prometheus/alertmanager:v0.35.1
+      - quay.io/prometheus/node-exporter:v1.13.1-distroless
+      - quay.io/prometheus/prometheus:v3.16.0-distroless
+      - registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
+    sync:
+      comparedTo:
+        destination:
+          namespace: monitoring
+          server: https://kubernetes.default.svc
+        source:
+          repoURL: ""
+        sources:
+        - chart: kube-prometheus-stack
+          helm:
+            releaseName: kube-prometheus-stack
+            valueFiles:
+            - $values/deploy/platform/kps/values.yaml
+            - $values/deploy/platform/kps/values-lite.yaml
+          repoURL: https://prometheus-community.github.io/helm-charts
+          targetRevision: 94.5.0
+        - ref: values
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      revisions:
+      - 94.5.0
+      - 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      argocd.argoproj.io/sync-wave: "2"
+      argocd.argoproj.io/tracking-id: nodemedic-root:argoproj.io/Application:argocd/nodemedic
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{"argocd.argoproj.io/sync-wave":"2","argocd.argoproj.io/tracking-id":"nodemedic-root:argoproj.io/Application:argocd/nodemedic"},"finalizers":["resources-finalizer.argocd.argoproj.io"],"labels":{"app.kubernetes.io/part-of":"nodemedic"},"name":"nodemedic","namespace":"argocd"},"spec":{"destination":{"namespace":"nodemedic","server":"https://kubernetes.default.svc"},"ignoreDifferences":[{"jsonPointers":["/data"],"kind":"ConfigMap","name":"nodemedic-policy","namespace":"nodemedic"}],"project":"default","source":{"helm":{"valueFiles":["values-lite.yaml"],"valuesObject":{"copilot":{"llm":{"baseUrl":"http://host.docker.internal:11434/v1","model":"qwen3.5:2b"},"mode":"baseline-only"},"image":{"pullPolicy":"IfNotPresent","repository":"nodemedic","tag":"dev"}}},"path":"deploy/charts/nodemedic","repoURL":"https://github.com/Andros5/nodemedic.git","targetRevision":"862e9c81d7b6021a90a230fe04deb767d1e8dd03"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"retry":{"backoff":{"duration":"10s","factor":2,"maxDuration":"3m"},"limit":10},"syncOptions":["CreateNamespace=true","ServerSideApply=true","RespectIgnoreDifferences=true"]}}}
+    creationTimestamp: "2026-12-08T20:03:30Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 13
+    labels:
+      app.kubernetes.io/part-of: nodemedic
+    name: nodemedic
+    namespace: argocd
+    resourceVersion: "2906"
+    uid: 62ccb1a9-5146-43b9-8697-64dc10794e02
+  spec:
+    destination:
+      namespace: nodemedic
+      server: https://kubernetes.default.svc
+    ignoreDifferences:
+    - jsonPointers:
+      - /data
+      kind: ConfigMap
+      name: nodemedic-policy
+      namespace: nodemedic
+    project: default
+    source:
+      helm:
+        valueFiles:
+        - values-lite.yaml
+        valuesObject:
+          copilot:
+            llm:
+              baseUrl: http://host.docker.internal:11434/v1
+              model: qwen3.5:2b
+            mode: baseline-only
+          image:
+            pullPolicy: IfNotPresent
+            repository: nodemedic
+            tag: dev
+      path: deploy/charts/nodemedic
+      repoURL: https://github.com/Andros5/nodemedic.git
+      targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      retry:
+        backoff:
+          duration: 10s
+          factor: 2
+          maxDuration: 3m
+        limit: 10
+      syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-08T20:04:20Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-08T20:03:32Z"
+      deployedAt: "2026-12-08T20:03:50Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      source:
+        helm:
+          valueFiles:
+          - values-lite.yaml
+          valuesObject:
+            copilot:
+              llm:
+                baseUrl: http://host.docker.internal:11434/v1
+                model: qwen3.5:2b
+              mode: baseline-only
+            image:
+              pullPolicy: IfNotPresent
+              repository: nodemedic
+              tag: dev
+        path: deploy/charts/nodemedic
+        repoURL: https://github.com/Andros5/nodemedic.git
+        targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    operationState:
+      finishedAt: "2026-12-08T20:03:50Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+          limit: 10
+        sync:
+          prune: true
+          revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          source:
+            helm:
+              valueFiles:
+              - values-lite.yaml
+              valuesObject:
+                copilot:
+                  llm:
+                    baseUrl: http://host.docker.internal:11434/v1
+                    model: qwen3.5:2b
+                  mode: baseline-only
+                image:
+                  pullPolicy: IfNotPresent
+                  repository: nodemedic
+                  tag: dev
+            path: deploy/charts/nodemedic
+            repoURL: https://github.com/Andros5/nodemedic.git
+            targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true
+      phase: Succeeded
+      startedAt: "2026-12-08T20:03:32Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: Namespace
+          message: namespace/nodemedic-chaos serverside-applied
+          name: nodemedic-chaos
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: Namespace
+          message: namespace/tenant-batch serverside-applied
+          name: tenant-batch
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: ServiceAccount
+          message: serviceaccount/nodemedic-controller serverside-applied
+          name: nodemedic-controller
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: ServiceAccount
+          message: serviceaccount/nodemedic-agent serverside-applied
+          name: nodemedic-agent
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: ServiceAccount
+          message: serviceaccount/nodemedic-copilot serverside-applied
+          name: nodemedic-copilot
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: ConfigMap
+          message: configmap/nodemedic-policy serverside-applied
+          name: nodemedic-policy
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/nodemedic-copilot serverside-applied
+          name: nodemedic-copilot
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/nodemedic-agent serverside-applied
+          name: nodemedic-agent
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/nodemedic-controller serverside-applied
+          name: nodemedic-controller
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: ClusterRole
+          message: clusterrole.rbac.authorization.k8s.io/nodemedic-copilot-namespaced
+            serverside-applied
+          name: nodemedic-copilot-namespaced
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: ClusterRoleBinding
+          message: clusterrolebinding.rbac.authorization.k8s.io/nodemedic-copilot
+            serverside-applied
+          name: nodemedic-copilot
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: ClusterRoleBinding
+          message: clusterrolebinding.rbac.authorization.k8s.io/nodemedic-agent serverside-applied
+          name: nodemedic-agent
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: ClusterRoleBinding
+          message: clusterrolebinding.rbac.authorization.k8s.io/nodemedic-controller
+            serverside-applied
+          name: nodemedic-controller
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: Role
+          message: role.rbac.authorization.k8s.io/nodemedic-agent-faults serverside-applied
+          name: nodemedic-agent-faults
+          namespace: nodemedic-chaos
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: Role
+          message: role.rbac.authorization.k8s.io/nodemedic-controller-policy serverside-applied
+          name: nodemedic-controller-policy
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: RoleBinding
+          message: rolebinding.rbac.authorization.k8s.io/nodemedic-copilot-read serverside-applied
+          name: nodemedic-copilot-read
+          namespace: default
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: RoleBinding
+          message: rolebinding.rbac.authorization.k8s.io/nodemedic-agent-faults serverside-applied
+          name: nodemedic-agent-faults
+          namespace: nodemedic-chaos
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: RoleBinding
+          message: rolebinding.rbac.authorization.k8s.io/nodemedic-copilot-read serverside-applied
+          name: nodemedic-copilot-read
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: RoleBinding
+          message: rolebinding.rbac.authorization.k8s.io/nodemedic-controller-policy
+            serverside-applied
+          name: nodemedic-controller-policy
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: RoleBinding
+          message: rolebinding.rbac.authorization.k8s.io/nodemedic-copilot-read serverside-applied
+          name: nodemedic-copilot-read
+          namespace: tenant-batch
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: rbac.authorization.k8s.io
+          hookPhase: Running
+          kind: RoleBinding
+          message: rolebinding.rbac.authorization.k8s.io/nodemedic-copilot-read serverside-applied
+          name: nodemedic-copilot-read
+          namespace: inference
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: Service
+          message: service/copilot serverside-applied
+          name: copilot
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - nodemedic:dev
+          kind: DaemonSet
+          message: daemonset.apps/nodemedic-agent serverside-applied
+          name: nodemedic-agent
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - nodemedic:dev
+          kind: Deployment
+          message: deployment.apps/nodemedic-copilot serverside-applied
+          name: nodemedic-copilot
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - nodemedic:dev
+          kind: Deployment
+          message: deployment.apps/nodemedic-controller serverside-applied
+          name: nodemedic-controller
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: kopf.dev
+          hookPhase: Running
+          kind: ClusterKopfPeering
+          message: clusterkopfpeering.kopf.dev/nodemedic serverside-applied
+          name: nodemedic
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Running
+          kind: PodMonitor
+          message: podmonitor.monitoring.coreos.com/nodemedic-copilot serverside-applied
+          name: nodemedic-copilot
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Running
+          kind: PodMonitor
+          message: podmonitor.monitoring.coreos.com/nodemedic-controller serverside-applied
+          name: nodemedic-controller
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Running
+          kind: PodMonitor
+          message: podmonitor.monitoring.coreos.com/nodemedic-agent serverside-applied
+          name: nodemedic-agent
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+        source:
+          helm:
+            valueFiles:
+            - values-lite.yaml
+            valuesObject:
+              copilot:
+                llm:
+                  baseUrl: http://host.docker.internal:11434/v1
+                  model: qwen3.5:2b
+                mode: baseline-only
+              image:
+                pullPolicy: IfNotPresent
+                repository: nodemedic
+                tag: dev
+          path: deploy/charts/nodemedic
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    reconciledAt: "2026-12-08T20:12:27Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: ConfigMap
+      name: nodemedic-policy
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - kind: Namespace
+      name: nodemedic-chaos
+      status: Synced
+      version: v1
+    - kind: Namespace
+      name: tenant-batch
+      status: Synced
+      version: v1
+    - kind: Service
+      name: copilot
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: nodemedic-agent
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: nodemedic-controller
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - kind: ServiceAccount
+      name: nodemedic-copilot
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: apps
+      kind: DaemonSet
+      name: nodemedic-agent
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: nodemedic-controller
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: nodemedic-copilot
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: kopf.dev
+      kind: ClusterKopfPeering
+      name: nodemedic
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PodMonitor
+      name: nodemedic-agent
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PodMonitor
+      name: nodemedic-controller
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PodMonitor
+      name: nodemedic-copilot
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: nodemedic-agent
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: nodemedic-controller
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: nodemedic-copilot
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: nodemedic-copilot-namespaced
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: nodemedic-agent
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: nodemedic-controller
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: nodemedic-copilot
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: Role
+      name: nodemedic-agent-faults
+      namespace: nodemedic-chaos
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: Role
+      name: nodemedic-controller-policy
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+      name: nodemedic-copilot-read
+      namespace: default
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+      name: nodemedic-copilot-read
+      namespace: inference
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+      name: nodemedic-agent-faults
+      namespace: nodemedic-chaos
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+      name: nodemedic-controller-policy
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+      name: nodemedic-copilot-read
+      namespace: nodemedic
+      status: Synced
+      version: v1
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+      name: nodemedic-copilot-read
+      namespace: tenant-batch
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary:
+      images:
+      - nodemedic:dev
+    sync:
+      comparedTo:
+        destination:
+          namespace: nodemedic
+          server: https://kubernetes.default.svc
+        ignoreDifferences:
+        - jsonPointers:
+          - /data
+          kind: ConfigMap
+          name: nodemedic-policy
+          namespace: nodemedic
+        source:
+          helm:
+            valueFiles:
+            - values-lite.yaml
+            valuesObject:
+              copilot:
+                llm:
+                  baseUrl: http://host.docker.internal:11434/v1
+                  model: qwen3.5:2b
+                mode: baseline-only
+              image:
+                pullPolicy: IfNotPresent
+                repository: nodemedic
+                tag: dev
+          path: deploy/charts/nodemedic
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      argocd.argoproj.io/sync-wave: "0"
+      argocd.argoproj.io/tracking-id: nodemedic-root:argoproj.io/Application:argocd/nodemedic-crds
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{"argocd.argoproj.io/sync-wave":"0","argocd.argoproj.io/tracking-id":"nodemedic-root:argoproj.io/Application:argocd/nodemedic-crds"},"finalizers":["resources-finalizer.argocd.argoproj.io"],"labels":{"app.kubernetes.io/part-of":"nodemedic"},"name":"nodemedic-crds","namespace":"argocd"},"spec":{"destination":{"namespace":"nodemedic","server":"https://kubernetes.default.svc"},"project":"default","source":{"path":"deploy/charts/nodemedic-crds","repoURL":"https://github.com/Andros5/nodemedic.git","targetRevision":"862e9c81d7b6021a90a230fe04deb767d1e8dd03"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"retry":{"backoff":{"duration":"10s","factor":2,"maxDuration":"3m"},"limit":10},"syncOptions":["CreateNamespace=true","ServerSideApply=true","RespectIgnoreDifferences=true"]}}}
+    creationTimestamp: "2026-12-08T20:02:27Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 20
+    labels:
+      app.kubernetes.io/part-of: nodemedic
+    name: nodemedic-crds
+    namespace: argocd
+    resourceVersion: "2998"
+    uid: 3597e9c4-c972-4a2a-8795-e162c812adaa
+  spec:
+    destination:
+      namespace: nodemedic
+      server: https://kubernetes.default.svc
+    project: default
+    source:
+      path: deploy/charts/nodemedic-crds
+      repoURL: https://github.com/Andros5/nodemedic.git
+      targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      retry:
+        backoff:
+          duration: 10s
+          factor: 2
+          maxDuration: 3m
+        limit: 10
+      syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-08T20:02:31Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-08T20:02:28Z"
+      deployedAt: "2026-12-08T20:02:28Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      source:
+        path: deploy/charts/nodemedic-crds
+        repoURL: https://github.com/Andros5/nodemedic.git
+        targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    operationState:
+      finishedAt: "2026-12-08T20:02:30Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+          limit: 10
+        sync:
+          autoHealAttemptsCount: 1
+          prune: true
+          resources:
+          - group: apiextensions.k8s.io
+            kind: CustomResourceDefinition
+            name: clusterkopfpeerings.kopf.dev
+          - group: apiextensions.k8s.io
+            kind: CustomResourceDefinition
+            name: noderemediations.nodemedic.io
+          revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          source:
+            path: deploy/charts/nodemedic-crds
+            repoURL: https://github.com/Andros5/nodemedic.git
+            targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true
+      phase: Succeeded
+      startedAt: "2026-12-08T20:02:29Z"
+      syncResult:
+        resources:
+        - group: apiextensions.k8s.io
+          hookPhase: Running
+          kind: CustomResourceDefinition
+          message: customresourcedefinition.apiextensions.k8s.io/clusterkopfpeerings.kopf.dev
+            serverside-applied
+          name: clusterkopfpeerings.kopf.dev
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apiextensions.k8s.io
+          hookPhase: Running
+          kind: CustomResourceDefinition
+          message: customresourcedefinition.apiextensions.k8s.io/noderemediations.nodemedic.io
+            serverside-applied
+          name: noderemediations.nodemedic.io
+          namespace: nodemedic
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+        source:
+          path: deploy/charts/nodemedic-crds
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    reconciledAt: "2026-12-08T20:12:42Z"
+    resourceHealthSource: appTree
+    resources:
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: clusterkopfpeerings.kopf.dev
+      status: Synced
+      version: v1
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+      name: noderemediations.nodemedic.io
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary: {}
+    sync:
+      comparedTo:
+        destination:
+          namespace: nodemedic
+          server: https://kubernetes.default.svc
+        source:
+          path: deploy/charts/nodemedic-crds
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      argocd.argoproj.io/sync-wave: "1"
+      argocd.argoproj.io/tracking-id: nodemedic-root:argoproj.io/Application:argocd/nodemedic-platform
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"annotations":{"argocd.argoproj.io/sync-wave":"1","argocd.argoproj.io/tracking-id":"nodemedic-root:argoproj.io/Application:argocd/nodemedic-platform"},"finalizers":["resources-finalizer.argocd.argoproj.io"],"labels":{"app.kubernetes.io/part-of":"nodemedic"},"name":"nodemedic-platform","namespace":"argocd"},"spec":{"destination":{"namespace":"monitoring","server":"https://kubernetes.default.svc"},"project":"default","source":{"path":"deploy/platform","repoURL":"https://github.com/Andros5/nodemedic.git","targetRevision":"862e9c81d7b6021a90a230fe04deb767d1e8dd03"},"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"retry":{"backoff":{"duration":"10s","factor":2,"maxDuration":"3m"},"limit":10},"syncOptions":["CreateNamespace=true","ServerSideApply=true","RespectIgnoreDifferences=true"]}}}
+    creationTimestamp: "2026-12-08T20:03:06Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 11
+    labels:
+      app.kubernetes.io/part-of: nodemedic
+    name: nodemedic-platform
+    namespace: argocd
+    resourceVersion: "2886"
+    uid: 2bd467c7-16e8-4349-8086-181201e0e8b5
+  spec:
+    destination:
+      namespace: monitoring
+      server: https://kubernetes.default.svc
+    project: default
+    source:
+      path: deploy/platform
+      repoURL: https://github.com/Andros5/nodemedic.git
+      targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      retry:
+        backoff:
+          duration: 10s
+          factor: 2
+          maxDuration: 3m
+        limit: 10
+      syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-08T20:03:20Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-08T20:03:08Z"
+      deployedAt: "2026-12-08T20:03:15Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      source:
+        path: deploy/platform
+        repoURL: https://github.com/Andros5/nodemedic.git
+        targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    operationState:
+      finishedAt: "2026-12-08T20:03:15Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+          limit: 10
+        sync:
+          prune: true
+          revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          source:
+            path: deploy/platform
+            repoURL: https://github.com/Andros5/nodemedic.git
+            targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true
+      phase: Succeeded
+      startedAt: "2026-12-08T20:03:08Z"
+      syncResult:
+        resources:
+        - group: ""
+          hookPhase: Running
+          kind: ConfigMap
+          message: configmap/nodemedic-dashboard-fleet serverside-applied
+          name: nodemedic-dashboard-fleet
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: ConfigMap
+          message: configmap/nodemedic-dashboard-slo serverside-applied
+          name: nodemedic-dashboard-slo
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ""
+          hookPhase: Running
+          kind: ConfigMap
+          message: configmap/nodemedic-dashboard-remediation serverside-applied
+          name: nodemedic-dashboard-remediation
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Running
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/nodemedic-slo serverside-applied
+          name: nodemedic-slo
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: monitoring.coreos.com
+          hookPhase: Running
+          kind: PrometheusRule
+          message: prometheusrule.monitoring.coreos.com/nodemedic-fleet serverside-applied
+          name: nodemedic-fleet
+          namespace: monitoring
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+        source:
+          path: deploy/platform
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    reconciledAt: "2026-12-08T20:12:19Z"
+    resourceHealthSource: appTree
+    resources:
+    - kind: ConfigMap
+      name: nodemedic-dashboard-fleet
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ConfigMap
+      name: nodemedic-dashboard-remediation
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - kind: ConfigMap
+      name: nodemedic-dashboard-slo
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: nodemedic-fleet
+      namespace: monitoring
+      status: Synced
+      version: v1
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+      name: nodemedic-slo
+      namespace: monitoring
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary: {}
+    sync:
+      comparedTo:
+        destination:
+          namespace: monitoring
+          server: https://kubernetes.default.svc
+        source:
+          path: deploy/platform
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      status: Synced
+- apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: nodemedic-root
+      meta.helm.sh/release-namespace: argocd
+    creationTimestamp: "2026-12-08T20:02:24Z"
+    finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    generation: 24
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: nodemedic-root
+    namespace: argocd
+    resourceVersion: "3269"
+    uid: 43f445a5-cc9a-4973-ab7b-18738fce2623
+  spec:
+    destination:
+      namespace: argocd
+      server: https://kubernetes.default.svc
+    project: default
+    source:
+      helm:
+        valuesObject:
+          argocdNamespace: argocd
+          copilot:
+            llmBaseUrl: http://host.docker.internal:11434/v1
+            llmModel: qwen3.5:2b
+            mode: baseline-only
+          image:
+            pullPolicy: IfNotPresent
+            repository: nodemedic
+            tag: dev
+          inference:
+            engine: stub
+            image:
+              repository: nodemedic-llm
+              tag: dev
+            loadRate: 2
+          profile: lite
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      path: deploy/apps
+      repoURL: https://github.com/Andros5/nodemedic.git
+      targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: "2026-12-08T20:12:41Z"
+      status: Healthy
+    history:
+    - deployStartedAt: "2026-12-08T20:02:27Z"
+      deployedAt: "2026-12-08T20:03:30Z"
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      source:
+        helm:
+          valuesObject:
+            argocdNamespace: argocd
+            copilot:
+              llmBaseUrl: http://host.docker.internal:11434/v1
+              llmModel: qwen3.5:2b
+              mode: baseline-only
+            image:
+              pullPolicy: IfNotPresent
+              repository: nodemedic
+              tag: dev
+            inference:
+              engine: stub
+              image:
+                repository: nodemedic-llm
+                tag: dev
+              loadRate: 2
+            profile: lite
+            repoURL: https://github.com/Andros5/nodemedic.git
+            targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+        path: deploy/apps
+        repoURL: https://github.com/Andros5/nodemedic.git
+        targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    operationState:
+      finishedAt: "2026-12-08T20:03:30Z"
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          limit: 5
+        sync:
+          prune: true
+          revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          source:
+            helm:
+              valuesObject:
+                argocdNamespace: argocd
+                copilot:
+                  llmBaseUrl: http://host.docker.internal:11434/v1
+                  llmModel: qwen3.5:2b
+                  mode: baseline-only
+                image:
+                  pullPolicy: IfNotPresent
+                  repository: nodemedic
+                  tag: dev
+                inference:
+                  engine: stub
+                  image:
+                    repository: nodemedic-llm
+                    tag: dev
+                  loadRate: 2
+                profile: lite
+                repoURL: https://github.com/Andros5/nodemedic.git
+                targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+            path: deploy/apps
+            repoURL: https://github.com/Andros5/nodemedic.git
+            targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: "2026-12-08T20:02:27Z"
+      syncResult:
+        resources:
+        - group: argoproj.io
+          hookPhase: Succeeded
+          kind: Application
+          message: application.argoproj.io/kube-prometheus-stack created
+          name: kube-prometheus-stack
+          namespace: argocd
+          status: Synced
+          syncPhase: Sync
+          version: v1alpha1
+        - group: argoproj.io
+          hookPhase: Succeeded
+          kind: Application
+          message: application.argoproj.io/nodemedic-crds created
+          name: nodemedic-crds
+          namespace: argocd
+          status: Synced
+          syncPhase: Sync
+          version: v1alpha1
+        - group: argoproj.io
+          hookPhase: Succeeded
+          kind: Application
+          message: application.argoproj.io/nodemedic-platform created
+          name: nodemedic-platform
+          namespace: argocd
+          status: Synced
+          syncPhase: Sync
+          version: v1alpha1
+        - group: argoproj.io
+          hookPhase: Succeeded
+          kind: Application
+          message: application.argoproj.io/inference created
+          name: inference
+          namespace: argocd
+          status: Synced
+          syncPhase: Sync
+          version: v1alpha1
+        - group: argoproj.io
+          hookPhase: Running
+          kind: Application
+          message: application.argoproj.io/nodemedic created
+          name: nodemedic
+          namespace: argocd
+          status: Synced
+          syncPhase: Sync
+          version: v1alpha1
+        revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+        source:
+          helm:
+            valuesObject:
+              argocdNamespace: argocd
+              copilot:
+                llmBaseUrl: http://host.docker.internal:11434/v1
+                llmModel: qwen3.5:2b
+                mode: baseline-only
+              image:
+                pullPolicy: IfNotPresent
+                repository: nodemedic
+                tag: dev
+              inference:
+                engine: stub
+                image:
+                  repository: nodemedic-llm
+                  tag: dev
+                loadRate: 2
+              profile: lite
+              repoURL: https://github.com/Andros5/nodemedic.git
+              targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          path: deploy/apps
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+    reconciledAt: "2026-12-08T20:15:05Z"
+    resourceHealthSource: appTree
+    resources:
+    - group: argoproj.io
+      kind: Application
+      name: inference
+      namespace: argocd
+      status: Synced
+      syncWave: 1
+      version: v1alpha1
+    - group: argoproj.io
+      kind: Application
+      name: kube-prometheus-stack
+      namespace: argocd
+      status: Synced
+      version: v1alpha1
+    - group: argoproj.io
+      kind: Application
+      name: nodemedic
+      namespace: argocd
+      status: Synced
+      syncWave: 2
+      version: v1alpha1
+    - group: argoproj.io
+      kind: Application
+      name: nodemedic-crds
+      namespace: argocd
+      status: Synced
+      version: v1alpha1
+    - group: argoproj.io
+      kind: Application
+      name: nodemedic-platform
+      namespace: argocd
+      status: Synced
+      syncWave: 1
+      version: v1alpha1
+    sourceHydrator: {}
+    sourceType: Helm
+    summary:
+      isAppOfApps: true
+    sync:
+      comparedTo:
+        destination:
+          namespace: argocd
+          server: https://kubernetes.default.svc
+        source:
+          helm:
+            valuesObject:
+              argocdNamespace: argocd
+              copilot:
+                llmBaseUrl: http://host.docker.internal:11434/v1
+                llmModel: qwen3.5:2b
+                mode: baseline-only
+              image:
+                pullPolicy: IfNotPresent
+                repository: nodemedic
+                tag: dev
+              inference:
+                engine: stub
+                image:
+                  repository: nodemedic-llm
+                  tag: dev
+                loadRate: 2
+              profile: lite
+              repoURL: https://github.com/Andros5/nodemedic.git
+              targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+          path: deploy/apps
+          repoURL: https://github.com/Andros5/nodemedic.git
+          targetRevision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      revision: 862e9c81d7b6021a90a230fe04deb767d1e8dd03
+      status: Synced
+kind: List
+metadata:
+  resourceVersion: ""

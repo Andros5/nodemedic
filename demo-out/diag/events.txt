@@ -1,0 +1,365 @@
+NAMESPACE            LAST SEEN   TYPE      REASON                    OBJECT                                                          MESSAGE
+default              15m         Normal    Starting                  node/nodemedic-control-plane                                    
+default              14m         Normal    Starting                  node/nodemedic-worker                                           
+default              14m         Normal    Starting                  node/nodemedic-worker2                                          
+default              15m         Normal    NodeHasSufficientMemory   node/nodemedic-control-plane                                    Node nodemedic-control-plane status is now: NodeHasSufficientMemory
+default              15m         Normal    NodeAllocatableEnforced   node/nodemedic-control-plane                                    Updated Node Allocatable limit across pods
+default              15m         Normal    NodeHasSufficientPID      node/nodemedic-control-plane                                    Node nodemedic-control-plane status is now: NodeHasSufficientPID
+default              15m         Normal    NodeHasNoDiskPressure     node/nodemedic-control-plane                                    Node nodemedic-control-plane status is now: NodeHasNoDiskPressure
+default              15m         Normal    Starting                  node/nodemedic-control-plane                                    Starting kubelet.
+kube-system          15m         Normal    Pulled                    pod/kube-apiserver-nodemedic-control-plane                      Container image "registry.k8s.io/kube-apiserver:v1.36.4" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Pulled                    pod/etcd-nodemedic-control-plane                                Container image "registry.k8s.io/etcd:3.6.8-0" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Pulled                    pod/kube-scheduler-nodemedic-control-plane                      Container image "registry.k8s.io/kube-scheduler:v1.36.4" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Pulled                    pod/kube-controller-manager-nodemedic-control-plane             Container image "registry.k8s.io/kube-controller-manager:v1.36.4" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Created                   pod/kube-apiserver-nodemedic-control-plane                      Container created
+kube-system          15m         Normal    Started                   pod/kube-scheduler-nodemedic-control-plane                      Container started
+kube-system          15m         Normal    Started                   pod/kube-controller-manager-nodemedic-control-plane             Container started
+kube-system          15m         Normal    Created                   pod/kube-controller-manager-nodemedic-control-plane             Container created
+kube-system          15m         Normal    Created                   pod/kube-scheduler-nodemedic-control-plane                      Container created
+kube-system          15m         Normal    Started                   pod/kube-apiserver-nodemedic-control-plane                      Container started
+kube-system          15m         Normal    Created                   pod/etcd-nodemedic-control-plane                                Container created
+kube-system          15m         Normal    Started                   pod/etcd-nodemedic-control-plane                                Container started
+default              15m         Normal    NodeAllocatableEnforced   node/nodemedic-control-plane                                    Updated Node Allocatable limit across pods
+default              15m         Normal    Starting                  node/nodemedic-control-plane                                    Starting kubelet.
+default              15m         Normal    NodeHasNoDiskPressure     node/nodemedic-control-plane                                    Node nodemedic-control-plane status is now: NodeHasNoDiskPressure
+default              15m         Normal    NodeHasSufficientPID      node/nodemedic-control-plane                                    Node nodemedic-control-plane status is now: NodeHasSufficientPID
+default              15m         Normal    NodeHasSufficientMemory   node/nodemedic-control-plane                                    Node nodemedic-control-plane status is now: NodeHasSufficientMemory
+kube-system          15m         Normal    LeaderElection            lease/kube-scheduler                                            nodemedic-control-plane_cbfc2f0f-6de3-4933-b8b6-326cca5d25bb became leader
+kube-system          15m         Warning   Unhealthy                 pod/kube-scheduler-nodemedic-control-plane                      Readiness probe failed: HTTP probe failed with statuscode: 500
+kube-system          15m         Normal    LeaderElection            lease/kube-controller-manager                                   nodemedic-control-plane_8864725d-4a88-4b01-b483-4372be00e29f became leader
+kube-system          15m         Warning   NodeNotReady              pod/kube-scheduler-nodemedic-control-plane                      Node is not ready
+kube-system          15m         Warning   NodeNotReady              pod/etcd-nodemedic-control-plane                                Node is not ready
+default              15m         Normal    RegisteredNode            node/nodemedic-control-plane                                    Node nodemedic-control-plane event: Registered Node nodemedic-control-plane in Controller
+kube-system          15m         Warning   NodeNotReady              pod/kube-apiserver-nodemedic-control-plane                      Node is not ready
+kube-system          15m         Normal    SuccessfulCreate          replicaset/coredns-589f44dc88                                   Created pod: coredns-589f44dc88-czgvx
+kube-system          15m         Normal    SuccessfulCreate          replicaset/coredns-589f44dc88                                   Created pod: coredns-589f44dc88-mhgsz
+kube-system          15m         Normal    ScalingReplicaSet         deployment/coredns                                              Scaled up replica set coredns-589f44dc88 from 0 to 2
+kube-system          15m         Warning   FailedScheduling          pod/coredns-589f44dc88-mhgsz                                    0/1 nodes are available: 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+kube-system          15m         Warning   FailedScheduling          pod/coredns-589f44dc88-czgvx                                    0/1 nodes are available: 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+local-path-storage   15m         Warning   FailedScheduling          pod/local-path-provisioner-56c4685b7c-wtvb4                     0/1 nodes are available: 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+local-path-storage   15m         Normal    SuccessfulCreate          replicaset/local-path-provisioner-56c4685b7c                    Created pod: local-path-provisioner-56c4685b7c-wtvb4
+local-path-storage   15m         Normal    ScalingReplicaSet         deployment/local-path-provisioner                               Scaled up replica set local-path-provisioner-56c4685b7c from 0 to 1
+kube-system          15m         Normal    SuccessfulCreate          daemonset/kindnet                                               Created pod: kindnet-qmhqp
+kube-system          15m         Normal    Scheduled                 pod/kube-proxy-6rskq                                            Successfully assigned kube-system/kube-proxy-6rskq to nodemedic-control-plane
+kube-system          15m         Normal    Scheduled                 pod/kindnet-qmhqp                                               Successfully assigned kube-system/kindnet-qmhqp to nodemedic-control-plane
+kube-system          15m         Normal    SuccessfulCreate          daemonset/kube-proxy                                            Created pod: kube-proxy-6rskq
+kube-system          15m         Normal    Created                   pod/kube-proxy-6rskq                                            Container created
+kube-system          15m         Normal    Pulled                    pod/kindnet-qmhqp                                               Container image "docker.io/kindest/kindnetd:v20260820-69b56db7" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Pulled                    pod/kube-proxy-6rskq                                            Container image "registry.k8s.io/kube-proxy:v1.36.4" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Started                   pod/kube-proxy-6rskq                                            Container started
+kube-system          15m         Normal    Created                   pod/kindnet-qmhqp                                               Container created
+kube-system          15m         Normal    Started                   pod/kindnet-qmhqp                                               Container started
+default              15m         Normal    NodeHasSufficientPID      node/nodemedic-worker2                                          Node nodemedic-worker2 status is now: NodeHasSufficientPID
+kube-system          15m         Normal    SuccessfulCreate          daemonset/kindnet                                               Created pod: kindnet-v7w5c
+default              15m         Normal    NodeHasSufficientMemory   node/nodemedic-worker2                                          Node nodemedic-worker2 status is now: NodeHasSufficientMemory
+default              15m         Normal    NodeHasNoDiskPressure     node/nodemedic-worker2                                          Node nodemedic-worker2 status is now: NodeHasNoDiskPressure
+default              15m         Normal    NodeAllocatableEnforced   node/nodemedic-worker2                                          Updated Node Allocatable limit across pods
+kube-system          15m         Normal    SuccessfulCreate          daemonset/kindnet                                               Created pod: kindnet-c4zkj
+kube-system          15m         Normal    Scheduled                 pod/kindnet-v7w5c                                               Successfully assigned kube-system/kindnet-v7w5c to nodemedic-worker2
+default              15m         Normal    NodeHasSufficientMemory   node/nodemedic-worker                                           Node nodemedic-worker status is now: NodeHasSufficientMemory
+kube-system          15m         Normal    Scheduled                 pod/kube-proxy-6v82t                                            Successfully assigned kube-system/kube-proxy-6v82t to nodemedic-worker
+kube-system          15m         Normal    Scheduled                 pod/kindnet-c4zkj                                               Successfully assigned kube-system/kindnet-c4zkj to nodemedic-worker
+default              15m         Normal    NodeHasNoDiskPressure     node/nodemedic-worker                                           Node nodemedic-worker status is now: NodeHasNoDiskPressure
+default              15m         Normal    NodeHasSufficientPID      node/nodemedic-worker                                           Node nodemedic-worker status is now: NodeHasSufficientPID
+kube-system          15m         Normal    Scheduled                 pod/kube-proxy-jlzsm                                            Successfully assigned kube-system/kube-proxy-jlzsm to nodemedic-worker2
+kube-system          15m         Normal    SuccessfulCreate          daemonset/kube-proxy                                            Created pod: kube-proxy-6v82t
+kube-system          15m         Normal    SuccessfulCreate          daemonset/kube-proxy                                            Created pod: kube-proxy-jlzsm
+default              15m         Normal    NodeAllocatableEnforced   node/nodemedic-worker                                           Updated Node Allocatable limit across pods
+kube-system          15m         Normal    Pulled                    pod/kube-proxy-jlzsm                                            Container image "registry.k8s.io/kube-proxy:v1.36.4" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Pulled                    pod/kindnet-v7w5c                                               Container image "docker.io/kindest/kindnetd:v20260820-69b56db7" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Pulled                    pod/kube-proxy-6v82t                                            Container image "registry.k8s.io/kube-proxy:v1.36.4" already present on machine and can be accessed by the pod
+default              15m         Normal    RegisteredNode            node/nodemedic-worker                                           Node nodemedic-worker event: Registered Node nodemedic-worker in Controller
+default              15m         Normal    RegisteredNode            node/nodemedic-worker2                                          Node nodemedic-worker2 event: Registered Node nodemedic-worker2 in Controller
+kube-system          15m         Normal    Created                   pod/kube-proxy-jlzsm                                            Container created
+kube-system          15m         Normal    Pulled                    pod/kindnet-c4zkj                                               Container image "docker.io/kindest/kindnetd:v20260820-69b56db7" already present on machine and can be accessed by the pod
+kube-system          15m         Normal    Started                   pod/kube-proxy-jlzsm                                            Container started
+kube-system          14m         Normal    Started                   pod/kube-proxy-6v82t                                            Container started
+kube-system          14m         Normal    Created                   pod/kube-proxy-6v82t                                            Container created
+kube-system          14m         Normal    Created                   pod/kindnet-v7w5c                                               Container created
+local-path-storage   14m         Normal    Scheduled                 pod/local-path-provisioner-56c4685b7c-wtvb4                     Successfully assigned local-path-storage/local-path-provisioner-56c4685b7c-wtvb4 to nodemedic-control-plane
+kube-system          14m         Normal    Scheduled                 pod/coredns-589f44dc88-czgvx                                    Successfully assigned kube-system/coredns-589f44dc88-czgvx to nodemedic-control-plane
+kube-system          14m         Normal    Created                   pod/kindnet-c4zkj                                               Container created
+kube-system          14m         Normal    Started                   pod/kindnet-c4zkj                                               Container started
+kube-system          14m         Normal    Scheduled                 pod/coredns-589f44dc88-mhgsz                                    Successfully assigned kube-system/coredns-589f44dc88-mhgsz to nodemedic-control-plane
+default              14m         Normal    NodeReady                 node/nodemedic-control-plane                                    Node nodemedic-control-plane status is now: NodeReady
+kube-system          14m         Normal    Started                   pod/kindnet-v7w5c                                               Container started
+kube-system          14m         Normal    Pulled                    pod/coredns-589f44dc88-mhgsz                                    Container image "registry.k8s.io/coredns/coredns:v1.14.2" already present on machine and can be accessed by the pod
+kube-system          14m         Normal    Pulled                    pod/coredns-589f44dc88-czgvx                                    Container image "registry.k8s.io/coredns/coredns:v1.14.2" already present on machine and can be accessed by the pod
+local-path-storage   14m         Normal    Pulled                    pod/local-path-provisioner-56c4685b7c-wtvb4                     Container image "docker.io/kindest/local-path-provisioner:v20260820-69b56db7" already present on machine and can be accessed by the pod
+kube-system          14m         Normal    Created                   pod/coredns-589f44dc88-mhgsz                                    Container created
+local-path-storage   14m         Normal    Created                   pod/local-path-provisioner-56c4685b7c-wtvb4                     Container created
+kube-system          14m         Normal    Started                   pod/coredns-589f44dc88-czgvx                                    Container started
+kube-system          14m         Normal    Created                   pod/coredns-589f44dc88-czgvx                                    Container created
+local-path-storage   14m         Normal    Started                   pod/local-path-provisioner-56c4685b7c-wtvb4                     Container started
+kube-system          14m         Warning   Unhealthy                 pod/coredns-589f44dc88-czgvx                                    Readiness probe failed: Get "http://10.244.0.2:8181/ready": dial tcp 10.244.0.2:8181: connect: connection refused
+kube-system          14m         Warning   Unhealthy                 pod/coredns-589f44dc88-mhgsz                                    Readiness probe failed: Get "http://10.244.0.3:8181/ready": dial tcp 10.244.0.3:8181: connect: connection refused
+kube-system          14m         Normal    Started                   pod/coredns-589f44dc88-mhgsz                                    Container started
+default              14m         Normal    NodeReady                 node/nodemedic-worker2                                          Node nodemedic-worker2 status is now: NodeReady
+default              14m         Normal    NodeReady                 node/nodemedic-worker                                           Node nodemedic-worker status is now: NodeReady
+argocd               13m         Normal    Scheduled                 pod/argocd-redis-secret-init-hnq4l                              Successfully assigned argocd/argocd-redis-secret-init-hnq4l to nodemedic-control-plane
+argocd               13m         Normal    SuccessfulCreate          job/argocd-redis-secret-init                                    Created pod: argocd-redis-secret-init-hnq4l
+argocd               13m         Normal    Pulling                   pod/argocd-redis-secret-init-hnq4l                              Pulling image "quay.io/argoproj/argocd:v3.6.4"
+argocd               13m         Normal    Pulled                    pod/argocd-redis-secret-init-hnq4l                              Successfully pulled image "quay.io/argoproj/argocd:v3.6.4" in 6.839s (6.839s including waiting). Image size: 213662771 bytes.
+argocd               13m         Normal    Created                   pod/argocd-redis-secret-init-hnq4l                              Container created
+argocd               13m         Normal    Started                   pod/argocd-redis-secret-init-hnq4l                              Container started
+argocd               13m         Normal    Completed                 job/argocd-redis-secret-init                                    Job completed
+argocd               13m         Normal    Scheduled                 pod/argocd-server-7d94dd8c77-w9znw                              Successfully assigned argocd/argocd-server-7d94dd8c77-w9znw to nodemedic-control-plane
+argocd               13m         Normal    ScalingReplicaSet         deployment/argocd-applicationset-controller                     Scaled up replica set argocd-applicationset-controller-f59797555 from 0 to 1
+argocd               13m         Normal    SuccessfulCreate          replicaset/argocd-redis-6689df47c5                              Created pod: argocd-redis-6689df47c5-bsjhd
+argocd               13m         Normal    Scheduled                 pod/argocd-redis-6689df47c5-bsjhd                               Successfully assigned argocd/argocd-redis-6689df47c5-bsjhd to nodemedic-control-plane
+argocd               13m         Normal    ScalingReplicaSet         deployment/argocd-server                                        Scaled up replica set argocd-server-7d94dd8c77 from 0 to 1
+argocd               13m         Normal    ScalingReplicaSet         deployment/argocd-redis                                         Scaled up replica set argocd-redis-6689df47c5 from 0 to 1
+argocd               13m         Normal    Scheduled                 pod/argocd-repo-server-58989b5597-kbnjj                         Successfully assigned argocd/argocd-repo-server-58989b5597-kbnjj to nodemedic-control-plane
+argocd               13m         Normal    Scheduled                 pod/argocd-applicationset-controller-f59797555-hqx8p            Successfully assigned argocd/argocd-applicationset-controller-f59797555-hqx8p to nodemedic-control-plane
+argocd               13m         Normal    SuccessfulCreate          replicaset/argocd-repo-server-58989b5597                        Created pod: argocd-repo-server-58989b5597-kbnjj
+argocd               13m         Normal    ScalingReplicaSet         deployment/argocd-repo-server                                   Scaled up replica set argocd-repo-server-58989b5597 from 0 to 1
+argocd               13m         Normal    SuccessfulCreate          replicaset/argocd-applicationset-controller-f59797555           Created pod: argocd-applicationset-controller-f59797555-hqx8p
+argocd               13m         Normal    SuccessfulCreate          replicaset/argocd-server-7d94dd8c77                             Created pod: argocd-server-7d94dd8c77-w9znw
+argocd               13m         Normal    Pulled                    pod/argocd-repo-server-58989b5597-kbnjj                         Container image "quay.io/argoproj/argocd:v3.6.4" already present on machine and can be accessed by the pod
+argocd               13m         Normal    SuccessfulCreate          statefulset/argocd-application-controller                       Create Pod argocd-application-controller-0 in StatefulSet argocd-application-controller successful
+argocd               13m         Normal    Pulling                   pod/argocd-redis-6689df47c5-bsjhd                               Pulling image "ecr-public.aws.com/docker/library/redis:8.6.4-alpine"
+argocd               13m         Normal    Pulled                    pod/argocd-server-7d94dd8c77-w9znw                              Container image "quay.io/argoproj/argocd:v3.6.4" already present on machine and can be accessed by the pod
+argocd               13m         Normal    Scheduled                 pod/argocd-application-controller-0                             Successfully assigned argocd/argocd-application-controller-0 to nodemedic-control-plane
+argocd               13m         Normal    Created                   pod/argocd-repo-server-58989b5597-kbnjj                         Container created
+argocd               13m         Normal    Created                   pod/argocd-server-7d94dd8c77-w9znw                              Container created
+argocd               13m         Normal    Pulled                    pod/argocd-application-controller-0                             Container image "quay.io/argoproj/argocd:v3.6.4" already present on machine and can be accessed by the pod
+argocd               13m         Normal    Started                   pod/argocd-repo-server-58989b5597-kbnjj                         Container started
+argocd               13m         Normal    Started                   pod/argocd-server-7d94dd8c77-w9znw                              Container started
+argocd               13m         Normal    Created                   pod/argocd-application-controller-0                             Container created
+argocd               13m         Normal    Started                   pod/argocd-application-controller-0                             Container started
+argocd               13m         Normal    Pulled                    pod/argocd-repo-server-58989b5597-kbnjj                         Container image "quay.io/argoproj/argocd:v3.6.4" already present on machine and can be accessed by the pod
+argocd               13m         Normal    Created                   pod/argocd-repo-server-58989b5597-kbnjj                         Container created
+argocd               13m         Normal    Pulled                    pod/argocd-applicationset-controller-f59797555-hqx8p            Container image "quay.io/argoproj/argocd:v3.6.4" already present on machine and can be accessed by the pod
+argocd               13m         Normal    Created                   pod/argocd-applicationset-controller-f59797555-hqx8p            Container created
+argocd               13m         Normal    Started                   pod/argocd-repo-server-58989b5597-kbnjj                         Container started
+argocd               13m         Normal    Started                   pod/argocd-applicationset-controller-f59797555-hqx8p            Container started
+argocd               13m         Normal    Pulled                    pod/argocd-redis-6689df47c5-bsjhd                               Successfully pulled image "ecr-public.aws.com/docker/library/redis:8.6.4-alpine" in 4.871s (4.871s including waiting). Image size: 34498212 bytes.
+argocd               13m         Normal    Created                   pod/argocd-redis-6689df47c5-bsjhd                               Container created
+argocd               13m         Normal    Started                   pod/argocd-redis-6689df47c5-bsjhd                               Container started
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status:  -> Missing
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated sync status:  -> OutOfSync
+argocd               13m         Normal    OperationStarted          application/nodemedic-root                                      Initiated automated sync to '862e9c81d7b6021a90a230fe04deb767d1e8dd03'
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Missing -> Progressing (Caused by argoproj.io/Application:argocd/kube-prometheus-stack, argoproj.io/Application:argocd/nodemedic-crds)
+argocd               13m         Normal    OperationCompleted        application/nodemedic-crds                                      Sync operation to 862e9c81d7b6021a90a230fe04deb767d1e8dd03 succeeded
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-crds                                      Updated health status:  -> Missing
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-crds                                      Updated sync status:  -> OutOfSync
+argocd               13m         Normal    OperationStarted          application/nodemedic-crds                                      Initiated automated sync to '862e9c81d7b6021a90a230fe04deb767d1e8dd03'
+argocd               13m         Normal    OperationStarted          application/nodemedic-crds                                      Initiated automated sync to '862e9c81d7b6021a90a230fe04deb767d1e8dd03'
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-crds                                      Updated health status: Missing -> Progressing (Caused by apiextensions.k8s.io/CustomResourceDefinition:clusterkopfpeerings.kopf.dev)
+argocd               13m         Normal    OperationCompleted        application/nodemedic-crds                                      Partial sync operation to 862e9c81d7b6021a90a230fe04deb767d1e8dd03 succeeded
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-crds                                      Updated sync status: OutOfSync -> Synced
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-crds                                      Updated health status: Progressing -> Healthy
+argocd               13m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Progressing -> Healthy
+argocd               13m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated health status:  -> Missing
+argocd               13m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated sync status:  -> OutOfSync
+argocd               13m         Normal    OperationStarted          application/kube-prometheus-stack                               Initiated automated sync to '94.5.0, 862e9c81d7b6021a90a230fe04deb767d1e8dd03'
+monitoring           13m         Normal    SuccessfulCreate          job/kube-prometheus-stack-admission-create                      Created pod: kube-prometheus-stack-admission-create-sfl5t
+monitoring           13m         Normal    Scheduled                 pod/kube-prometheus-stack-admission-create-sfl5t                Successfully assigned monitoring/kube-prometheus-stack-admission-create-sfl5t to nodemedic-control-plane
+monitoring           13m         Normal    Pulling                   pod/kube-prometheus-stack-admission-create-sfl5t                Pulling image "ghcr.io/jkroepke/kube-webhook-certgen:1.11.2"
+monitoring           13m         Normal    Created                   pod/kube-prometheus-stack-admission-create-sfl5t                Container created
+monitoring           13m         Normal    Started                   pod/kube-prometheus-stack-admission-create-sfl5t                Container started
+monitoring           13m         Normal    Pulled                    pod/kube-prometheus-stack-admission-create-sfl5t                Successfully pulled image "ghcr.io/jkroepke/kube-webhook-certgen:1.11.2" in 1.631s (1.631s including waiting). Image size: 9534199 bytes.
+monitoring           13m         Normal    Completed                 job/kube-prometheus-stack-admission-create                      Job completed
+argocd               13m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated health status: Missing -> Healthy
+monitoring           12m         Normal    Scheduled                 pod/kube-prometheus-stack-prometheus-node-exporter-pcckb        Successfully assigned monitoring/kube-prometheus-stack-prometheus-node-exporter-pcckb to nodemedic-control-plane
+monitoring           12m         Normal    SuccessfulCreate          daemonset/kube-prometheus-stack-prometheus-node-exporter        Created pod: kube-prometheus-stack-prometheus-node-exporter-sm5z8
+monitoring           12m         Normal    SuccessfulCreate          daemonset/kube-prometheus-stack-prometheus-node-exporter        Created pod: kube-prometheus-stack-prometheus-node-exporter-nm27s
+monitoring           12m         Normal    Scheduled                 pod/kube-prometheus-stack-prometheus-node-exporter-nm27s        Successfully assigned monitoring/kube-prometheus-stack-prometheus-node-exporter-nm27s to nodemedic-worker2
+monitoring           12m         Normal    Scheduled                 pod/kube-prometheus-stack-prometheus-node-exporter-sm5z8        Successfully assigned monitoring/kube-prometheus-stack-prometheus-node-exporter-sm5z8 to nodemedic-worker
+monitoring           12m         Normal    SuccessfulCreate          daemonset/kube-prometheus-stack-prometheus-node-exporter        Created pod: kube-prometheus-stack-prometheus-node-exporter-pcckb
+monitoring           12m         Normal    Scheduled                 pod/kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd    Successfully assigned monitoring/kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd to nodemedic-control-plane
+monitoring           12m         Normal    ScalingReplicaSet         deployment/kube-prometheus-stack-grafana                        Scaled up replica set kube-prometheus-stack-grafana-99c7c4587 from 0 to 1
+monitoring           12m         Normal    Pulling                   pod/kube-prometheus-stack-prometheus-node-exporter-sm5z8        Pulling image "quay.io/prometheus/node-exporter:v1.13.1-distroless"
+monitoring           12m         Normal    ScalingReplicaSet         deployment/kube-prometheus-stack-kube-state-metrics             Scaled up replica set kube-prometheus-stack-kube-state-metrics-5d75d8485 from 0 to 1
+monitoring           12m         Normal    Pulling                   pod/kube-prometheus-stack-prometheus-node-exporter-nm27s        Pulling image "quay.io/prometheus/node-exporter:v1.13.1-distroless"
+monitoring           12m         Normal    SuccessfulCreate          replicaset/kube-prometheus-stack-kube-state-metrics-5d75d8485   Created pod: kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd
+monitoring           12m         Normal    Scheduled                 pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Successfully assigned monitoring/kube-prometheus-stack-grafana-99c7c4587-cs8q2 to nodemedic-control-plane
+monitoring           12m         Normal    Scheduled                 pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Successfully assigned monitoring/kube-prometheus-stack-operator-96f7c85c9-9cpqt to nodemedic-control-plane
+monitoring           12m         Normal    ScalingReplicaSet         deployment/kube-prometheus-stack-operator                       Scaled up replica set kube-prometheus-stack-operator-96f7c85c9 from 0 to 1
+monitoring           12m         Normal    SuccessfulCreate          replicaset/kube-prometheus-stack-operator-96f7c85c9             Created pod: kube-prometheus-stack-operator-96f7c85c9-9cpqt
+monitoring           12m         Normal    SuccessfulCreate          replicaset/kube-prometheus-stack-grafana-99c7c4587              Created pod: kube-prometheus-stack-grafana-99c7c4587-cs8q2
+monitoring           12m         Normal    Pulling                   pod/kube-prometheus-stack-prometheus-node-exporter-pcckb        Pulling image "quay.io/prometheus/node-exporter:v1.13.1-distroless"
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-prometheus-node-exporter-sm5z8        Container created
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-prometheus-node-exporter-sm5z8        Successfully pulled image "quay.io/prometheus/node-exporter:v1.13.1-distroless" in 2.321s (2.321s including waiting). Image size: 14288036 bytes.
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-prometheus-node-exporter-nm27s        Container created
+monitoring           12m         Warning   Unhealthy                 pod/kube-prometheus-stack-prometheus-node-exporter-sm5z8        Readiness probe failed: Get "http://172.18.0.4:9100/": dial tcp 172.18.0.4:9100: connect: connection refused
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-prometheus-node-exporter-sm5z8        Container started
+monitoring           12m         Normal    Pulling                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Pulling image "quay.io/kiwigrid/k8s-sidecar:2.14.3"
+monitoring           12m         Warning   Unhealthy                 pod/kube-prometheus-stack-prometheus-node-exporter-nm27s        Readiness probe failed: Get "http://172.18.0.3:9100/": dial tcp 172.18.0.3:9100: connect: connection refused
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-prometheus-node-exporter-nm27s        Container started
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-prometheus-node-exporter-nm27s        Successfully pulled image "quay.io/prometheus/node-exporter:v1.13.1-distroless" in 2.452s (2.452s including waiting). Image size: 14288036 bytes.
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-prometheus-node-exporter-pcckb        Container created
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-prometheus-node-exporter-pcckb        Successfully pulled image "quay.io/prometheus/node-exporter:v1.13.1-distroless" in 2.797s (2.797s including waiting). Image size: 14288036 bytes.
+monitoring           12m         Normal    Pulling                   pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Pulling image "quay.io/prometheus-operator/prometheus-operator:v0.95.2"
+monitoring           12m         Normal    Pulling                   pod/kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd    Pulling image "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0"
+monitoring           12m         Warning   Unhealthy                 pod/kube-prometheus-stack-prometheus-node-exporter-pcckb        Readiness probe failed: Get "http://172.18.0.2:9100/": dial tcp 172.18.0.2:9100: connect: connection refused
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-prometheus-node-exporter-pcckb        Container started
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Container created
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Container created
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Container started
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Successfully pulled image "quay.io/kiwigrid/k8s-sidecar:2.14.3" in 4.384s (4.963s including waiting). Image size: 26873261 bytes.
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Container image "quay.io/kiwigrid/k8s-sidecar:2.14.3" already present on machine and can be accessed by the pod
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Successfully pulled image "quay.io/prometheus-operator/prometheus-operator:v0.95.2" in 2.541s (6.266s including waiting). Image size: 22645444 bytes.
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Container started
+monitoring           12m         Normal    Pulling                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Pulling image "docker.io/grafana/grafana:13.3.2-distroless"
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Container created
+argocd               12m         Normal    OperationStarted          application/nodemedic-platform                                  Initiated automated sync to '862e9c81d7b6021a90a230fe04deb767d1e8dd03'
+argocd               12m         Normal    ResourceUpdated           application/inference                                           Updated health status:  -> Missing
+argocd               12m         Normal    OperationStarted          application/inference                                           Initiated automated sync to '862e9c81d7b6021a90a230fe04deb767d1e8dd03'
+argocd               12m         Normal    ResourceUpdated           application/inference                                           Updated sync status:  -> OutOfSync
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-platform                                  Updated sync status:  -> OutOfSync
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-platform                                  Updated health status:  -> Missing
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd    Container created
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd    Successfully pulled image "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0" in 2.213s (8.113s including waiting). Image size: 19261896 bytes.
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Container started
+monitoring           12m         Warning   Unhealthy                 pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Readiness probe failed: Get "https://10.244.0.13:10250/healthz": dial tcp 10.244.0.13:10250: connect: connection refused
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Healthy -> Progressing (Caused by argoproj.io/Application:argocd/inference)
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Progressing -> Healthy
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-kube-state-metrics-5d75d8485-ftqrd    Container started
+inference            12m         Normal    NoPods                    poddisruptionbudget/llm-server                                  No matching pods found
+inference            12m         Normal    ScalingReplicaSet         deployment/llm-server                                           Scaled up replica set llm-server-5f9c497465 from 0 to 2
+inference            12m         Normal    SuccessfulCreate          replicaset/llm-server-5f9c497465                                Created pod: llm-server-5f9c497465-qwgrd
+inference            12m         Normal    SuccessfulCreate          replicaset/llm-server-5f9c497465                                Created pod: llm-server-5f9c497465-rddr6
+argocd               12m         Normal    OperationCompleted        application/nodemedic-platform                                  Sync operation to 862e9c81d7b6021a90a230fe04deb767d1e8dd03 succeeded
+inference            12m         Normal    Scheduled                 pod/llm-server-5f9c497465-rddr6                                 Successfully assigned inference/llm-server-5f9c497465-rddr6 to nodemedic-worker2
+inference            12m         Normal    Scheduled                 pod/llm-server-5f9c497465-qwgrd                                 Successfully assigned inference/llm-server-5f9c497465-qwgrd to nodemedic-worker
+inference            12m         Normal    ScalingReplicaSet         deployment/loadgen                                              Scaled up replica set loadgen-6745d99768 from 0 to 1
+inference            12m         Normal    Scheduled                 pod/loadgen-6745d99768-wmbgt                                    Successfully assigned inference/loadgen-6745d99768-wmbgt to nodemedic-control-plane
+inference            12m         Normal    SuccessfulCreate          replicaset/loadgen-6745d99768                                   Created pod: loadgen-6745d99768-wmbgt
+inference            12m         Normal    Pulled                    pod/llm-server-5f9c497465-qwgrd                                 Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+inference            12m         Normal    Started                   pod/llm-server-5f9c497465-qwgrd                                 Container started
+inference            12m         Normal    Created                   pod/llm-server-5f9c497465-qwgrd                                 Container created
+inference            12m         Normal    Pulled                    pod/llm-server-5f9c497465-rddr6                                 Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+inference            12m         Normal    Created                   pod/llm-server-5f9c497465-rddr6                                 Container created
+inference            12m         Normal    Started                   pod/llm-server-5f9c497465-rddr6                                 Container started
+argocd               12m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated health status: Healthy -> Progressing (Caused by apps/Deployment:monitoring/kube-prometheus-stack-kube-state-metrics, apiextensions.k8s.io/CustomResourceDefinition:prometheusrules.monitoring.coreos.com, apps/DaemonSet:monitoring/kube-prometheus-stack-prometheus-node-exporter and 3 more)
+inference            12m         Warning   Unhealthy                 pod/llm-server-5f9c497465-rddr6                                 Startup probe failed: Get "http://10.244.2.2:8080/health": dial tcp 10.244.2.2:8080: connect: connection refused
+inference            12m         Normal    Pulled                    pod/loadgen-6745d99768-wmbgt                                    Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+inference            12m         Warning   Unhealthy                 pod/llm-server-5f9c497465-qwgrd                                 Startup probe failed: Get "http://10.244.1.2:8080/health": dial tcp 10.244.1.2:8080: connect: connection refused
+inference            12m         Normal    Created                   pod/loadgen-6745d99768-wmbgt                                    Container created
+inference            12m         Normal    Started                   pod/loadgen-6745d99768-wmbgt                                    Container started
+argocd               12m         Normal    OperationCompleted        application/inference                                           Sync operation to 862e9c81d7b6021a90a230fe04deb767d1e8dd03 succeeded
+argocd               12m         Normal    ResourceUpdated           application/inference                                           Updated health status: Missing -> Progressing (Caused by policy/PodDisruptionBudget:inference/llm-server)
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-platform                                  Updated health status: Missing -> Healthy
+monitoring           12m         Warning   Unhealthy                 pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Readiness probe failed: Get "https://10.244.0.13:10250/healthz": context deadline exceeded
+monitoring           12m         Normal    SuccessfulCreate          statefulset/alertmanager-kube-prometheus-stack-alertmanager     Create Pod alertmanager-kube-prometheus-stack-alertmanager-0 in StatefulSet alertmanager-kube-prometheus-stack-alertmanager successful
+monitoring           12m         Normal    Scheduled                 pod/alertmanager-kube-prometheus-stack-alertmanager-0           Successfully assigned monitoring/alertmanager-kube-prometheus-stack-alertmanager-0 to nodemedic-control-plane
+argocd               12m         Normal    ResourceUpdated           application/inference                                           Updated health status: Progressing -> Healthy
+argocd               12m         Normal    ResourceUpdated           application/inference                                           Updated sync status: OutOfSync -> Synced
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-platform                                  Updated sync status: OutOfSync -> Synced
+monitoring           12m         Normal    Pulling                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Pulling image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2"
+monitoring           12m         Warning   Unhealthy                 pod/kube-prometheus-stack-operator-96f7c85c9-9cpqt              Liveness probe failed: Get "https://10.244.0.13:10250/healthz": net/http: request canceled while waiting for connection (Client.Timeout exceeded while awaiting headers)
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Healthy -> Progressing (Caused by argoproj.io/Application:argocd/kube-prometheus-stack, argoproj.io/Application:argocd/inference)
+argocd               12m         Normal    OperationCompleted        application/nodemedic-root                                      Sync operation to 862e9c81d7b6021a90a230fe04deb767d1e8dd03 succeeded
+argocd               12m         Normal    ResourceUpdated           application/nodemedic                                           Updated health status:  -> Missing
+argocd               12m         Normal    ResourceUpdated           application/nodemedic                                           Updated sync status:  -> OutOfSync
+argocd               12m         Normal    OperationStarted          application/nodemedic                                           Initiated automated sync to '862e9c81d7b6021a90a230fe04deb767d1e8dd03'
+argocd               12m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated sync status: OutOfSync -> Synced
+monitoring           12m         Normal    SuccessfulCreate          statefulset/prometheus-kube-prometheus-stack-prometheus         Create Pod prometheus-kube-prometheus-stack-prometheus-0 in StatefulSet prometheus-kube-prometheus-stack-prometheus successful
+monitoring           12m         Normal    Scheduled                 pod/prometheus-kube-prometheus-stack-prometheus-0               Successfully assigned monitoring/prometheus-kube-prometheus-stack-prometheus-0 to nodemedic-control-plane
+monitoring           12m         Normal    Pulling                   pod/prometheus-kube-prometheus-stack-prometheus-0               Pulling image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2"
+nodemedic            12m         Normal    Created                   pod/nodemedic-agent-npxpr                                       Container created
+nodemedic            12m         Normal    Pulled                    pod/nodemedic-agent-npxpr                                       Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+nodemedic            12m         Normal    SuccessfulCreate          replicaset/nodemedic-controller-95587ff5f                       Created pod: nodemedic-controller-95587ff5f-4sfxh
+nodemedic            12m         Normal    ScalingReplicaSet         deployment/nodemedic-controller                                 Scaled up replica set nodemedic-controller-95587ff5f from 0 to 1
+nodemedic            12m         Normal    SuccessfulCreate          daemonset/nodemedic-agent                                       Created pod: nodemedic-agent-npxpr
+nodemedic            12m         Normal    Scheduled                 pod/nodemedic-copilot-65f4d8476d-4rg85                          Successfully assigned nodemedic/nodemedic-copilot-65f4d8476d-4rg85 to nodemedic-control-plane
+nodemedic            12m         Normal    SuccessfulCreate          replicaset/nodemedic-copilot-65f4d8476d                         Created pod: nodemedic-copilot-65f4d8476d-4rg85
+nodemedic            12m         Normal    SuccessfulCreate          daemonset/nodemedic-agent                                       Created pod: nodemedic-agent-44sl8
+nodemedic            12m         Normal    ScalingReplicaSet         deployment/nodemedic-copilot                                    Scaled up replica set nodemedic-copilot-65f4d8476d from 0 to 1
+nodemedic            12m         Normal    Scheduled                 pod/nodemedic-agent-44sl8                                       Successfully assigned nodemedic/nodemedic-agent-44sl8 to nodemedic-worker2
+nodemedic            12m         Normal    Scheduled                 pod/nodemedic-agent-npxpr                                       Successfully assigned nodemedic/nodemedic-agent-npxpr to nodemedic-worker
+nodemedic            12m         Normal    Scheduled                 pod/nodemedic-controller-95587ff5f-4sfxh                        Successfully assigned nodemedic/nodemedic-controller-95587ff5f-4sfxh to nodemedic-control-plane
+nodemedic            12m         Normal    Created                   pod/nodemedic-agent-44sl8                                       Container created
+nodemedic            12m         Normal    Started                   pod/nodemedic-agent-npxpr                                       Container started
+nodemedic            12m         Normal    Pulled                    pod/nodemedic-agent-44sl8                                       Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+nodemedic            12m         Normal    Started                   pod/nodemedic-agent-44sl8                                       Container started
+nodemedic            12m         Normal    Pulled                    pod/nodemedic-controller-95587ff5f-4sfxh                        Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+nodemedic            12m         Normal    Created                   pod/nodemedic-controller-95587ff5f-4sfxh                        Container created
+nodemedic            12m         Normal    Pulled                    pod/nodemedic-copilot-65f4d8476d-4rg85                          Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+nodemedic            12m         Normal    Created                   pod/nodemedic-copilot-65f4d8476d-4rg85                          Container created
+nodemedic            12m         Normal    Started                   pod/nodemedic-controller-95587ff5f-4sfxh                        Container started
+nodemedic            12m         Normal    Started                   pod/nodemedic-copilot-65f4d8476d-4rg85                          Container started
+argocd               12m         Normal    ResourceUpdated           application/nodemedic                                           Updated health status: Missing -> Healthy
+argocd               12m         Normal    OperationCompleted        application/nodemedic                                           Sync operation to 862e9c81d7b6021a90a230fe04deb767d1e8dd03 succeeded
+monitoring           12m         Normal    Started                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Container started
+monitoring           12m         Normal    Pulled                    pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Successfully pulled image "docker.io/grafana/grafana:13.3.2-distroless" in 41.929s (44.89s including waiting). Image size: 490702365 bytes.
+monitoring           12m         Normal    Created                   pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Container created
+monitoring           12m         Normal    Created                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Container created
+argocd               12m         Normal    ResourceUpdated           application/nodemedic                                           Updated health status: Healthy -> Progressing (Caused by apps/Deployment:nodemedic/nodemedic-controller, apps/DaemonSet:nodemedic/nodemedic-agent)
+monitoring           12m         Normal    Pulled                    pod/alertmanager-kube-prometheus-stack-alertmanager-0           Successfully pulled image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2" in 1.841s (26.036s including waiting). Image size: 14945771 bytes.
+argocd               11m         Normal    ResourceUpdated           application/nodemedic                                           Updated sync status: OutOfSync -> Synced
+monitoring           11m         Normal    Created                   pod/prometheus-kube-prometheus-stack-prometheus-0               Container created
+monitoring           11m         Normal    Pulled                    pod/prometheus-kube-prometheus-stack-prometheus-0               Successfully pulled image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2" in 230ms (12.78s including waiting). Image size: 14945771 bytes.
+monitoring           11m         Normal    Started                   pod/prometheus-kube-prometheus-stack-prometheus-0               Container started
+monitoring           11m         Normal    Started                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Container started
+monitoring           11m         Normal    Pulling                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Pulling image "quay.io/prometheus/alertmanager:v0.35.1"
+monitoring           11m         Normal    Pulling                   pod/prometheus-kube-prometheus-stack-prometheus-0               Pulling image "quay.io/prometheus/prometheus:v3.16.0-distroless"
+monitoring           11m         Normal    Pulled                    pod/prometheus-kube-prometheus-stack-prometheus-0               Successfully pulled image "quay.io/prometheus/prometheus:v3.16.0-distroless" in 6.193s (6.193s including waiting). Image size: 115829580 bytes.
+monitoring           11m         Normal    Created                   pod/prometheus-kube-prometheus-stack-prometheus-0               Container created
+monitoring           11m         Normal    Started                   pod/prometheus-kube-prometheus-stack-prometheus-0               Container started
+monitoring           11m         Normal    Created                   pod/prometheus-kube-prometheus-stack-prometheus-0               Container created
+monitoring           11m         Normal    Pulled                    pod/prometheus-kube-prometheus-stack-prometheus-0               Container image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2" already present on machine and can be accessed by the pod
+monitoring           11m         Normal    Started                   pod/prometheus-kube-prometheus-stack-prometheus-0               Container started
+monitoring           11m         Normal    Pulled                    pod/alertmanager-kube-prometheus-stack-alertmanager-0           Successfully pulled image "quay.io/prometheus/alertmanager:v0.35.1" in 2.761s (8.952s including waiting). Image size: 44206102 bytes.
+monitoring           11m         Normal    Created                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Container created
+monitoring           11m         Normal    Created                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Container created
+monitoring           11m         Normal    Pulled                    pod/alertmanager-kube-prometheus-stack-alertmanager-0           Container image "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2" already present on machine and can be accessed by the pod
+monitoring           11m         Normal    Started                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Container started
+monitoring           11m         Normal    Started                   pod/alertmanager-kube-prometheus-stack-alertmanager-0           Container started
+argocd               11m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated sync status: OutOfSync -> Synced
+argocd               11m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated health status: Progressing -> Degraded (Caused by monitoring.coreos.com/Prometheus:monitoring/kube-prometheus-stack-prometheus, monitoring.coreos.com/Alertmanager:monitoring/kube-prometheus-stack-alertmanager)
+argocd               11m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Progressing -> Degraded (Caused by argoproj.io/Application:argocd/kube-prometheus-stack)
+nodemedic            11m         Warning   Unhealthy                 pod/nodemedic-copilot-65f4d8476d-4rg85                          Readiness probe failed: Get "http://10.244.0.19:8080/healthz": dial tcp 10.244.0.19:8080: connect: connection refused
+argocd               11m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Degraded -> Progressing (Caused by argoproj.io/Application:argocd/kube-prometheus-stack, argoproj.io/Application:argocd/nodemedic)
+argocd               11m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated health status: Degraded -> Progressing (Caused by apps/Deployment:monitoring/kube-prometheus-stack-grafana)
+argocd               11m         Normal    ResourceUpdated           application/nodemedic                                           Updated health status: Progressing -> Healthy
+monitoring           11m         Warning   Unhealthy                 pod/kube-prometheus-stack-grafana-99c7c4587-cs8q2               Readiness probe failed: Get "http://10.244.0.12:3000/api/health": dial tcp 10.244.0.12:3000: connect: connection refused
+argocd               11m         Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Progressing -> Healthy
+argocd               11m         Normal    ResourceUpdated           application/kube-prometheus-stack                               Updated health status: Progressing -> Healthy
+monitoring           10m         Normal    SuccessfulCreate          job/kube-prometheus-stack-admission-create                      Created pod: kube-prometheus-stack-admission-create-qdpzl
+monitoring           10m         Normal    Scheduled                 pod/kube-prometheus-stack-admission-create-qdpzl                Successfully assigned monitoring/kube-prometheus-stack-admission-create-qdpzl to nodemedic-control-plane
+monitoring           10m         Normal    Created                   pod/kube-prometheus-stack-admission-create-qdpzl                Container created
+monitoring           10m         Normal    Pulled                    pod/kube-prometheus-stack-admission-create-qdpzl                Container image "ghcr.io/jkroepke/kube-webhook-certgen:1.11.2" already present on machine and can be accessed by the pod
+monitoring           10m         Normal    Started                   pod/kube-prometheus-stack-admission-create-qdpzl                Container started
+monitoring           10m         Normal    Completed                 job/kube-prometheus-stack-admission-create                      Job completed
+monitoring           10m         Normal    Scheduled                 pod/kube-prometheus-stack-admission-patch-dvlk6                 Successfully assigned monitoring/kube-prometheus-stack-admission-patch-dvlk6 to nodemedic-control-plane
+monitoring           10m         Normal    SuccessfulCreate          job/kube-prometheus-stack-admission-patch                       Created pod: kube-prometheus-stack-admission-patch-dvlk6
+monitoring           10m         Normal    Pulled                    pod/kube-prometheus-stack-admission-patch-dvlk6                 Container image "ghcr.io/jkroepke/kube-webhook-certgen:1.11.2" already present on machine and can be accessed by the pod
+monitoring           10m         Normal    Created                   pod/kube-prometheus-stack-admission-patch-dvlk6                 Container created
+monitoring           10m         Normal    Started                   pod/kube-prometheus-stack-admission-patch-dvlk6                 Container started
+monitoring           9m59s       Normal    Completed                 job/kube-prometheus-stack-admission-patch                       Job completed
+argocd               9m55s       Normal    OperationCompleted        application/kube-prometheus-stack                               Sync operation to 94.5.0,862e9c81d7b6021a90a230fe04deb767d1e8dd03 succeeded
+default              3m23s       Warning   XidFatal                  node/nodemedic-worker2                                          SimGPUError=True: GPU 0 Xid 79: fell off the bus (no response)
+default              3m21s       Warning   RemediationStarted        node/nodemedic-worker2                                          nodemedic-worker2-gpu-fatal-20261208201231: plan FullCycle for gpu-fatal (gpu-fatal (XidFatal))
+default              3m19s       Normal    Cordoned                  noderemediation/nodemedic-worker2-gpu-fatal-20261208201231      nodemedic-worker2 marked unschedulable (gpu-fatal)
+default              3m19s       Normal    Cordoned                  node/nodemedic-worker2                                          nodemedic-worker2 marked unschedulable (gpu-fatal)
+default              3m18s       Normal    NodeNotSchedulable        node/nodemedic-worker2                                          Node nodemedic-worker2 status is now: NodeNotSchedulable
+default              3m17s       Normal    PodEvicted                noderemediation/nodemedic-worker2-gpu-fatal-20261208201231      evicted inference/llm-server-5f9c497465-rddr6
+default              3m17s       Normal    PodEvicted                node/nodemedic-worker2                                          evicted inference/llm-server-5f9c497465-rddr6
+inference            3m17s       Normal    Killing                   pod/llm-server-5f9c497465-rddr6                                 Stopping container server
+inference            3m17s       Normal    Scheduled                 pod/llm-server-5f9c497465-pfm8m                                 Successfully assigned inference/llm-server-5f9c497465-pfm8m to nodemedic-worker
+inference            3m17s       Normal    SuccessfulCreate          replicaset/llm-server-5f9c497465                                Created pod: llm-server-5f9c497465-pfm8m
+argocd               3m16s       Normal    ResourceUpdated           application/inference                                           Updated health status: Healthy -> Progressing (Caused by apps/Deployment:inference/llm-server)
+inference            3m16s       Normal    Pulled                    pod/llm-server-5f9c497465-pfm8m                                 Container image "nodemedic:dev" already present on machine and can be accessed by the pod
+inference            3m16s       Normal    Started                   pod/llm-server-5f9c497465-pfm8m                                 Container started
+inference            3m16s       Normal    Created                   pod/llm-server-5f9c497465-pfm8m                                 Container created
+argocd               3m14s       Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Healthy -> Progressing (Caused by argoproj.io/Application:argocd/inference)
+inference            3m14s       Warning   Unhealthy                 pod/llm-server-5f9c497465-pfm8m                                 Startup probe failed: Get "http://10.244.1.3:8080/health": dial tcp 10.244.1.3:8080: connect: connection refused
+argocd               3m11s       Normal    ResourceUpdated           application/nodemedic-root                                      Updated health status: Progressing -> Healthy
+inference            3m11s       Warning   Unhealthy                 pod/llm-server-5f9c497465-rddr6                                 Readiness probe failed: Get "http://10.244.2.2:8080/health": dial tcp 10.244.2.2:8080: connect: connection refused
+argocd               3m11s       Normal    ResourceUpdated           application/inference                                           Updated health status: Progressing -> Healthy
+default              3m10s       Normal    Drained                   noderemediation/nodemedic-worker2-gpu-fatal-20261208201231      nodemedic-worker2 has no workload pods left
+default              3m10s       Normal    Drained                   node/nodemedic-worker2                                          nodemedic-worker2 has no workload pods left
+default              3m8s        Normal    ResetRequested            noderemediation/nodemedic-worker2-gpu-fatal-20261208201231      reset b345ceba-1 requested (attempt 1)
+default              3m8s        Normal    ResetRequested            node/nodemedic-worker2                                          reset b345ceba-1 requested (attempt 1)
+default              3m3s        Normal    NodeResetStarted          node/nodemedic-worker2                                          reset b345ceba-1: node going dark for 20s
+default              2m43s       Normal    NodeResetCompleted        node/nodemedic-worker2                                          reset b345ceba-1 completed
+default              2m41s       Normal    ResetAcknowledged         noderemediation/nodemedic-worker2-gpu-fatal-20261208201231      agent acknowledged reset b345ceba-1
+default              2m41s       Normal    ResetAcknowledged         node/nodemedic-worker2                                          agent acknowledged reset b345ceba-1
+default              2m37s       Normal    VerificationPassed        node/nodemedic-worker2                                          nodemedic-worker2 healthy after reset
+default              2m37s       Normal    VerificationPassed        noderemediation/nodemedic-worker2-gpu-fatal-20261208201231      nodemedic-worker2 healthy after reset
+default              2m35s       Normal    BackInService             node/nodemedic-worker2                                          nodemedic-worker2 uncordoned and back in service
+default              2m35s       Normal    BackInService             noderemediation/nodemedic-worker2-gpu-fatal-20261208201231      nodemedic-worker2 uncordoned and back in service
+default              2m33s       Normal    IncidentReportReady       node/nodemedic-worker2                                          inc-20261208-201229-worker2: gpu_fell_off_bus (baseline_only) at /incidents/inc-20261208-201229-worker2
+default              2m28s       Normal    NodeSchedulable           node/nodemedic-worker2                                          Node nodemedic-worker2 status is now: NodeSchedulable

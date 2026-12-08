@@ -1,0 +1,281 @@
+{
+  "id": "inc-20261208-204803-worker2",
+  "node": "nodemedic-worker2",
+  "opened_at": "2026-12-08T20:48:03+00:00",
+  "t0": "2026-12-08T20:48:03+00:00",
+  "triggers": [
+    "NodeRemediation"
+  ],
+  "root_cause_label": "cpu_noisy_neighbor",
+  "affected_node": "nodemedic-worker2",
+  "confidence": 0.6,
+  "summary": "Rule-based baseline: node condition reason CPUPressure on nodemedic-worker2.",
+  "source": "baseline_only",
+  "baseline_label": "cpu_noisy_neighbor",
+  "citations_valid": true,
+  "cited_ids": [
+    "E1",
+    "E6"
+  ],
+  "relevant_citations": {
+    "E1": "condition:SimNodePressure",
+    "E6": "tenant_pod"
+  },
+  "latency_s": 0.0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "remediation": "nodemedic-worker2-node-pressure-20261208204819",
+  "diagnosis": {
+    "root_cause_label": "cpu_noisy_neighbor",
+    "affected_node": "nodemedic-worker2",
+    "confidence": 0.6,
+    "summary": "Rule-based baseline: node condition reason CPUPressure on nodemedic-worker2.",
+    "causal_chain": [
+      {
+        "claim": "Event CPUPressure: SimNodePressure=True: node CPU pressure 97.2% (PSI avg10 or CFS throttling); top non-protected pod tenant-batch/batch-trainer-fbf4 uses 0.0 cores",
+        "evidence_ids": [
+          "E1"
+        ]
+      },
+      {
+        "claim": "pod tenant-batch/batch-trainer-fbf4 on the node (QoS BestEffort, CPU limit none, started 20:47:35)",
+        "evidence_ids": [
+          "E6"
+        ]
+      }
+    ],
+    "ruled_out": [],
+    "next_steps": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "event",
+      "signal": "condition:SimNodePressure",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "Event CPUPressure: SimNodePressure=True: node CPU pressure 97.2% (PSI avg10 or CFS throttling); top non-protected pod tenant-batch/batch-trainer-fbf4 uses 0.0 cores",
+      "value": "CPUPressure",
+      "anomaly": true
+    },
+    {
+      "id": "E2",
+      "source": "prometheus",
+      "signal": "cpu_pressure",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "node cgroup CPU pressure (PSI some avg10) peaked at 97%",
+      "value": 97.08,
+      "anomaly": true
+    },
+    {
+      "id": "E3",
+      "source": "log",
+      "signal": "collective",
+      "time": "2026-12-08T20:43:21.430000+00:00",
+      "summary": "agent log: collective check degraded {\"detail\": \"1/2 links degraded: nodemedic-worker rtt=80ms bw=0.01Gbps\", \"ratio\": 0.5}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E4",
+      "source": "log",
+      "signal": "collective",
+      "time": "2026-12-08T20:43:53.688000+00:00",
+      "summary": "agent log: collective check degraded {\"detail\": \"1/2 links degraded: nodemedic-worker rtt=90ms bw=0.01Gbps\", \"ratio\": 0.5}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E5",
+      "source": "log",
+      "signal": "condition:SimNodePressure",
+      "time": "2026-12-08T20:48:03.637000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimNodePressure\", \"reason\": \"CPUPressure\", \"detail\": \"node CPU pressure 97.2% (PSI avg10 or CFS throttling); top non-protected pod tenant-batch/batch-trainer-fbf4 uses 0.0 cores\"}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E6",
+      "source": "pod",
+      "signal": "tenant_pod",
+      "time": "2026-12-08T20:47:35+00:00",
+      "summary": "pod tenant-batch/batch-trainer-fbf4 on the node (QoS BestEffort, CPU limit none, started 20:47:35)",
+      "value": "BestEffort",
+      "anomaly": true
+    },
+    {
+      "id": "E7",
+      "source": "event",
+      "signal": "event:NodeNotSchedulable",
+      "time": "2026-12-08T20:48:27+00:00",
+      "summary": "Event NodeNotSchedulable: Node nodemedic-worker2 status is now: NodeNotSchedulable",
+      "value": "NodeNotSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E8",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T20:49:03+00:00",
+      "summary": "Event NodeResetCompleted: reset 1fb831e5-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E9",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T20:48:43+00:00",
+      "summary": "Event NodeResetStarted: reset 1fb831e5-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E10",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T20:48:19+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker2-node-pressure-20261208204819: plan FullCycle for node-pressure (node-pressure (CPUPressure))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E11",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T20:48:24+00:00",
+      "summary": "Event EvictionBlockedByPDB: PDB blocked inference/llm-server-649869678d-9dldw; backing off",
+      "value": "EvictionBlockedByPDB",
+      "anomaly": false
+    },
+    {
+      "id": "E12",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T20:48:24+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-44b9h",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E13",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T20:48:24+00:00",
+      "summary": "Event PodEvicted: evicted tenant-batch/batch-trainer-fbf4",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E14",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T20:48:30+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-9dldw",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E15",
+      "source": "prometheus",
+      "signal": "collective",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "collective check: 0% of this node's links degraded",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E16",
+      "source": "prometheus",
+      "signal": "ecc_dbe",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "double-bit ECC errors: 0",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E17",
+      "source": "prometheus",
+      "signal": "ecc_sbe",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "single-bit ECC errors: +0 per minute (normal)",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E18",
+      "source": "prometheus",
+      "signal": "gpu_missing",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "GPUs answering on the node: 8 of 8",
+      "value": 8.0,
+      "anomaly": false
+    },
+    {
+      "id": "E19",
+      "source": "prometheus",
+      "signal": "gpu_temp",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "max GPU temperature 48 C (normal, limit 90 C)",
+      "value": 48.5,
+      "anomaly": false
+    },
+    {
+      "id": "E20",
+      "source": "prometheus",
+      "signal": "kubelet",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "kubelet healthz answering",
+      "value": 1.0,
+      "anomaly": false
+    },
+    {
+      "id": "E21",
+      "source": "remediation",
+      "signal": "remediation",
+      "time": "2026-12-08T20:48:03+00:00",
+      "summary": "NodeRemediation nodemedic-worker2-node-pressure-20261208204819: class node-pressure, plan FullCycle, phase Succeeded",
+      "value": "Succeeded",
+      "anomaly": false
+    }
+  ],
+  "baseline_rule": "node condition reason CPUPressure",
+  "nodes": [
+    "nodemedic-control-plane",
+    "nodemedic-worker",
+    "nodemedic-worker2"
+  ],
+  "window": "20:38:03 to 20:48:37 UTC",
+  "validation_errors": [],
+  "timeline": [
+    [
+      "Pending",
+      "2026-12-08T20:48:19Z"
+    ],
+    [
+      "Cordoning",
+      "2026-12-08T20:48:20Z"
+    ],
+    [
+      "Draining",
+      "2026-12-08T20:48:22Z"
+    ],
+    [
+      "Resetting",
+      "2026-12-08T20:48:37Z"
+    ],
+    [
+      "Verifying",
+      "2026-12-08T20:49:03Z"
+    ],
+    [
+      "Uncordoning",
+      "2026-12-08T20:49:09Z"
+    ],
+    [
+      "Succeeded",
+      "2026-12-08T20:49:11Z"
+    ]
+  ]
+}

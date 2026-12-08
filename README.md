@@ -105,11 +105,14 @@ See [docs/fault-catalog.md](docs/fault-catalog.md) and [docs/runbook.md](docs/ru
 - An end-to-end suite on kind through the same Terraform and Argo CD path, at the PR's
   commit: fault → remediation (one LLM replica always ready) → alert → report; kill
   switch; no action on an application error; the copilot cannot read the ground truth.
-- A campaign workflow injects 50 faults and writes the report.
+- A campaign workflow injects 50 faults on a GitHub runner and writes the report. A
+  2-CPU runner cannot hold the cluster and the copilot's model at once, so it runs in two
+  phases: the faults with the copilot in rules-only mode, then the saved evidence packs
+  replayed through the model once the cluster is gone ([ADR 0019](docs/adr/0019-the-ci-campaign-replays-evidence-packs-through-the-model.md)).
 
 ## Design decisions
 
-Eighteen short ADRs in [docs/adr](docs/adr/README.md): why kind, two Terraform stacks,
+Nineteen short ADRs in [docs/adr](docs/adr/README.md): why kind, two Terraform stacks,
 Argo CD owning workloads, kopf, the custom resource, the pure decision function, the
 annotation handshake, the Eviction API, simulated resets, RBAC-isolated ground truth, the
 evidence-pack copilot, and more.

@@ -112,3 +112,33 @@ def test_restore_policy_round_trip_survives_a_dead_run() -> None:
     assert core.cm.data["policy.yaml"] == original
     assert not (core.cm.metadata.annotations or {}).get(SAVED_POLICY_ANNOTATION)
     assert restore_policy(core) is False  # idempotent
+
+
+def test_fault_free_baseline_suggests_one_and_a_half_times_its_p95(tmp_path) -> None:
+    import httpx
+
+    from nodemedic.chaos.campaign import Campaign, CampaignSettings
+
+    seen: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        query = request.url.params["query"]
+        seen.append(request.url.params["time"])
+        value = "2.4" if query.startswith("histogram_quantile") else "0.99"
+        return httpx.Response(200, json={"data": {"result": [{"value": [0, value]}]}})
+
+    campaign = Campaign.__new__(Campaign)
+    campaign.s = CampaignSettings(name="t", count=1, seed=1, ledger_dir=tmp_path)
+    campaign.http = httpx.Client(transport=httpx.MockTransport(answer))
+    started = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+
+    base = campaign.baseline_summary(started)
+
+    assert base is not None
+    assert base["p95_latency_s"] == 2.4
+    assert base["suggested_threshold_s"] == 3.6
+    assert base["window_s"] == 300.0
+    assert {float(t) for t in seen} == {started.timestamp()}
+
+    campaign.s.baseline_window_s = 0
+    assert campaign.baseline_summary(started) is None

@@ -1,0 +1,107 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: noderemediations.nodemedic.io
+  labels:
+    app.kubernetes.io/part-of: nodemedic
+spec:
+  group: nodemedic.io
+  scope: Cluster
+  names:
+    kind: NodeRemediation
+    listKind: NodeRemediationList
+    plural: noderemediations
+    singular: noderemediation
+    shortNames: [nrm]
+    categories: [nodemedic]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Node
+          type: string
+          jsonPath: .spec.nodeName
+        - name: Fault
+          type: string
+          jsonPath: .spec.faultClass
+        - name: Plan
+          type: string
+          jsonPath: .spec.plan
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Attempts
+          type: integer
+          jsonPath: .status.attempts
+        - name: Duration
+          type: number
+          jsonPath: .status.durationSeconds
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          description: One remediation of one node. The state machine lives in .status, so a controller restart resumes it.
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [nodeName, faultClass, plan]
+              x-kubernetes-validations:
+                - rule: self == oldSelf
+                  message: spec is immutable; create a new NodeRemediation instead
+              properties:
+                nodeName:
+                  type: string
+                  minLength: 1
+                faultClass:
+                  type: string
+                  enum: [gpu-fatal, gpu-ecc-storm, gpu-thermal, interconnect, node-pressure, node-unreachable]
+                plan:
+                  type: string
+                  enum: [FullCycle, CordonOnly, SkipDrain, Quarantine]
+                reason:
+                  type: string
+                detectedAt:
+                  type: string
+                  format: date-time
+                decision:
+                  type: string
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                  enum: [Pending, Cordoning, Draining, Resetting, Verifying, Uncordoning, Held, Succeeded, Quarantined, Failed]
+                message:
+                  type: string
+                startedAt:
+                  type: string
+                  format: date-time
+                phaseStartedAt:
+                  type: string
+                  format: date-time
+                completedAt:
+                  type: string
+                  format: date-time
+                phaseTimestamps:
+                  type: object
+                  additionalProperties:
+                    type: string
+                attempts:
+                  type: integer
+                resetUID:
+                  type: string
+                resetRequestedAt:
+                  type: string
+                  format: date-time
+                evictionsBlocked:
+                  type: integer
+                escalatedTo:
+                  type: string
+                durationSeconds:
+                  type: number

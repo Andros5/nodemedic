@@ -1,0 +1,155 @@
+{{- if .Values.copilot.enabled }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nodemedic-copilot
+  labels:
+    {{- include "nodemedic.labels" . | nindent 4 }}
+---
+# Read-only, and nothing in the chaos namespace: the copilot cannot read the answer key.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: nodemedic-copilot
+  labels:
+    {{- include "nodemedic.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [get, list, watch]
+  - apiGroups: [nodemedic.io]
+    resources: [noderemediations]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: nodemedic-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: nodemedic-copilot
+subjects:
+  - kind: ServiceAccount
+    name: nodemedic-copilot
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: nodemedic-copilot-namespaced
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create]
+{{- range (prepend .Values.copilot.podNamespaces .Release.Namespace | uniq) }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: nodemedic-copilot-read
+  namespace: {{ . }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: nodemedic-copilot-namespaced
+subjects:
+  - kind: ServiceAccount
+    name: nodemedic-copilot
+    namespace: {{ $.Release.Namespace }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nodemedic-copilot
+  labels:
+    {{- include "nodemedic.labels" . | nindent 4 }}
+    app.kubernetes.io/component: copilot
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nodemedic
+      app.kubernetes.io/component: copilot
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nodemedic
+        app.kubernetes.io/component: copilot
+    spec:
+      serviceAccountName: nodemedic-copilot
+      {{- include "nodemedic.system" . | nindent 6 }}
+      containers:
+        - name: copilot
+          image: {{ include "nodemedic.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: [copilot]
+          env:
+            - name: COPILOT_MODE
+              value: {{ .Values.copilot.mode | quote }}
+            - name: COPILOT_LLM_BASE_URL
+              value: {{ .Values.copilot.llm.baseUrl | quote }}
+            - name: COPILOT_LLM_MODEL
+              value: {{ .Values.copilot.llm.model | quote }}
+            - name: COPILOT_LLM_TIMEOUT
+              value: {{ .Values.copilot.llm.timeoutSeconds | quote }}
+            - name: COPILOT_LLM_MAX_TOKENS
+              value: {{ .Values.copilot.llm.maxTokens | quote }}
+            {{- if .Values.copilot.llm.apiKeySecret }}
+            - name: COPILOT_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.copilot.llm.apiKeySecret }}
+                  key: api-key
+            {{- end }}
+            - name: PROMETHEUS_URL
+              value: {{ .Values.copilot.prometheusUrl | quote }}
+            - name: COPILOT_POD_NAMESPACES
+              value: {{ join "," .Values.copilot.podNamespaces | quote }}
+            - name: COPILOT_DATA_DIR
+              value: /data/incidents
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            {{- toYaml .Values.copilot.resources | nindent 12 }}
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: copilot
+  labels:
+    {{- include "nodemedic.labels" . | nindent 4 }}
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: nodemedic
+    app.kubernetes.io/component: copilot
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: {{ .Values.copilot.nodePort }}
+{{- end }}

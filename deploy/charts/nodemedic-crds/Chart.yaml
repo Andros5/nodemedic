@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nodemedic-crds
+description: The NodeRemediation CRD and kopf's peering CRD. Its own Argo CD app at sync wave -1, because Helm's crds/ folder installs a CRD once and never upgrades it.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

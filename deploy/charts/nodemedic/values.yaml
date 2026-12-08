@@ -1,0 +1,71 @@
+image:
+  repository: nodemedic
+  tag: dev
+  pullPolicy: IfNotPresent
+
+# Pods of the system components land on nodes labelled nodemedic.io/pool=system (the system
+# worker in full, the control plane in lite), never on the GPU nodes being drained.
+systemNodeSelector:
+  nodemedic.io/pool: system
+systemTolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+agent:
+  intervalSeconds: 5
+  collectiveIntervalSeconds: 30
+  resetDarkSeconds: 20
+  debounceSamples: 3
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 160Mi}
+
+controller:
+  tickSeconds: 2
+  resources:
+    requests: {cpu: 20m, memory: 96Mi}
+    limits: {memory: 256Mi}
+
+# Safety rails (demo profile). Argo CD ignores drift on this ConfigMap's data, so an operator
+# can flip the kill switch with kubectl at once: kubectl -n nodemedic patch cm nodemedic-policy ...
+policy:
+  paused: false
+  dry-run: false
+  max-concurrent: 1
+  capacity-floor: 2
+  rate-limit-per-hour: 6
+  node-backoff-seconds: 30
+  debounce-seconds: 15
+  repeat-offender-threshold: 3
+  repeat-offender-window-seconds: 86400
+  drain-timeout-seconds: 120
+  reset-ack-timeout-seconds: 120
+  verify-timeout-seconds: 120
+  verify-passes-required: 2
+  max-reset-attempts: 2
+
+copilot:
+  enabled: true
+  # llm: call the model; baseline-only: rules only.
+  mode: llm
+  llm:
+    baseUrl: http://host.docker.internal:11434/v1
+    model: qwen3.5:2b
+    timeoutSeconds: 180
+    maxTokens: 700
+    # Optional Secret with key api-key (for Nebius Token Factory, only with approval).
+    apiKeySecret: ""
+  prometheusUrl: http://kube-prometheus-stack-prometheus.monitoring:9090
+  nodePort: 30082
+  podNamespaces: [tenant-batch, inference, default]
+  resources:
+    requests: {cpu: 20m, memory: 128Mi}
+    limits: {memory: 384Mi}
+
+namespaces:
+  chaos: nodemedic-chaos
+  tenant: tenant-batch
+
+monitoring:
+  podMonitors: true

@@ -1,0 +1,3 @@
+# Lite profile (8 GB laptop): two GPU workers, so the capacity floor is one healthy node.
+policy:
+  capacity-floor: 1

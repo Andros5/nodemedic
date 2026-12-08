@@ -1,0 +1,4 @@
+peering:
+  # kopf peering: only one controller replica is active at a time.
+  enabled: true
+  name: nodemedic

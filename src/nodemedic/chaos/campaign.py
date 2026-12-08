@@ -212,6 +212,16 @@ class Campaign:
         LOG.warning("timed out waiting for %s", what)
         return False
 
+    def ask_copilot(self, node: str) -> str | None:
+        try:
+            resp = self.http.post(f"{self.s.copilot_url}/incidents/trigger", params={"node": node})
+            resp.raise_for_status()
+            incident: str | None = resp.json().get("incident")
+            return incident
+        except (httpx.HTTPError, ValueError):
+            LOG.warning("could not ask the copilot about %s", node, exc_info=True)
+            return None
+
     def report_for(self, node: str, since: datetime) -> dict[str, Any] | None:
         try:
             resp = self.http.get(
@@ -250,6 +260,10 @@ class Campaign:
             self.sleep(self.s.no_action_window_s)
             outcome["remediation"] = None
             outcome["false_positive"] = bool(self.remediations(spec.node, spec.injected_at))
+            if self.report_for(spec.node, spec.injected_at) is None:
+                # Nothing paged anyone, so nothing opened an incident: ask the copilot the
+                # way an on-call engineer would after seeing the Xid Event on the node.
+                outcome["copilot_trigger"] = self.ask_copilot(spec.node)
         report = None
         if self.wait(
             "the copilot report",

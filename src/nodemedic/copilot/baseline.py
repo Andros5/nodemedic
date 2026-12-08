@@ -62,14 +62,17 @@ CONDITION_REASONS: dict[str, RootCause] = {
 
 
 def _by_condition(evidence: list[Evidence]) -> BaselineResult | None:
-    for e in evidence:
-        if e.anomaly and e.signal.startswith("condition:Sim"):
-            label = CONDITION_REASONS.get(str(e.value))
-            if label is not None:
-                cited = [e.id]
-                if label is RootCause.CPU_NOISY_NEIGHBOR:
-                    cited += [t.id for t in _find(evidence, "tenant_pod", anomaly=False)]
-                return BaselineResult(label, tuple(cited[:4]), f"node condition reason {e.value}")
+    # The newest condition change wins: an older one belongs to an earlier fault.
+    changes = [e for e in evidence if e.anomaly and e.signal.startswith("condition:Sim")]
+    changes.sort(key=lambda e: e.time.timestamp() if e.time else float("-inf"), reverse=True)
+    for e in changes:
+        label = CONDITION_REASONS.get(str(e.value))
+        if label is None:
+            continue
+        cited = [e.id]
+        if label is RootCause.CPU_NOISY_NEIGHBOR:
+            cited += [t.id for t in _find(evidence, "tenant_pod", anomaly=False)]
+        return BaselineResult(label, tuple(cited[:4]), f"node condition reason {e.value}")
     return None
 
 
@@ -81,6 +84,14 @@ def classify(evidence: list[Evidence]) -> BaselineResult:
     by_condition = _by_condition(evidence)
     if by_condition is not None:
         return by_condition
+    # The agent sends an XidApplicationError Event only when its own checks found the GPU
+    # healthy, so with no condition set it outranks a single noisy log line.
+    app_fault = _find(evidence, "event:XidApplicationError")
+    if app_fault:
+        cited = app_fault + _xid(evidence, 13)
+        return BaselineResult(
+            RootCause.APPLICATION_FAULT, tuple(e.id for e in cited[:3]), "Xid 13 Event"
+        )
     for name, label, signals in RULES:
         hits = _find(evidence, *signals)
         if hits:

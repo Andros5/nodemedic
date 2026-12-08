@@ -4,7 +4,7 @@ name: demo-video
 # then scripts/demo/capture.py screenshots Grafana, Argo CD, Prometheus and the copilot
 # while one fault is injected and remediated. The copilot runs rules-only on the cluster;
 # its evidence pack is then replayed through the LLM after the cluster is gone (ADR 0019).
-# Output: the demo-footage artifact. About 40 minutes of runner time.
+# Output: the demo-footage artifact and branch demo-footage/<run_id>. About 40 minutes.
 on:
   workflow_dispatch:
     inputs:

@@ -111,8 +111,9 @@ resource "helm_release" "root" {
         pullPolicy = var.image_pull_policy
       }
       inference = {
-        engine = var.inference_engine
-        image  = { repository = var.llm_image_repository, tag = var.llm_image_tag }
+        engine   = var.inference_engine
+        loadRate = var.load_rate
+        image    = { repository = var.llm_image_repository, tag = var.llm_image_tag }
       }
       copilot = {
         mode       = var.copilot_mode

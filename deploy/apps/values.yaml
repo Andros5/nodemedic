@@ -15,6 +15,7 @@ inference:
   image:
     repository: nodemedic-llm
     tag: dev
+  loadRate: 2             # requests/s from the load generator; lower on small CI runners
 
 copilot:
   mode: llm               # baseline-only when no model is reachable

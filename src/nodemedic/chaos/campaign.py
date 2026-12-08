@@ -197,7 +197,7 @@ class Campaign:
         ]
         if len(replicas) < 2:
             return f"{len(replicas)} of 2 llm-server replicas ready"
-        sli = self.sli_error_ratio()
+        sli = self.sli_error_ratio() if self.s.sli_gate < 1.0 else None
         if sli is not None and sli >= self.s.sli_gate:
             return f"SLI error ratio {sli:.3f} over 1 min (gate {self.s.sli_gate})"
         return None

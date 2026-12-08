@@ -1,8 +1,12 @@
 name: campaign
 
-# The 50-fault evaluation (about 2-3 h). The copilot runs qwen3.5:2b through Ollama on the
-# runner, the served LLM is the real 0.5B model. The report and ledger are pushed to the
-# branch campaign/<name> (open a PR from it), printed to the log and kept as an artifact.
+# The 50-fault evaluation. Two phases on one runner, because a two-CPU runner cannot host the
+# cluster and a CPU-bound copilot model at once (the first attempt starved the agents):
+#   1. the campaign runs with the copilot rules-only and saves every incident's evidence pack;
+#   2. the cluster is deleted, Ollama starts, and `nodemedic copilot-replay` asks the model
+#      about each saved pack with the live prompt, schema and validator.
+# The report, ledger, replay answers and packs are pushed to campaign/<name> (open a PR from
+# it) and the report is printed to the log.
 on:
   workflow_dispatch:
     inputs:
@@ -12,12 +16,15 @@ on:
       name:
         description: campaign name (ledger and report file name)
         default: campaign-v1
+      seed:
+        description: schedule seed
+        default: "42"
       profile:
         default: lite
         type: choice
         options: [lite, full]
       copilot_model:
-        description: Ollama model for the copilot
+        description: Ollama model for the offline copilot replay
         default: qwen3.5:2b
 
 permissions:
@@ -27,57 +34,70 @@ jobs:
   campaign:
     runs-on: ubuntu-24.04
     timeout-minutes: 330
+    env:
+      NAME: ${{ inputs.name }}
     steps:
       - uses: actions/checkout@v5
-      - name: install Ollama and pull the copilot model
-        run: |
-          set -euo pipefail
-          curl -fsSL https://ollama.com/install.sh | sh
-          sudo mkdir -p /etc/systemd/system/ollama.service.d
-          printf '[Service]\nEnvironment="OLLAMA_HOST=0.0.0.0:11434"\nEnvironment="OLLAMA_KEEP_ALIVE=24h"\nEnvironment="OLLAMA_NUM_PARALLEL=1"\n' \
-            | sudo tee /etc/systemd/system/ollama.service.d/override.conf
-          sudo systemctl daemon-reload && sudo systemctl restart ollama
-          for i in $(seq 1 30); do curl -fs http://localhost:11434/api/version && break; sleep 2; done
-          ollama pull "${{ inputs.copilot_model }}"
-      - name: find the address pods use to reach the runner
-        id: host
-        run: |
-          docker network create kind >/dev/null 2>&1 || true
-          gw=$(docker network inspect kind -f '{{(index .IPAM.Config 0).Gateway}}')
-          echo "url=http://${gw}:11434/v1" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/cluster
         with:
           profile: ${{ inputs.profile }}
-          copilot-mode: llm
-          copilot-llm-base-url: ${{ steps.host.outputs.url }}
-          copilot-llm-model: ${{ inputs.copilot_model }}
-      - name: measure the baseline (10 min, no faults) before the campaign
-        run: sleep 600
+          copilot-mode: baseline-only
+      - name: let the platform settle (5 min, no faults)
+        run: sleep 300
       - name: run the campaign
-        run: uv run nodemedic chaos campaign run --count "${{ inputs.count }}" --name "${{ inputs.name }}"
+        timeout-minutes: 200
+        run: uv run nodemedic chaos campaign run --count "${{ inputs.count }}" --seed "${{ inputs.seed }}" --name "$NAME"
+      - name: save the evidence packs
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p eval/packs
+          pod=$(kubectl -n nodemedic get pod -l app.kubernetes.io/component=copilot -o name | head -1)
+          kubectl -n nodemedic cp "${pod#pod/}:/data/incidents" "eval/packs/$NAME"
+          find "eval/packs/$NAME" -name '*.md' -delete
+          ls "eval/packs/$NAME" | wc -l
+      - name: diagnostics
+        if: always()
+        run: ./scripts/diagnostics.sh diag
+      - name: delete the cluster to free the CPUs for the model
+        if: always()
+        run: kind delete cluster --name nodemedic || true
+      - name: install Ollama and pull the copilot model
+        if: always()
+        run: |
+          set -euo pipefail
+          curl -fsSL https://ollama.com/install.sh | sh
+          for i in $(seq 1 30); do curl -fs http://localhost:11434/api/version && break; sleep 2; done
+          ollama pull "${{ inputs.copilot_model }}"
+      - name: replay the evidence packs through the model
+        if: always()
+        timeout-minutes: 100
+        env:
+          COPILOT_LLM_BASE_URL: http://localhost:11434/v1
+          COPILOT_LLM_MODEL: ${{ inputs.copilot_model }}
+          COPILOT_LLM_REASONING_EFFORT: none
+          COPILOT_LLM_TIMEOUT: "300"
+        run: uv run nodemedic copilot-replay --packs "eval/packs/$NAME" --out "eval/ledger/$NAME.replay.jsonl"
       - name: analyse
         if: always()
-        run: uv run python eval/analyze.py --name "${{ inputs.name }}"
+        run: uv run python eval/analyze.py --name "$NAME"
       - name: print the report
         if: always()
-        run: cat "eval/reports/${{ inputs.name }}.md" || true
+        run: cat "eval/reports/$NAME.md" || true
       - name: push the results to campaign/${{ inputs.name }}
         if: always()
-        env:
-          NAME: ${{ inputs.name }}
         run: |
           set -euo pipefail
           [ -f "eval/ledger/$NAME.jsonl" ] || { echo "no ledger"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "campaign/$NAME"
-          git add -f "eval/ledger/$NAME.jsonl" "eval/ledger/$NAME.meta.json" "eval/reports/$NAME.md" 2>/dev/null \
-            || git add -f "eval/ledger/$NAME.jsonl" "eval/reports/$NAME.md"
+          for f in "eval/ledger/$NAME.jsonl" "eval/ledger/$NAME.meta.json" "eval/ledger/$NAME.replay.jsonl" \
+                   "eval/reports/$NAME.md" "eval/packs/$NAME"; do
+            [ -e "$f" ] && git add -f "$f"
+          done
           git commit -m "Add the $NAME campaign results"
           git push -f origin "campaign/$NAME"
-      - name: diagnostics
-        if: always()
-        run: ./scripts/diagnostics.sh diag
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -85,5 +105,6 @@ jobs:
           path: |
             eval/ledger/
             eval/reports/
+            eval/packs/
             diag/
           retention-days: 30

@@ -66,13 +66,39 @@ class Summary:
     sources: dict[str, int]
     confusion: dict[tuple[str, str], int]
 
+    @property
+    def replayed(self) -> int:
+        return int(self.meta.get("replayed") or 0)
+
 
 def load(name: str, ledger_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     ledger = ledger_dir / f"{name}.jsonl"
     entries = [json.loads(line) for line in ledger.read_text().splitlines() if line.strip()]
     meta_path = ledger_dir / f"{name}.meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    replay_path = ledger_dir / f"{name}.replay.jsonl"
+    if replay_path.exists():
+        meta["replayed"] = overlay_replay(entries, replay_path)
     return entries, meta
+
+
+def overlay_replay(entries: list[dict[str, Any]], path: Path) -> int:
+    """Put the model's offline answers in place of the rules-only live reports, by report id."""
+    answers = {}
+    for line in path.read_text().splitlines():
+        if line.strip():
+            row = json.loads(line)
+            answers[row["id"]] = row
+    used = 0
+    for e in entries:
+        report = (e.get("outcome") or {}).get("report")
+        row = answers.get(report.get("id")) if report else None
+        if report is None or row is None:
+            continue
+        for key in ("label", "source", "cited_ids", "citations_valid", "latency_s", "tokens"):
+            report[key] = row.get(key)
+        used += 1
+    return used
 
 
 def summarize(name: str, entries: list[dict[str, Any]], meta: dict[str, Any]) -> Summary:
@@ -206,6 +232,13 @@ def render(s: Summary) -> str:
         "- Availability and goodput come from Prometheus over the whole campaign window.",
         "- The copilot never sees the ledger: its RBAC excludes the chaos namespace.",
     ]
+    if s.replayed:
+        lines.append(
+            f"- The model's answers for {s.replayed} reports were replayed offline from the saved "
+            "evidence packs (`nodemedic copilot-replay`), with the live prompt, schema and "
+            "validator, after the cluster was torn down: on a two-CPU runner the model and the "
+            "cluster cannot share the machine. Report latency is the model's own time."
+        )
     return "\n".join(lines) + "\n"
 
 

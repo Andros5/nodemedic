@@ -320,3 +320,26 @@ def test_xid13_event_outranks_one_collective_log_line():
     net = "condition:SimInterconnectDegraded"
     items.append(RawItem("event", net, t, "net", "CollectiveBandwidthLow", True))
     assert classify(number(items)).label is RootCause.NETWORK_DEGRADED
+
+
+def test_replay_reproduces_the_live_answer_from_a_saved_pack(tmp_path):
+    import json
+
+    from nodemedic.copilot.replay import replay_dir
+
+    live = analyze("inc-20261208-0001-n1", collected(), ["manual"], T, None, None)
+    (tmp_path / f"{live.id}.json").write_text(json.dumps(live.to_dict()))
+    out = tmp_path / "replay.jsonl"
+    assert replay_dir(tmp_path, out, FakeLlm([good_answer()])) == 1  # type: ignore[arg-type]
+    row = json.loads(out.read_text())
+    assert row["source"] == "llm" and row["label"] == "gpu_fell_off_bus" and row["citations_valid"]
+    assert row["baseline_label"] == "gpu_fell_off_bus"
+    # a second run skips what is done; a model that keeps failing falls back to the rules
+    assert replay_dir(tmp_path, out, FakeLlm([])) == 0  # type: ignore[arg-type]
+    (tmp_path / "inc-20261208-0002-n1.json").write_text(
+        json.dumps(live.to_dict() | {"id": "inc-20261208-0002-n1"})
+    )
+    bad = FakeLlm(["not json", "still not json"])
+    assert replay_dir(tmp_path, out, bad) == 1  # type: ignore[arg-type]
+    last = json.loads(out.read_text().splitlines()[-1])
+    assert last["source"] == "baseline_fallback" and last["label"] == "gpu_fell_off_bus"

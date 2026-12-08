@@ -17,7 +17,12 @@ from prometheus_client import REGISTRY, start_http_server
 
 from nodemedic.agent import metrics, node_probes
 from nodemedic.agent.checks import Evaluation, HealthEvaluator, NodeSignals
-from nodemedic.agent.collective import CollectiveResult, run_check, serve_sink
+from nodemedic.agent.collective import (
+    CollectiveResult,
+    drop_unseen_peers,
+    run_check,
+    serve_sink,
+)
 from nodemedic.agent.gpu_sim import GpuSimulator
 from nodemedic.common.constants import (
     AGENT_COLLECTIVE_PORT,
@@ -56,6 +61,7 @@ class AgentSettings:
         {"inference", "nodemedic", "kube-system", "monitoring", "argocd", "local-path-storage"}
     )
     neighbor_min_cores: float = 0.5
+    neighbor_stall_pct: float = 50.0
 
     @classmethod
     def from_env(cls) -> AgentSettings:
@@ -74,6 +80,7 @@ class AgentSettings:
                 if ns.strip()
             ),
             neighbor_min_cores=float(os.environ.get("NODEMEDIC_NEIGHBOR_MIN_CORES", "0.5")),
+            neighbor_stall_pct=float(os.environ.get("NODEMEDIC_NEIGHBOR_STALL_PCT", "50")),
         )
 
 
@@ -94,6 +101,29 @@ def effective_faults(
     return out
 
 
+def pick_neighbor(
+    usage: dict[str, float],
+    stalls: dict[str, float],
+    min_cores: float,
+    stall_pct: float,
+) -> tuple[str | None, float, bool]:
+    """The noisy neighbour among non-protected pods: (key or None, cores, attribution ok).
+
+    A pod is CPU-hungry if it uses at least ``min_cores``, or if it is runnable but kept
+    waiting for CPU most of the time (its own PSI ``some avg10`` at least ``stall_pct``). The
+    second case is a BestEffort pod squeezed by a pod with requests: it gets little CPU, but
+    it keeps the run queue full and the node's pressure high.
+    """
+    key, cores = max(usage.items(), key=lambda kv: kv[1])
+    if cores >= min_cores:
+        return key, cores, True
+    hungry = [k for k in usage if stalls.get(k, 0.0) >= stall_pct]
+    if hungry:
+        top = max(hungry, key=lambda k: (stalls[k], usage[k]))
+        return top, usage[top], True
+    return None, cores, True
+
+
 class Agent:
     def __init__(self, settings: AgentSettings, core: client.CoreV1Api | None = None) -> None:
         self.s = settings
@@ -107,6 +137,7 @@ class Agent:
         self.tick = 0
         self.faults: list[FaultSpec] = []
         self.collective: CollectiveResult | None = None
+        self.seen_peers: set[str] = set()
         self.last_patch: dict[str, tuple[str, str]] = {}
         self.last_heartbeat = 0.0
         self.passes = -1
@@ -153,7 +184,12 @@ class Agent:
                     )
                     else 0.0
                 )
-                result = run_check(self.peers(), AGENT_COLLECTIVE_PORT, reference, delay)
+                peers = self.peers()
+                result = drop_unseen_peers(
+                    run_check(peers, AGENT_COLLECTIVE_PORT, reference, delay),
+                    self.seen_peers,
+                    set(peers),
+                )
                 self.collective = result
                 for link in result.links:
                     if link.rtt_s is not None:
@@ -207,10 +243,9 @@ class Agent:
             # First sample, no candidate pods, or no pod cgroups visible. Without any
             # visible pod cgroup, fall back to pressure alone.
             return None, 0.0, self.pod_cpu.visible or not uids
-        key, cores = max(usage.items(), key=lambda kv: kv[1])
-        if cores >= self.s.neighbor_min_cores:
-            return key, cores, True
-        return None, cores, True
+        return pick_neighbor(
+            usage, self.pod_cpu.pressure, self.s.neighbor_min_cores, self.s.neighbor_stall_pct
+        )
 
     def patch_conditions(self, node: Any, evaluation: Evaluation, now: datetime) -> None:
         current = {c.type: c for c in (node.status.conditions or [])}

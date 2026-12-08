@@ -117,6 +117,25 @@ def measure_bandwidth(host: str, port: int, timeout: float = 10.0) -> float | No
     return (PAYLOAD_BYTES * 8 / 1e9) / max(elapsed, 1e-6)
 
 
+def drop_unseen_peers(
+    result: CollectiveResult, seen: set[str], peers: set[str]
+) -> CollectiveResult:
+    """Leave out peer links that time out and have never answered since this agent started.
+
+    Agents start in any order, so right after a rollout a peer's sink may not be listening
+    yet; counting it as a broken link made a fresh node blame itself. A peer is trusted once
+    it has answered once: from then on a timeout counts. ``seen`` is updated in place. The
+    reference link (the API server) always counts, so a node that is cut off from the start
+    is still caught by it.
+    """
+    for link in result.links:
+        if link.peer in peers and link.rtt_s is not None:
+            seen.add(link.peer)
+    return CollectiveResult(
+        tuple(link for link in result.links if link.peer not in peers or link.peer in seen)
+    )
+
+
 def run_check(
     peers: dict[str, str],
     sink_port: int,

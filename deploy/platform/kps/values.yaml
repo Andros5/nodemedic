@@ -67,8 +67,15 @@ grafana:
   tolerations:
     - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
   resources:
-    requests: {cpu: 50m, memory: 128Mi}
-    limits: {memory: 384Mi}
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {memory: 640Mi}
+  # First start runs the database migrations, which takes minutes on a 2-core runner.
+  livenessProbe:
+    httpGet: {path: /api/health, port: 3000}
+    initialDelaySeconds: 180
+    periodSeconds: 15
+    timeoutSeconds: 10
+    failureThreshold: 10
   defaultDashboardsEnabled: false
   sidecar:
     dashboards:

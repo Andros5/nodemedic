@@ -99,6 +99,11 @@ spec:
                 resetRequestedAt:
                   type: string
                   format: date-time
+                pausedAt:
+                  description: Set while the kill switch holds this remediation; phase clocks resume after it.
+                  type: string
+                  format: date-time
+                  nullable: true
                 evictionsBlocked:
                   type: integer
                 escalatedTo:

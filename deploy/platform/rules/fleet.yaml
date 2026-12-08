@@ -12,7 +12,10 @@ groups:
           description: The NodeMedic agent reports a GPU-node fault; the controller should open a remediation.
           runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#gpunodeunhealthy
       - alert: RemediationStuck
-        expr: max by (remediation, node, phase) (nodemedic_remediation_phase_age_seconds) > 300
+        # A remediation held by the kill switch is not stuck (RemediationKillSwitchOn covers it).
+        expr: |
+          max by (remediation, node, phase) (nodemedic_remediation_phase_age_seconds) > 300
+          unless on () (max(nodemedic_controller_paused) == 1)
         labels:
           severity: page
         annotations:

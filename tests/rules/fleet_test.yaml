@@ -50,6 +50,18 @@ tests:
               description: A remediation has not changed phase for 5 minutes; the state machine timeouts should have moved it.
               runbook_url: https://github.com/Andros5/nodemedic/blob/main/docs/runbook.md#remediationstuck
 
+  - name: a remediation held by the kill switch is not stuck
+    interval: 1m
+    input_series:
+      - series: 'nodemedic_remediation_phase_age_seconds{remediation="r1",node="n1",phase="Draining"}'
+        values: 60 120 180 240 300 360 420
+      - series: 'nodemedic_controller_paused{pod="c"}'
+        values: 1x7
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: RemediationStuck
+        exp_alerts: []
+
   - name: a failed remediation pages, a succeeded one does not
     interval: 1m
     input_series:

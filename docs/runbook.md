@@ -132,3 +132,10 @@ setting conditions) but nothing is remediated.
 forgotten.
 
 **Do.** Confirm with whoever paused it; then set `paused: false` (see the top of this page).
+
+If nobody paused it, the policy is probably invalid: the controller runs paused when the
+ConfigMap is missing, empty, unparsable or has an unknown key or an out-of-range value.
+`kubectl -n nodemedic get events --field-selector reason=PolicyInvalid` says what is
+wrong. Fix the YAML; the controller resumes on its next tick. Remediations that were in
+flight resume where they were, and time spent paused does not count against their
+timeouts.

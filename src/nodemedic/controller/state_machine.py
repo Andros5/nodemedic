@@ -306,3 +306,31 @@ def _quarantine(
     port.mark_quarantined(spec.node)
     _move(status, result, Phase.QUARANTINED, now, "repeat offender: quarantined for RMA")
     result.event("Quarantined", f"{spec.node} quarantined; a human must open an RMA", warning=True)
+
+
+TIMED_KEYS = ("phaseStartedAt", "resetRequestedAt")
+
+
+def pause_patch(status: dict[str, Any], paused: bool, now: datetime) -> dict[str, Any]:
+    """Status changes for the kill switch on an open remediation.
+
+    While paused, nothing steps; on resume, the phase clocks move forward by the time spent
+    paused, so a long pause never turns into a drain, ack or verify timeout.
+    """
+    paused_at = parse_ts(status.get("pausedAt"))
+    if paused:
+        if paused_at is None:
+            return {"pausedAt": iso(now), "message": "paused by the kill switch"}
+        return {}
+    if paused_at is None:
+        return {}
+    gap = now - paused_at
+    out: dict[str, Any] = {
+        "pausedAt": None,
+        "message": f"resumed after {gap.total_seconds():.0f}s paused by the kill switch",
+    }
+    for key in TIMED_KEYS:
+        started = parse_ts(status.get(key))
+        if started is not None:
+            out[key] = iso(started + gap)
+    return out

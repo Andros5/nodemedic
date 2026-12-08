@@ -55,6 +55,7 @@ def replay_pack(path: Path, llm: LlmClient) -> dict[str, Any]:
         out["label"] = asked.result.diagnosis.root_cause_label.value
         out["cited_ids"] = asked.result.cited_ids
         out["citations_valid"] = all(i in ids for i in asked.result.cited_ids)
+        out["diagnosis"] = asked.result.diagnosis.model_dump(mode="json")
     else:
         out["label"] = data.get("baseline_label")  # the live copilot falls back the same way
         out["cited_ids"] = data.get("cited_ids", [])

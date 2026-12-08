@@ -54,3 +54,16 @@ def test_loadgen_counts_good_only_under_threshold():
     generator.record(generator.Result("success", 1.5, 0.1, 10), s)
     generator.record(generator.Result("error", 0.2, None, 0), s)
     assert generator.GOOD._value.get() - before == 1
+
+
+def test_campaign_policy_overrides_keep_other_keys_and_add_missing_ones():
+    from nodemedic.chaos.campaign import override_policy
+    from nodemedic.controller.policy import Policy
+
+    text = "paused: false\ncapacity-floor: 1\nrate-limit-per-hour: 6\n"
+    out = override_policy(text, {"rate-limit-per-hour": 600, "node-backoff-seconds": 0})
+    policy = Policy.from_configmap_data({"policy.yaml": out})
+    assert policy.rate_limit_per_hour == 600
+    assert policy.node_backoff_seconds == 0
+    assert policy.capacity_floor == 1
+    assert not policy.paused

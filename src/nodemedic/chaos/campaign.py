@@ -12,7 +12,7 @@ import logging
 import random
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -22,7 +22,15 @@ from kubernetes import client
 
 from nodemedic.chaos.faults import Injector, expects_remediation
 from nodemedic.chaos.ledger import Ledger
-from nodemedic.common.constants import CRD_GROUP, CRD_PLURAL, CRD_VERSION
+from nodemedic.common.constants import (
+    ANN_RESET_REQUEST,
+    CRD_GROUP,
+    CRD_PLURAL,
+    CRD_VERSION,
+    LABEL_QUARANTINED,
+    POLICY_CONFIGMAP,
+    SYSTEM_NAMESPACE,
+)
 from nodemedic.common.kube import iso, parse_ts
 from nodemedic.common.models import FAULT_TO_ROOT_CAUSE, FaultType, LedgerEntry
 from nodemedic.controller.convert import node_state
@@ -75,6 +83,34 @@ class CampaignSettings:
     held_clear_after_s: float = 30.0
     cooldown_s: float = 20.0
     faults: list[FaultType] | None = None
+    # Faults arrive ~25x faster than in a real fleet, so the rails that count history
+    # (rate limit, per-node backoff, repeat offender) would turn the campaign into a test
+    # of themselves. They are relaxed for the run and restored after; unit, property and
+    # e2e tests cover them separately.
+    policy_overrides: dict[str, object] = field(
+        default_factory=lambda: {
+            "rate-limit-per-hour": 600,
+            "node-backoff-seconds": 0,
+            "repeat-offender-threshold": 1000,
+        }
+    )
+
+
+def override_policy(text: str, overrides: dict[str, object]) -> str:
+    """Return policy.yaml with the given dash-case keys set (added if missing)."""
+    seen: set[str] = set()
+    lines = []
+    for line in text.splitlines():
+        key = line.split(":", 1)[0].strip()
+        if key in overrides:
+            value = overrides[key]
+            line = f"{key}: {str(value).lower() if isinstance(value, bool) else value}"  # noqa: PLW2901
+            seen.add(key)
+        lines.append(line)
+    for key, value in overrides.items():
+        if key not in seen:
+            lines.append(f"{key}: {str(value).lower() if isinstance(value, bool) else value}")
+    return "\n".join(lines) + "\n"
 
 
 class Campaign:
@@ -132,7 +168,7 @@ class Campaign:
         try:
             resp = self.http.get(
                 f"{self.s.prometheus_url}/api/v1/query",
-                params={"query": "nodemedic:llm_sli_error_ratio:rate1m"},
+                params={"query": "nodemedic:sli_error:ratio_rate1m"},
             )
             result = resp.json()["data"]["result"]
         except (httpx.HTTPError, KeyError, ValueError):
@@ -187,6 +223,8 @@ class Campaign:
         if entry.expects_remediation:
             nrm = self._follow_remediation(spec.node, spec.injected_at, fault, spec.id)
             outcome.update(nrm)
+            if nrm.get("phase") in ("Failed", "Quarantined"):
+                self.recover(spec.node)
         else:
             self.sleep(self.s.no_action_window_s)
             outcome["remediation"] = None
@@ -261,8 +299,49 @@ class Campaign:
             "phase_timestamps": status.get("phaseTimestamps"),
         }
 
+    def recover(self, node: str) -> None:
+        """What the operator does after a Failed or Quarantined node: reset, then release."""
+        LOG.warning("recovering %s (manual reset and release, as in the runbook)", node)
+        self.core.patch_node(
+            node,
+            {"metadata": {"annotations": {ANN_RESET_REQUEST: f"campaign-{time.time_ns()}"}}},
+        )
+        self.sleep(30)
+        self.core.patch_node(
+            node,
+            {"metadata": {"labels": {LABEL_QUARANTINED: None}}, "spec": {"unschedulable": False}},
+        )
+
+    def apply_policy_overrides(self) -> str | None:
+        """Relax the history rails for the run; returns the original policy.yaml."""
+        if not self.s.policy_overrides:
+            return None
+        cm = self.core.read_namespaced_config_map(POLICY_CONFIGMAP, SYSTEM_NAMESPACE)
+        original: str = (cm.data or {}).get("policy.yaml", "")
+        relaxed = override_policy(original, self.s.policy_overrides)
+        self.core.patch_namespaced_config_map(
+            POLICY_CONFIGMAP, SYSTEM_NAMESPACE, {"data": {"policy.yaml": relaxed}}
+        )
+        LOG.info("campaign policy overrides: %s", self.s.policy_overrides)
+        return original
+
+    def restore_policy(self, original: str | None) -> None:
+        if original is None:
+            return
+        self.core.patch_namespaced_config_map(
+            POLICY_CONFIGMAP, SYSTEM_NAMESPACE, {"data": {"policy.yaml": original}}
+        )
+        LOG.info("policy restored")
+
     # --- the whole campaign -------------------------------------------------------------
     def run(self) -> Path:
+        original = self.apply_policy_overrides()
+        try:
+            return self._run()
+        finally:
+            self.restore_policy(original)
+
+    def _run(self) -> Path:
         nodes = [n.alias for n in self.injector.gpu_nodes()]
         if not nodes:
             raise RuntimeError("no GPU nodes found")
@@ -286,6 +365,7 @@ class Campaign:
             "started_at": iso(started),
             "finished_at": iso(finished),
             "nodes": nodes,
+            "policy_overrides": self.s.policy_overrides,
             "prometheus": self.prometheus_summary(started, finished),
         }
         meta_path = self.s.ledger_dir / f"{self.s.name}.meta.json"

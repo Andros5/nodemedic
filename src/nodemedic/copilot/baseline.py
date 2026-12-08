@@ -48,7 +48,39 @@ RULES: tuple[tuple[str, RootCause, tuple[str, ...]], ...] = (
 )
 
 
+# The agent's condition reason is the most specific signal there is, and it does not
+# depend on Prometheus having samples yet. Other evidence (a slow collective check while
+# a node is dark during its reset, say) must not outrank it.
+CONDITION_REASONS: dict[str, RootCause] = {
+    "XidFatal": RootCause.GPU_FELL_OFF_BUS,
+    "EccUncorrectable": RootCause.GPU_ECC_UNCORRECTABLE,
+    "EccCorrectableStorm": RootCause.GPU_ECC_SBE_STORM,
+    "ThermalThrottle": RootCause.GPU_THERMAL,
+    "CPUPressure": RootCause.CPU_NOISY_NEIGHBOR,
+    "CollectiveBandwidthLow": RootCause.NETWORK_DEGRADED,
+}
+
+
+def _by_condition(evidence: list[Evidence]) -> BaselineResult | None:
+    for e in evidence:
+        if e.anomaly and e.signal.startswith("condition:Sim"):
+            label = CONDITION_REASONS.get(str(e.value))
+            if label is not None:
+                cited = [e.id]
+                if label is RootCause.CPU_NOISY_NEIGHBOR:
+                    cited += [t.id for t in _find(evidence, "tenant_pod", anomaly=False)]
+                return BaselineResult(label, tuple(cited[:4]), f"node condition reason {e.value}")
+    return None
+
+
 def classify(evidence: list[Evidence]) -> BaselineResult:
+    # Kubelet first: an unreachable node's other conditions are stale.
+    kubelet = _find(evidence, *RULES[0][2])
+    if kubelet:
+        return BaselineResult(RULES[0][1], tuple(e.id for e in kubelet[:4]), RULES[0][0])
+    by_condition = _by_condition(evidence)
+    if by_condition is not None:
+        return by_condition
     for name, label, signals in RULES:
         hits = _find(evidence, *signals)
         if hits:

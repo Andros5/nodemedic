@@ -36,6 +36,6 @@ the job hit its time limit after 12 faults with no reports. Serving the inferenc
 
 ## Alternatives considered
 
-A bigger runner (paid), a self-hosted runner on the laptop (8 GB, cannot hold both), a
+A bigger runner (paid), a self-hosted runner on an 8 GB laptop (cannot hold even the cluster), a
 hosted LLM API (paid, and the model would differ from the demo's), or grading the rules
 only (would leave the copilot's accuracy unmeasured).

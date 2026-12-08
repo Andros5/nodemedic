@@ -5,7 +5,7 @@ variable "cluster_name" {
 }
 
 variable "profile" {
-  description = "lite: control plane runs the system pods + 2 GPU workers (8 GB laptop). full: control plane, system worker and 3 GPU workers."
+  description = "lite: control plane runs the system pods + 2 GPU workers (a 16 GB laptop). full: control plane, system worker and 3 GPU workers."
   type        = string
   default     = "lite"
   validation {

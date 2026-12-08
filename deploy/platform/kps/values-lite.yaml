@@ -1,4 +1,4 @@
-# Laptop (8 GB host, WSL2 capped at 5 GB): shorter retention, smaller requests.
+# Laptop (16 GB host, WSL2 capped at 5 GB; an 8 GB host swaps): shorter retention, smaller requests.
 prometheus:
   prometheusSpec:
     retention: 6h

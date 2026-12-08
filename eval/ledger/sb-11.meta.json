@@ -1,0 +1,23 @@
+{
+  "campaign": "sb-11",
+  "seed": 12,
+  "count": 3,
+  "started_at": "2026-12-08T06:50:35Z",
+  "finished_at": "2026-12-08T06:57:26Z",
+  "nodes": [
+    "gpu-1",
+    "gpu-2"
+  ],
+  "policy_overrides": {
+    "rate-limit-per-hour": 600,
+    "node-backoff-seconds": 0,
+    "repeat-offender-threshold": 1000
+  },
+  "prometheus": {
+    "availability": null,
+    "success_ratio": null,
+    "service_goodput": null,
+    "requests": null,
+    "p95_latency_s": null
+  }
+}

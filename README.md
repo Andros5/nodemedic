@@ -73,6 +73,13 @@ make down
 
 A private fork needs a read token for Argo CD: `TF_VARS='-var github_token=...' make up`.
 
+**In a Codespace** (4 cores, 16 GB; `.devcontainer` installs every tool and an SSH server):
+`gh codespace create -R Andros5/nodemedic -m standardLinux32gb`, then
+`gh codespace ssh` (on Windows add `-- -i ~/.ssh/codespaces.auto`) and `PROFILE=full make up`.
+An SSH session has no `GITHUB_TOKEN`, so pass Argo CD's token yourself while the repository
+is private: `TF_VARS="-var github_token=$(gh auth token)" PROFILE=full make up`. Delete the
+Codespace when you are done; the free tier is 120 core-hours a month.
+
 ## How it works
 
 - **Agent** (DaemonSet, GPU pool): 8 simulated GPUs per node with dcgm-exporter metric

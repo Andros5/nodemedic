@@ -41,3 +41,15 @@ regression test covers it.
 
 `chaos clear` removes a fault from the ConfigMap, but a fatal simulated GPU stays failed
 until a reset, as a real Xid 79 would. Use `nodemedic ops reset` (or `make demo-reset`).
+
+## A busy node is not a broken node (found by CI)
+
+On a 2-core GitHub runner, llama.cpp loading and serving the model pushed node CPU
+pressure to 70-80% on whichever node hosted it. The agent flagged it, the controller
+drained the node, the replica moved, the other node crossed the threshold, and the two
+nodes ping-ponged. The service's own load is a capacity problem, and draining makes it
+worse. The agent now attributes pressure: it reads per-pod CPU from the pod cgroups and
+sets `SimNodePressure` only when a pod outside the protected namespaces (inference,
+nodemedic, kube-system, monitoring, argocd) uses at least 0.5 cores. The condition
+message names that pod. The rate limit (6 per hour) would also have stopped the loop
+in a real fleet; the e2e fixture had reset it by deleting remediation history.

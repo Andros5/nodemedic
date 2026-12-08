@@ -24,6 +24,11 @@ class NodeSignals:
     collective_degraded_ratio: float | None = None
     collective_detail: str = ""
     cpu_pressure_pct: float | None = None
+    neighbor: str | None = None
+    """The busiest pod outside the protected namespaces, if it uses enough CPU."""
+    neighbor_cores: float = 0.0
+    attribution: bool = False
+    """True when per-pod CPU could be read; then pressure needs a neighbour to count."""
     kubelet_up: bool = True
 
 
@@ -145,13 +150,22 @@ class HealthEvaluator:
             ),
         )
         pressure_pct = node.cpu_pressure_pct
+        # Pressure alone is load; pressure plus a CPU-hungry pod outside the protected
+        # namespaces is a noisy neighbour (when per-pod CPU can be read).
+        blamed = node.neighbor is not None or not node.attribution
+        culprit = (
+            f"; top non-protected pod {node.neighbor} uses {node.neighbor_cores:.1f} cores"
+            if node.neighbor
+            else ""
+        )
         pressure = self._debounced(
             "cpu",
-            pressure_pct is not None and pressure_pct > self.cpu_pressure_threshold_pct,
+            pressure_pct is not None and pressure_pct > self.cpu_pressure_threshold_pct and blamed,
             ConditionState(
                 True,
                 ConditionReason.CPU_PRESSURE.value,
-                f"node CPU pressure {pressure_pct or 0:.1f}% (PSI avg10 or CFS throttling)",
+                f"node CPU pressure {pressure_pct or 0:.1f}% (PSI avg10 or CFS throttling)"
+                + culprit,
             ),
         )
 

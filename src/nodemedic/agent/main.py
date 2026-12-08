@@ -52,6 +52,10 @@ class AgentSettings:
     dark_s: float = 20.0
     heartbeat_s: float = 60.0
     debounce: int = 3
+    protected_namespaces: frozenset[str] = frozenset(
+        {"inference", "nodemedic", "kube-system", "monitoring", "argocd", "local-path-storage"}
+    )
+    neighbor_min_cores: float = 0.5
 
     @classmethod
     def from_env(cls) -> AgentSettings:
@@ -61,6 +65,15 @@ class AgentSettings:
             collective_interval_s=float(os.environ.get("NODEMEDIC_COLLECTIVE_INTERVAL", "30")),
             dark_s=float(os.environ.get("NODEMEDIC_RESET_DARK_SECONDS", "20")),
             debounce=int(os.environ.get("NODEMEDIC_DEBOUNCE_SAMPLES", "3")),
+            protected_namespaces=frozenset(
+                ns.strip()
+                for ns in os.environ.get(
+                    "NODEMEDIC_PROTECTED_NAMESPACES",
+                    "inference,nodemedic,kube-system,monitoring,argocd,local-path-storage",
+                ).split(",")
+                if ns.strip()
+            ),
+            neighbor_min_cores=float(os.environ.get("NODEMEDIC_NEIGHBOR_MIN_CORES", "0.5")),
         )
 
 
@@ -89,6 +102,7 @@ class Agent:
         self.evaluator = HealthEvaluator(debounce=settings.debounce)
         self.gpu_collector = metrics.GpuCollector(settings.node)
         self.pressure = node_probes.PressureProbe()
+        self.pod_cpu = node_probes.PodCpuProbe()
         self.stop = threading.Event()
         self.tick = 0
         self.faults: list[FaultSpec] = []
@@ -174,6 +188,29 @@ class Agent:
 
     def annotate(self, values: dict[str, str]) -> None:
         self.core.patch_node(self.s.node, {"metadata": {"annotations": values}})
+
+    def top_neighbor(self) -> tuple[str | None, float, bool]:
+        """Busiest pod outside the protected namespaces: (key or None, cores, attribution ok)."""
+        try:
+            pods = self.core.list_pod_for_all_namespaces(
+                field_selector=f"spec.nodeName={self.s.node},status.phase=Running"
+            ).items
+        except ApiException:
+            return None, 0.0, False
+        uids = {
+            p.metadata.uid: f"{p.metadata.namespace}/{p.metadata.name}"
+            for p in pods
+            if str(p.metadata.namespace) not in self.s.protected_namespaces
+        }
+        usage = self.pod_cpu.read(uids)
+        if not usage:
+            # First sample, no candidate pods, or no pod cgroups visible. Without any
+            # visible pod cgroup, fall back to pressure alone.
+            return None, 0.0, self.pod_cpu.visible or not uids
+        key, cores = max(usage.items(), key=lambda kv: kv[1])
+        if cores >= self.s.neighbor_min_cores:
+            return key, cores, True
+        return None, cores, True
 
     def patch_conditions(self, node: Any, evaluation: Evaluation, now: datetime) -> None:
         current = {c.type: c for c in (node.status.conditions or [])}
@@ -287,11 +324,15 @@ class Agent:
         pressure = self.pressure.read()
         if pressure is not None:
             metrics.CPU_PRESSURE.set(pressure)
+        neighbor, neighbor_cores, attribution = self.top_neighbor()
         collective = self.collective
         signals = NodeSignals(
             collective_degraded_ratio=collective.degraded_ratio if collective else None,
             collective_detail=collective.detail() if collective else "",
             cpu_pressure_pct=pressure,
+            neighbor=neighbor,
+            neighbor_cores=neighbor_cores,
+            attribution=attribution,
             kubelet_up=kubelet,
         )
         evaluation = self.evaluator.evaluate(samples, signals)

@@ -43,7 +43,7 @@ class ConditionState:
 class Evaluation:
     conditions: dict[ConditionType, ConditionState]
     xid_events: list[tuple[int, int]] = field(default_factory=list)
-    """(gpu, xid) pairs seen for the first time that do not need a condition (Xid 13)."""
+    """(gpu, xid) occurrences that do not need a condition (Xid 13): one Event each."""
 
     @property
     def healthy(self) -> bool:
@@ -61,7 +61,6 @@ class HealthEvaluator:
     _active: dict[str, ConditionState] = field(default_factory=dict)
     _prev_sbe: dict[int, int] = field(default_factory=dict)
     _prev_viol: dict[int, float] = field(default_factory=dict)
-    _reported_xids: set[tuple[int, int]] = field(default_factory=set)
 
     def reset(self) -> None:
         self._fatal.clear()
@@ -70,7 +69,6 @@ class HealthEvaluator:
         self._active.clear()
         self._prev_sbe.clear()
         self._prev_viol.clear()
-        self._reported_xids.clear()
 
     def _debounced(self, key: str, bad: bool, state: ConditionState) -> ConditionState | None:
         if bad:
@@ -97,8 +95,9 @@ class HealthEvaluator:
                 self._fatal["gpu"] = ConditionState(
                     True, FATAL_XIDS[g.xid].value, f"GPU {g.index} Xid {g.xid}: {what}"
                 )
-            if g.xid == 13 and (g.index, 13) not in self._reported_xids:
-                self._reported_xids.add((g.index, 13))
+            # The simulator shows each Xid 13 in exactly one sample, like one kernel log
+            # line, so every sighting is a new occurrence and gets its own Event.
+            if g.xid == 13:
                 events.append((g.index, 13))
         # --- degraded GPU: SBE storm and thermal ------------------------------------
         storm_gpu, hot_gpu = None, None

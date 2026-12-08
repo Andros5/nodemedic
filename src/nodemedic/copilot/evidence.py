@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from nodemedic.common.models import RootCause
 
@@ -39,6 +39,42 @@ class RawItem:
     summary: str
     value: float | str | None = None
     anomaly: bool = False
+
+
+# What ends an episode: the agent finished a reset or saw the kubelet come back, or the
+# controller cleared a held condition or put the node back in service.
+EPISODE_END_SIGNALS = frozenset({"event:NodeResetCompleted", "event:KubeletRecovered"})
+EPISODE_END_REMEDIATION = frozenset({"BackInService", "ConditionCleared"})
+
+
+def _ends_episode(r: RawItem) -> bool:
+    return r.signal in EPISODE_END_SIGNALS or (
+        r.signal == "remediation" and str(r.value) in EPISODE_END_REMEDIATION
+    )
+
+
+def close_earlier_episodes(items: list[RawItem], t0: datetime) -> list[RawItem]:
+    """Stop anomalies from a fault that a reset already fixed from counting again.
+
+    The lookback window is ten minutes, so a second fault on the same node soon after
+    the first would otherwise be read with the first one's Xid and condition events. A
+    completed reset, a cleared condition or a node back in service before t0 closes that
+    episode: what came before stays in the pack as context, no longer an anomaly.
+    """
+    ends = [r.time for r in items if _ends_episode(r) and r.time and r.time <= t0]
+    if not ends:
+        return items
+    boundary = max(ends)
+    # Events carry whole seconds while logs carry milliseconds: the log line of the same
+    # moment can look a fraction of a second newer than the Event that closed the episode.
+    cutoff = boundary + timedelta(seconds=1)
+    note = f" (earlier episode, closed at {boundary:%H:%M:%S})"
+    return [
+        RawItem(r.source, r.signal, r.time, r.summary + note, r.value, False)
+        if r.anomaly and r.time is not None and r.time < cutoff
+        else r
+        for r in items
+    ]
 
 
 SOURCE_ORDER = {"condition": 0, "event": 1, "prometheus": 2, "log": 3, "pod": 4, "remediation": 5}

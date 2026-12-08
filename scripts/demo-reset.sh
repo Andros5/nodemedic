@@ -4,6 +4,7 @@
 set -euo pipefail
 NM="${NM:-uv run nodemedic}"
 
+$NM chaos campaign restore-policy
 $NM chaos clear
 for node in $(kubectl get nodes -l nodemedic.io/gpu=true -o jsonpath='{.items[*].metadata.name}'); do
   $NM ops reset --node "$node"

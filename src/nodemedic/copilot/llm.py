@@ -17,7 +17,7 @@ class LlmSettings:
     model: str
     api_key: str = "none"
     timeout_s: float = 180.0
-    max_tokens: int = 700
+    max_tokens: int = 1000
     reasoning_effort: str = ""  # "none" turns Qwen3.5 thinking off on Ollama
     enabled: bool = True
 
@@ -28,7 +28,7 @@ class LlmSettings:
             model=os.environ.get("COPILOT_LLM_MODEL", "qwen3.5:2b"),
             api_key=os.environ.get("COPILOT_LLM_API_KEY", "none") or "none",
             timeout_s=float(os.environ.get("COPILOT_LLM_TIMEOUT", "180")),
-            max_tokens=int(os.environ.get("COPILOT_LLM_MAX_TOKENS", "700")),
+            max_tokens=int(os.environ.get("COPILOT_LLM_MAX_TOKENS", "1000")),
             reasoning_effort=os.environ.get("COPILOT_LLM_REASONING_EFFORT", ""),
             enabled=os.environ.get("COPILOT_MODE", "llm") == "llm",
         )

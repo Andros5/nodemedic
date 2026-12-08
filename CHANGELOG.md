@@ -5,7 +5,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The copilot's JSON schema bounds every answer (summary 300 characters, 4 claims, 3
+  ruled-out labels, 3 next steps) and `maxTokens` is 1000: in the first CI campaign most
+  replayed answers ran past 700 tokens and were cut off mid-JSON, so the rules answered.
+- The copilot's validator also checks that an answer fits its evidence: the causal chain
+  may not cite another fault's anomalies (a noisy neighbour may cite the slow interconnect
+  it causes), must cite the chosen cause's own evidence when there is some, and the summary
+  may not name nodes or topology (control plane, rack, switch) the evidence never mentions.
+  A failing answer gets the repair turn, then falls back to the rule baseline.
+
 ### Fixed
+- The Remediation dashboard read "No data" (or 0) after the first remediation: labelled
+  counters and histograms are now created at zero when the controller starts, so
+  `increase()` has a sample to compare with.
 - The agent no longer flags its interconnect as degraded right after a rollout, when peer
   agents are not listening yet: a peer link counts once it has answered once.
 - A BestEffort CPU hog next to the LLM server (which has requests) gets little CPU and

@@ -1,0 +1,354 @@
+{
+  "id": "inc-20261208-161823-worker2",
+  "node": "nodemedic-worker2",
+  "opened_at": "2026-12-08T16:18:23+00:00",
+  "t0": "2026-12-08T16:18:23+00:00",
+  "triggers": [
+    "NodeRemediation"
+  ],
+  "root_cause_label": "gpu_thermal",
+  "affected_node": "nodemedic-worker2",
+  "confidence": 0.6,
+  "summary": "Rule-based baseline: node condition reason ThermalThrottle on nodemedic-worker2.",
+  "source": "baseline_only",
+  "baseline_label": "gpu_thermal",
+  "citations_valid": true,
+  "cited_ids": [
+    "E1"
+  ],
+  "relevant_citations": {
+    "E1": "condition:SimGPUDegraded"
+  },
+  "latency_s": 0.0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "remediation": "nodemedic-worker2-gpu-thermal-20261208161839",
+  "diagnosis": {
+    "root_cause_label": "gpu_thermal",
+    "affected_node": "nodemedic-worker2",
+    "confidence": 0.6,
+    "summary": "Rule-based baseline: node condition reason ThermalThrottle on nodemedic-worker2.",
+    "causal_chain": [
+      {
+        "claim": "Event ThermalThrottle: SimGPUDegraded=True: GPU 0 at 96 C, thermal violations rising",
+        "evidence_ids": [
+          "E1"
+        ]
+      }
+    ],
+    "ruled_out": [],
+    "next_steps": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "event",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "Event ThermalThrottle: SimGPUDegraded=True: GPU 0 at 96 C, thermal violations rising",
+      "value": "ThermalThrottle",
+      "anomaly": true
+    },
+    {
+      "id": "E2",
+      "source": "prometheus",
+      "signal": "cpu_pressure",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "node cgroup CPU pressure (PSI some avg10) peaked at 73%",
+      "value": 72.94,
+      "anomaly": true
+    },
+    {
+      "id": "E3",
+      "source": "prometheus",
+      "signal": "gpu_temp",
+      "time": "2026-12-08T16:18:38+00:00",
+      "summary": "DCGM_FI_DEV_GPU_TEMP GPU 0 peaked at 95 C (baseline 46 C)",
+      "value": 95.3,
+      "anomaly": true
+    },
+    {
+      "id": "E4",
+      "source": "prometheus",
+      "signal": "sm_clock",
+      "time": "2026-12-08T16:18:53+00:00",
+      "summary": "DCGM_FI_DEV_SM_CLOCK dropped to 1090 MHz (normal 1980)",
+      "value": 1090.0,
+      "anomaly": true
+    },
+    {
+      "id": "E5",
+      "source": "prometheus",
+      "signal": "thermal_violation",
+      "time": "2026-12-08T16:18:53+00:00",
+      "summary": "DCGM_FI_DEV_THERMAL_VIOLATION rising (819 ms/s of thermal throttling)",
+      "value": 819285.2222222221,
+      "anomaly": true
+    },
+    {
+      "id": "E6",
+      "source": "log",
+      "signal": "collective",
+      "time": "2026-12-08T16:12:34.003000+00:00",
+      "summary": "agent log: collective check degraded {\"detail\": \"1/2 links degraded: nodemedic-worker rtt=27ms bw=0.13Gbps\", \"ratio\": 0.5}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E7",
+      "source": "log",
+      "signal": "collective",
+      "time": "2026-12-08T16:16:38.027000+00:00",
+      "summary": "agent log: collective check degraded {\"detail\": \"1/2 links degraded: nodemedic-worker rtt=82ms bw=0.02Gbps\", \"ratio\": 0.5}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E8",
+      "source": "log",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T16:18:23.784000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimGPUDegraded\", \"reason\": \"ThermalThrottle\", \"detail\": \"GPU 0 at 96 C, thermal violations rising\"}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E9",
+      "source": "event",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T16:11:03+00:00",
+      "summary": "Event EccUncorrectable: SimGPUError=True: GPU 0 Xid 48: double-bit ECC error (earlier episode, closed at 16:11:33)",
+      "value": "EccUncorrectable",
+      "anomaly": false
+    },
+    {
+      "id": "E10",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T16:11:44+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-161103-worker2: gpu_ecc_uncorrectable (baseline_only) at /incidents/inc-20261208-161103-worker2",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E11",
+      "source": "event",
+      "signal": "event:NodeNotSchedulable",
+      "time": "2026-12-08T16:18:50+00:00",
+      "summary": "Event NodeNotSchedulable: Node nodemedic-worker2 status is now: NodeNotSchedulable",
+      "value": "NodeNotSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E12",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:11:33+00:00",
+      "summary": "Event NodeResetCompleted: reset 8b71e6c0-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E13",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:19:18+00:00",
+      "summary": "Event NodeResetCompleted: reset 336fb2bf-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E14",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:11:13+00:00",
+      "summary": "Event NodeResetStarted: reset 8b71e6c0-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E15",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:18:58+00:00",
+      "summary": "Event NodeResetStarted: reset 336fb2bf-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E16",
+      "source": "event",
+      "signal": "event:NodeSchedulable",
+      "time": "2026-12-08T16:11:41+00:00",
+      "summary": "Event NodeSchedulable: Node nodemedic-worker2 status is now: NodeSchedulable",
+      "value": "NodeSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E17",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:11:04+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker2-gpu-fatal-20261208161104: plan FullCycle for gpu-fatal (gpu-fatal (EccUncorrectable))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E18",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:18:39+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker2-gpu-thermal-20261208161839: plan FullCycle for gpu-thermal (gpu-thermal (ThermalThrottle))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E19",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:18:44+00:00",
+      "summary": "Event EvictionBlockedByPDB: PDB blocked inference/llm-server-649869678d-967tj; backing off",
+      "value": "EvictionBlockedByPDB",
+      "anomaly": false
+    },
+    {
+      "id": "E20",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:18:44+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-48jjz",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E21",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:18:48+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-967tj",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E22",
+      "source": "prometheus",
+      "signal": "collective",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "collective check: 0% of this node's links degraded",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E23",
+      "source": "prometheus",
+      "signal": "ecc_dbe",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "double-bit ECC errors: 0",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E24",
+      "source": "prometheus",
+      "signal": "ecc_sbe",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "single-bit ECC errors: +0 per minute (normal)",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E25",
+      "source": "prometheus",
+      "signal": "gpu_missing",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "GPUs answering on the node: 8 of 8",
+      "value": 8.0,
+      "anomaly": false
+    },
+    {
+      "id": "E26",
+      "source": "prometheus",
+      "signal": "kubelet",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "kubelet healthz answering",
+      "value": 1.0,
+      "anomaly": false
+    },
+    {
+      "id": "E27",
+      "source": "log",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T16:11:03.122000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimGPUError\", \"reason\": \"EccUncorrectable\", \"detail\": \"GPU 0 Xid 48: double-bit ECC error\"} (earlier episode, closed at 16:11:33)",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E28",
+      "source": "log",
+      "signal": "log",
+      "time": "2026-12-08T16:11:13.112000+00:00",
+      "summary": "agent log: reset requested: node going dark {\"uid\": \"8b71e6c0-1\", \"seconds\": 20.0}",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E29",
+      "source": "log",
+      "signal": "xid",
+      "time": "2026-12-08T16:11:03.115000+00:00",
+      "summary": "agent log: GPU Xid error {\"gpu\": 0, \"xid\": 48, \"uuid\": \"GPU-2c85c2c6-b94c-a6c2-f1eb-cfcc93281555\"} (earlier episode, closed at 16:11:33)",
+      "value": 48,
+      "anomaly": false
+    },
+    {
+      "id": "E30",
+      "source": "remediation",
+      "signal": "remediation",
+      "time": "2026-12-08T16:18:23+00:00",
+      "summary": "NodeRemediation nodemedic-worker2-gpu-thermal-20261208161839: class gpu-thermal, plan FullCycle, phase Succeeded",
+      "value": "Succeeded",
+      "anomaly": false
+    }
+  ],
+  "baseline_rule": "node condition reason ThermalThrottle",
+  "nodes": [
+    "nodemedic-control-plane",
+    "nodemedic-worker",
+    "nodemedic-worker2"
+  ],
+  "window": "16:08:23 to 16:18:55 UTC",
+  "validation_errors": [],
+  "timeline": [
+    [
+      "Cordoning",
+      "2026-12-08T16:18:39Z"
+    ],
+    [
+      "Pending",
+      "2026-12-08T16:18:39Z"
+    ],
+    [
+      "Draining",
+      "2026-12-08T16:18:41Z"
+    ],
+    [
+      "Resetting",
+      "2026-12-08T16:18:55Z"
+    ],
+    [
+      "Verifying",
+      "2026-12-08T16:19:19Z"
+    ],
+    [
+      "Uncordoning",
+      "2026-12-08T16:19:25Z"
+    ],
+    [
+      "Succeeded",
+      "2026-12-08T16:19:27Z"
+    ]
+  ]
+}

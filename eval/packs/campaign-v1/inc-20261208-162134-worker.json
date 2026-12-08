@@ -1,0 +1,444 @@
+{
+  "id": "inc-20261208-162134-worker",
+  "node": "nodemedic-worker",
+  "opened_at": "2026-12-08T16:21:34+00:00",
+  "t0": "2026-12-08T16:21:34+00:00",
+  "triggers": [
+    "NodeRemediation"
+  ],
+  "root_cause_label": "network_degraded",
+  "affected_node": "nodemedic-worker",
+  "confidence": 0.6,
+  "summary": "Rule-based baseline: node condition reason CollectiveBandwidthLow on nodemedic-worker.",
+  "source": "baseline_only",
+  "baseline_label": "network_degraded",
+  "citations_valid": true,
+  "cited_ids": [
+    "E1"
+  ],
+  "relevant_citations": {
+    "E1": "condition:SimInterconnectDegraded"
+  },
+  "latency_s": 0.0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "remediation": "nodemedic-worker-node-pressure-20261208161407",
+  "diagnosis": {
+    "root_cause_label": "network_degraded",
+    "affected_node": "nodemedic-worker",
+    "confidence": 0.6,
+    "summary": "Rule-based baseline: node condition reason CollectiveBandwidthLow on nodemedic-worker.",
+    "causal_chain": [
+      {
+        "claim": "Event CollectiveBandwidthLow: SimInterconnectDegraded=True: 2/2 links degraded: nodemedic-worker2 rtt=82ms bw=0.00Gbps, kube-apiserver rtt=83ms bw=n/a",
+        "evidence_ids": [
+          "E1"
+        ]
+      }
+    ],
+    "ruled_out": [],
+    "next_steps": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "event",
+      "signal": "condition:SimInterconnectDegraded",
+      "time": "2026-12-08T16:21:34+00:00",
+      "summary": "Event CollectiveBandwidthLow: SimInterconnectDegraded=True: 2/2 links degraded: nodemedic-worker2 rtt=82ms bw=0.00Gbps, kube-apiserver rtt=83ms bw=n/a",
+      "value": "CollectiveBandwidthLow",
+      "anomaly": true
+    },
+    {
+      "id": "E2",
+      "source": "prometheus",
+      "signal": "collective",
+      "time": "2026-12-08T16:21:34+00:00",
+      "summary": "collective check: 100% of this node's links degraded",
+      "value": 1.0,
+      "anomaly": true
+    },
+    {
+      "id": "E3",
+      "source": "log",
+      "signal": "condition:SimInterconnectDegraded",
+      "time": "2026-12-08T16:21:34.920000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimInterconnectDegraded\", \"reason\": \"CollectiveBandwidthLow\", \"detail\": \"2/2 links degraded: nodemedic-worker2 rtt=82ms bw=0.00Gbps, kube-apiserver rtt=83ms bw=n/a\"}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E4",
+      "source": "event",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T16:12:12+00:00",
+      "summary": "Event XidFatal: SimGPUError=True: GPU 0 Xid 79: fell off the bus (no response) (earlier episode, closed at 16:21:24)",
+      "value": "XidFatal",
+      "anomaly": false
+    },
+    {
+      "id": "E5",
+      "source": "event",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T16:17:08+00:00",
+      "summary": "Event EccUncorrectable: SimGPUError=True: GPU 0 Xid 48: double-bit ECC error (earlier episode, closed at 16:21:24)",
+      "value": "EccUncorrectable",
+      "anomaly": false
+    },
+    {
+      "id": "E6",
+      "source": "event",
+      "signal": "condition:SimInterconnectDegraded",
+      "time": "2026-12-08T16:15:53+00:00",
+      "summary": "Event CollectiveBandwidthLow: SimInterconnectDegraded=True: 2/2 links degraded: nodemedic-worker2 rtt=82ms bw=0.01Gbps, kube-apiserver rtt=81ms bw=n/a (earlier episode, closed at 16:21:24)",
+      "value": "CollectiveBandwidthLow",
+      "anomaly": false
+    },
+    {
+      "id": "E7",
+      "source": "event",
+      "signal": "condition:SimInterconnectDegraded",
+      "time": "2026-12-08T16:20:29+00:00",
+      "summary": "Event CollectiveBandwidthLow: SimInterconnectDegraded=True: 2/2 links degraded: nodemedic-worker2 rtt=87ms bw=0.00Gbps, kube-apiserver rtt=80ms bw=n/a (earlier episode, closed at 16:21:24)",
+      "value": "CollectiveBandwidthLow",
+      "anomaly": false
+    },
+    {
+      "id": "E8",
+      "source": "event",
+      "signal": "condition:SimNodePressure",
+      "time": "2026-12-08T16:13:52+00:00",
+      "summary": "Event CPUPressure: SimNodePressure=True: node CPU pressure 72.2% (PSI avg10 or CFS throttling); top non-protected pod tenant-batch/batch-trainer-a072 uses 0.8 cores (earlier episode, closed at 16:21:24)",
+      "value": "CPUPressure",
+      "anomaly": false
+    },
+    {
+      "id": "E9",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T16:13:07+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-161212-worker: gpu_fell_off_bus (baseline_only) at /incidents/inc-20261208-161212-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E10",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T16:14:52+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-161352-worker: cpu_noisy_neighbor (baseline_only) at /incidents/inc-20261208-161352-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E11",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T16:16:47+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-161553-worker: network_degraded (baseline_only) at /incidents/inc-20261208-161553-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E12",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T16:17:48+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-161708-worker: gpu_ecc_uncorrectable (baseline_only) at /incidents/inc-20261208-161708-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E13",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T16:21:33+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-162029-worker: network_degraded (baseline_only) at /incidents/inc-20261208-162029-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E14",
+      "source": "event",
+      "signal": "event:NodeNotSchedulable",
+      "time": "2026-12-08T16:21:56+00:00",
+      "summary": "Event NodeNotSchedulable: Node nodemedic-worker status is now: NodeNotSchedulable",
+      "value": "NodeNotSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E15",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:12:56+00:00",
+      "summary": "Event NodeResetCompleted: reset c9e3055f-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E16",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:14:42+00:00",
+      "summary": "Event NodeResetCompleted: reset f9022a51-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E17",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:16:38+00:00",
+      "summary": "Event NodeResetCompleted: reset fee1cfae-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E18",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:17:38+00:00",
+      "summary": "Event NodeResetCompleted: reset 2357214a-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E19",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:21:24+00:00",
+      "summary": "Event NodeResetCompleted: reset e304d909-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E20",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:22:19+00:00",
+      "summary": "Event NodeResetCompleted: reset 1335902c-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E21",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:12:36+00:00",
+      "summary": "Event NodeResetStarted: reset c9e3055f-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E22",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:14:22+00:00",
+      "summary": "Event NodeResetStarted: reset f9022a51-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E23",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:16:18+00:00",
+      "summary": "Event NodeResetStarted: reset fee1cfae-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E24",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:17:18+00:00",
+      "summary": "Event NodeResetStarted: reset 2357214a-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E25",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:21:04+00:00",
+      "summary": "Event NodeResetStarted: reset e304d909-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E26",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:21:59+00:00",
+      "summary": "Event NodeResetStarted: reset 1335902c-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E27",
+      "source": "event",
+      "signal": "event:NodeSchedulable",
+      "time": "2026-12-08T16:21:36+00:00",
+      "summary": "Event NodeSchedulable: Node nodemedic-worker status is now: NodeSchedulable",
+      "value": "NodeSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E28",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:12:13+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-gpu-fatal-20261208161213: plan FullCycle for gpu-fatal (gpu-fatal (XidFatal))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E29",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:12:17+00:00",
+      "summary": "Event EvictionBlockedByPDB: PDB blocked inference/llm-server-649869678d-xw4z9; backing off",
+      "value": "EvictionBlockedByPDB",
+      "anomaly": false
+    },
+    {
+      "id": "E30",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:12:17+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-hmr5w",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E31",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:12:24+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-xw4z9",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E32",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:14:07+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-node-pressure-20261208161407: plan FullCycle for node-pressure (node-pressure (CPUPressure))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E33",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:14:11+00:00",
+      "summary": "Event PodEvicted: evicted tenant-batch/batch-trainer-a072",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E34",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:16:08+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-interconnect-20261208161608: plan FullCycle for interconnect (interconnect (CollectiveBandwidthLow))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E35",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:17:08+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-gpu-fatal-20261208161708: plan FullCycle for gpu-fatal (gpu-fatal (EccUncorrectable))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E36",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:20:45+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-interconnect-20261208162045: plan FullCycle for interconnect (interconnect (CollectiveBandwidthLow))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E37",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:20:49+00:00",
+      "summary": "Event EvictionBlockedByPDB: PDB blocked inference/llm-server-649869678d-rjqg5; backing off",
+      "value": "EvictionBlockedByPDB",
+      "anomaly": false
+    },
+    {
+      "id": "E38",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:20:49+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-fcc4r",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E39",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:20:53+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-rjqg5",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E40",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:21:49+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-interconnect-20261208162149: plan FullCycle for interconnect (interconnect (CollectiveBandwidthLow))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    }
+  ],
+  "baseline_rule": "node condition reason CollectiveBandwidthLow",
+  "nodes": [
+    "nodemedic-control-plane",
+    "nodemedic-worker",
+    "nodemedic-worker2"
+  ],
+  "window": "16:11:34 to 16:21:54 UTC",
+  "validation_errors": [],
+  "timeline": [
+    [
+      "Cordoning",
+      "2026-12-08T16:14:07Z"
+    ],
+    [
+      "Pending",
+      "2026-12-08T16:14:07Z"
+    ],
+    [
+      "Draining",
+      "2026-12-08T16:14:09Z"
+    ],
+    [
+      "Resetting",
+      "2026-12-08T16:14:15Z"
+    ],
+    [
+      "Verifying",
+      "2026-12-08T16:14:43Z"
+    ],
+    [
+      "Uncordoning",
+      "2026-12-08T16:14:47Z"
+    ],
+    [
+      "Succeeded",
+      "2026-12-08T16:14:49Z"
+    ]
+  ]
+}

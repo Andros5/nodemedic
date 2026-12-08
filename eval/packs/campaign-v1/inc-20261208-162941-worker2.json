@@ -1,0 +1,383 @@
+{
+  "id": "inc-20261208-162941-worker2",
+  "node": "nodemedic-worker2",
+  "opened_at": "2026-12-08T16:29:41+00:00",
+  "t0": "2026-12-08T16:29:41+00:00",
+  "triggers": [
+    "NodeRemediation"
+  ],
+  "root_cause_label": "kubelet_down",
+  "affected_node": "nodemedic-worker2",
+  "confidence": 0.6,
+  "summary": "Rule-based baseline: kubelet stopped or node not ready on nodemedic-worker2.",
+  "source": "baseline_only",
+  "baseline_label": "kubelet_down",
+  "citations_valid": true,
+  "cited_ids": [
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "relevant_citations": {
+    "E2": "event:KubeletDown",
+    "E3": "node_ready",
+    "E4": "kubelet",
+    "E5": "node_ready"
+  },
+  "latency_s": 0.0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "remediation": "nodemedic-worker2-node-unreachable-20261208162942",
+  "diagnosis": {
+    "root_cause_label": "kubelet_down",
+    "affected_node": "nodemedic-worker2",
+    "confidence": 0.6,
+    "summary": "Rule-based baseline: kubelet stopped or node not ready on nodemedic-worker2.",
+    "causal_chain": [
+      {
+        "claim": "Event KubeletDown: kubelet healthz on 127.0.0.1:10248 not answering",
+        "evidence_ids": [
+          "E2"
+        ]
+      },
+      {
+        "claim": "Event NodeNotReady: Node nodemedic-worker2 status is now: NodeNotReady",
+        "evidence_ids": [
+          "E3"
+        ]
+      },
+      {
+        "claim": "kubelet healthz failing",
+        "evidence_ids": [
+          "E4"
+        ]
+      },
+      {
+        "claim": "kube_node_status_condition Ready=true dropped to 0",
+        "evidence_ids": [
+          "E5"
+        ]
+      }
+    ],
+    "ruled_out": [],
+    "next_steps": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "event",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T16:25:39+00:00",
+      "summary": "Event EccCorrectableStorm: SimGPUDegraded=True: GPU 0: +45 correctable ECC errors per sample, 15 rows remapped",
+      "value": "EccCorrectableStorm",
+      "anomaly": true
+    },
+    {
+      "id": "E2",
+      "source": "event",
+      "signal": "event:KubeletDown",
+      "time": "2026-12-08T16:28:54+00:00",
+      "summary": "Event KubeletDown: kubelet healthz on 127.0.0.1:10248 not answering",
+      "value": "KubeletDown",
+      "anomaly": true
+    },
+    {
+      "id": "E3",
+      "source": "event",
+      "signal": "node_ready",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "Event NodeNotReady: Node nodemedic-worker2 status is now: NodeNotReady",
+      "value": "NodeNotReady",
+      "anomaly": true
+    },
+    {
+      "id": "E4",
+      "source": "prometheus",
+      "signal": "kubelet",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "kubelet healthz failing",
+      "value": 0.0,
+      "anomaly": true
+    },
+    {
+      "id": "E5",
+      "source": "prometheus",
+      "signal": "node_ready",
+      "time": "2026-12-08T16:29:56+00:00",
+      "summary": "kube_node_status_condition Ready=true dropped to 0",
+      "value": 0,
+      "anomaly": true
+    },
+    {
+      "id": "E6",
+      "source": "log",
+      "signal": "collective",
+      "time": "2026-12-08T16:20:09.334000+00:00",
+      "summary": "agent log: collective check degraded {\"detail\": \"1/2 links degraded: nodemedic-worker rtt=77ms bw=0.01Gbps\", \"ratio\": 0.5}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E7",
+      "source": "log",
+      "signal": "collective",
+      "time": "2026-12-08T16:28:15.347000+00:00",
+      "summary": "agent log: collective check degraded {\"detail\": \"1/2 links degraded: nodemedic-worker rtt=90ms bw=0.02Gbps\", \"ratio\": 0.5}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E8",
+      "source": "log",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T16:25:39.419000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimGPUDegraded\", \"reason\": \"EccCorrectableStorm\", \"detail\": \"GPU 0: +45 correctable ECC errors per sample, 15 rows remapped\"}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E9",
+      "source": "log",
+      "signal": "kubelet",
+      "time": "2026-12-08T16:28:54.458000+00:00",
+      "summary": "agent log: kubelet healthz not answering {}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E10",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T16:25:57+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-162539-worker2: gpu_ecc_sbe_storm (baseline_only) at /incidents/inc-20261208-162539-worker2",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E11",
+      "source": "event",
+      "signal": "event:KubeletRecovered",
+      "time": "2026-12-08T16:30:10+00:00",
+      "summary": "Event KubeletRecovered: kubelet healthz answers again",
+      "value": "KubeletRecovered",
+      "anomaly": false
+    },
+    {
+      "id": "E12",
+      "source": "event",
+      "signal": "event:NodeAllocatableEnforced",
+      "time": "2026-12-08T16:30:09+00:00",
+      "summary": "Event NodeAllocatableEnforced: Updated Node Allocatable limit across pods",
+      "value": "NodeAllocatableEnforced",
+      "anomaly": false
+    },
+    {
+      "id": "E13",
+      "source": "event",
+      "signal": "event:NodeHasNoDiskPressure",
+      "time": "2026-12-08T16:30:09+00:00",
+      "summary": "Event NodeHasNoDiskPressure: Node nodemedic-worker2 status is now: NodeHasNoDiskPressure",
+      "value": "NodeHasNoDiskPressure",
+      "anomaly": false
+    },
+    {
+      "id": "E14",
+      "source": "event",
+      "signal": "event:NodeHasSufficientMemory",
+      "time": "2026-12-08T16:30:09+00:00",
+      "summary": "Event NodeHasSufficientMemory: Node nodemedic-worker2 status is now: NodeHasSufficientMemory",
+      "value": "NodeHasSufficientMemory",
+      "anomaly": false
+    },
+    {
+      "id": "E15",
+      "source": "event",
+      "signal": "event:NodeHasSufficientPID",
+      "time": "2026-12-08T16:30:09+00:00",
+      "summary": "Event NodeHasSufficientPID: Node nodemedic-worker2 status is now: NodeHasSufficientPID",
+      "value": "NodeHasSufficientPID",
+      "anomaly": false
+    },
+    {
+      "id": "E16",
+      "source": "event",
+      "signal": "event:NodeNotSchedulable",
+      "time": "2026-12-08T16:25:59+00:00",
+      "summary": "Event NodeNotSchedulable: Node nodemedic-worker2 status is now: NodeNotSchedulable",
+      "value": "NodeNotSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E17",
+      "source": "event",
+      "signal": "event:NodeReady",
+      "time": "2026-12-08T16:30:09+00:00",
+      "summary": "Event NodeReady: Node nodemedic-worker2 status is now: NodeReady",
+      "value": "NodeReady",
+      "anomaly": false
+    },
+    {
+      "id": "E18",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T16:30:09+00:00",
+      "summary": "Event NodeResetCompleted: reset 7f0a03c8-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E19",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T16:29:49+00:00",
+      "summary": "Event NodeResetStarted: reset 7f0a03c8-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E20",
+      "source": "event",
+      "signal": "event:NodeSchedulable",
+      "time": "2026-12-08T16:26:50+00:00",
+      "summary": "Event NodeSchedulable: Node nodemedic-worker2 status is now: NodeSchedulable",
+      "value": "NodeSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E21",
+      "source": "event",
+      "signal": "event:Starting",
+      "time": "2026-12-08T16:30:09+00:00",
+      "summary": "Event Starting: Starting kubelet.",
+      "value": "Starting",
+      "anomaly": false
+    },
+    {
+      "id": "E22",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:25:54+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker2-gpu-ecc-storm-20261208162554: plan CordonOnly for gpu-ecc-storm (gpu-ecc-storm (EccCorrectableStorm))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E23",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T16:29:42+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker2-node-unreachable-20261208162942: plan SkipDrain for node-unreachable (node-unreachable (NodeStatusUnknown))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E24",
+      "source": "prometheus",
+      "signal": "collective",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "collective check: 0% of this node's links degraded",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E25",
+      "source": "prometheus",
+      "signal": "cpu_pressure",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "node cgroup CPU pressure (PSI some avg10) peaked at 30%",
+      "value": 29.52,
+      "anomaly": false
+    },
+    {
+      "id": "E26",
+      "source": "prometheus",
+      "signal": "ecc_dbe",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "double-bit ECC errors: 0",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E27",
+      "source": "prometheus",
+      "signal": "ecc_sbe",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "single-bit ECC errors: +0 per minute (normal)",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E28",
+      "source": "prometheus",
+      "signal": "gpu_missing",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "GPUs answering on the node: 8 of 8",
+      "value": 8.0,
+      "anomaly": false
+    },
+    {
+      "id": "E29",
+      "source": "prometheus",
+      "signal": "gpu_temp",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "max GPU temperature 49 C (normal, limit 90 C)",
+      "value": 48.6,
+      "anomaly": false
+    },
+    {
+      "id": "E30",
+      "source": "log",
+      "signal": "log",
+      "time": "2026-12-08T16:29:49.460000+00:00",
+      "summary": "agent log: reset requested: node going dark {\"uid\": \"7f0a03c8-1\", \"seconds\": 20.0}",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E31",
+      "source": "remediation",
+      "signal": "remediation",
+      "time": "2026-12-08T16:29:41+00:00",
+      "summary": "NodeRemediation nodemedic-worker2-node-unreachable-20261208162942: class node-unreachable, plan SkipDrain, phase Succeeded",
+      "value": "Succeeded",
+      "anomaly": false
+    }
+  ],
+  "baseline_rule": "kubelet stopped or node not ready",
+  "nodes": [
+    "nodemedic-control-plane",
+    "nodemedic-worker",
+    "nodemedic-worker2"
+  ],
+  "window": "16:19:41 to 16:30:01 UTC",
+  "validation_errors": [],
+  "timeline": [
+    [
+      "Cordoning",
+      "2026-12-08T16:29:42Z"
+    ],
+    [
+      "Pending",
+      "2026-12-08T16:29:42Z"
+    ],
+    [
+      "Resetting",
+      "2026-12-08T16:29:44Z"
+    ],
+    [
+      "Verifying",
+      "2026-12-08T16:30:10Z"
+    ],
+    [
+      "Uncordoning",
+      "2026-12-08T16:30:16Z"
+    ],
+    [
+      "Succeeded",
+      "2026-12-08T16:30:19Z"
+    ]
+  ]
+}

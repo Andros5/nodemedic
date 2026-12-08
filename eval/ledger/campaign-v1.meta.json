@@ -1,0 +1,23 @@
+{
+  "campaign": "campaign-v1",
+  "seed": 42,
+  "count": 50,
+  "started_at": "2026-12-08T15:45:49Z",
+  "finished_at": "2026-12-08T17:31:26Z",
+  "nodes": [
+    "gpu-1",
+    "gpu-2"
+  ],
+  "policy_overrides": {
+    "rate-limit-per-hour": 600,
+    "node-backoff-seconds": 0,
+    "repeat-offender-threshold": 1000
+  },
+  "prometheus": {
+    "availability": 0.5520981283297249,
+    "success_ratio": 0.9834843528819495,
+    "service_goodput": 0.5468064395357544,
+    "requests": 1579.4789917676726,
+    "p95_latency_s": 20.862804878048756
+  }
+}

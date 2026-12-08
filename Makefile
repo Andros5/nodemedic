@@ -1,5 +1,10 @@
 # NodeMedic: one entry point for the laptop (lite), Codespaces/CI (full) and the sandbox.
+# Native make on Windows cannot resolve /bin/bash; run it from Git Bash, whose bash is on PATH.
+ifeq ($(OS),Windows_NT)
+SHELL := bash
+else
 SHELL := /bin/bash
+endif
 .DEFAULT_GOAL := help
 
 PROFILE   ?= lite

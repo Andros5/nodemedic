@@ -5,33 +5,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- Results of the 50-fault CI campaign (campaign-v2) in `eval/reports` and the README:
-  44/44 remediated, 0 false positives, MTTR P50 53 s; copilot 34/46 vs rule baseline 43/46.
-
-### Changed
-- The copilot's JSON schema bounds every answer (summary 300 characters, 4 claims, 3
-  ruled-out labels, 3 next steps) and `maxTokens` is 1000: in the first CI campaign most
-  replayed answers ran past 700 tokens and were cut off mid-JSON, so the rules answered.
-- The copilot's validator also checks that an answer fits its evidence: the causal chain
-  may not cite another fault's anomalies (a noisy neighbour may cite the slow interconnect
-  it causes), must cite the chosen cause's own evidence when there is some, and the summary
-  may not name nodes or topology (control plane, rack, switch) the evidence never mentions.
-  A failing answer gets the repair turn, then falls back to the rule baseline.
-
-### Fixed
-- The CI campaign and replay workflows wait for Ollama to answer before pulling the model,
-  and start `ollama serve` themselves when the installer's service is not up.
-- The Remediation dashboard read "No data" (or 0) after the first remediation: labelled
-  counters and histograms are now created at zero when the controller starts, so
-  `increase()` has a sample to compare with.
-- The agent no longer flags its interconnect as degraded right after a rollout, when peer
-  agents are not listening yet: a peer link counts once it has answered once.
-- A BestEffort CPU hog next to the LLM server (which has requests) gets little CPU and
-  stayed under the 0.5-core bar; a non-protected pod that waits for CPU most of the time
-  (its own PSI) now counts as the noisy neighbour too.
-
-## [1.0.0] - 2026-12-14
+## [1.0.0] - 2026-12-09
 
 ### Added
 - Health agent (DaemonSet): eight simulated GPUs per node with DCGM-style metrics, Xid
@@ -64,3 +38,28 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Copilot `reasoningEffort` setting, `none` by default, to turn off a model's thinking mode.
 - CI: lint, type checks, unit/property tests with a coverage gate, chart and Terraform
   validation, image build; e2e on kind; release to GHCR; the fault campaign workflow.
+- Results of the 50-fault CI campaign (campaign-v2) in `eval/reports` and the README:
+  44/44 remediated, 0 false positives, MTTR P50 53 s; copilot 34/46 vs rule baseline 43/46.
+- README screenshots from a real Actions run (fleet and SLO dashboards, Argo CD).
+
+### Changed
+- The copilot's JSON schema bounds every answer (summary 300 characters, 4 claims, 3
+  ruled-out labels, 3 next steps) and `maxTokens` is 1000: in the first CI campaign most
+  replayed answers ran past 700 tokens and were cut off mid-JSON, so the rules answered.
+- The copilot's validator also checks that an answer fits its evidence: the causal chain
+  may not cite another fault's anomalies (a noisy neighbour may cite the slow interconnect
+  it causes), must cite the chosen cause's own evidence when there is some, and the summary
+  may not name nodes or topology (control plane, rack, switch) the evidence never mentions.
+  A failing answer gets the repair turn, then falls back to the rule baseline.
+
+### Fixed
+- The CI campaign and replay workflows wait for Ollama to answer before pulling the model,
+  and start `ollama serve` themselves when the installer's service is not up.
+- The Remediation dashboard read "No data" (or 0) after the first remediation: labelled
+  counters and histograms are now created at zero when the controller starts, so
+  `increase()` has a sample to compare with.
+- The agent no longer flags its interconnect as degraded right after a rollout, when peer
+  agents are not listening yet: a peer link counts once it has answered once.
+- A BestEffort CPU hog next to the LLM server (which has requests) gets little CPU and
+  stayed under the 0.5-core bar; a non-protected pod that waits for CPU most of the time
+  (its own PSI) now counts as the noisy neighbour too.

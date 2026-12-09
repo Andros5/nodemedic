@@ -1,0 +1,345 @@
+{
+  "id": "inc-20261208-211938-worker",
+  "node": "nodemedic-worker",
+  "opened_at": "2026-12-08T21:19:38+00:00",
+  "t0": "2026-12-08T21:19:38+00:00",
+  "triggers": [
+    "NodeRemediation"
+  ],
+  "root_cause_label": "gpu_fell_off_bus",
+  "affected_node": "nodemedic-worker",
+  "confidence": 0.6,
+  "summary": "Rule-based baseline: node condition reason XidFatal on nodemedic-worker.",
+  "source": "baseline_only",
+  "baseline_label": "gpu_fell_off_bus",
+  "citations_valid": true,
+  "cited_ids": [
+    "E2"
+  ],
+  "relevant_citations": {
+    "E2": "condition:SimGPUError"
+  },
+  "latency_s": 0.0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "remediation": "nodemedic-worker-gpu-fatal-20261208211940",
+  "diagnosis": {
+    "root_cause_label": "gpu_fell_off_bus",
+    "affected_node": "nodemedic-worker",
+    "confidence": 0.6,
+    "summary": "Rule-based baseline: node condition reason XidFatal on nodemedic-worker.",
+    "causal_chain": [
+      {
+        "claim": "Event XidFatal: SimGPUError=True: GPU 0 Xid 79: fell off the bus (no response)",
+        "evidence_ids": [
+          "E2"
+        ]
+      }
+    ],
+    "ruled_out": [],
+    "next_steps": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "event",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T21:16:38+00:00",
+      "summary": "Event EccCorrectableStorm: SimGPUDegraded=True: GPU 0: +60 correctable ECC errors per sample, 27 rows remapped",
+      "value": "EccCorrectableStorm",
+      "anomaly": true
+    },
+    {
+      "id": "E2",
+      "source": "event",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "Event XidFatal: SimGPUError=True: GPU 0 Xid 79: fell off the bus (no response)",
+      "value": "XidFatal",
+      "anomaly": true
+    },
+    {
+      "id": "E3",
+      "source": "prometheus",
+      "signal": "gpu_missing",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "GPUs answering on the node: 7 of 8",
+      "value": 7.0,
+      "anomaly": true
+    },
+    {
+      "id": "E4",
+      "source": "log",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T21:19:38.412000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimGPUError\", \"reason\": \"XidFatal\", \"detail\": \"GPU 0 Xid 79: fell off the bus (no response)\"}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E5",
+      "source": "log",
+      "signal": "xid",
+      "time": "2026-12-08T21:19:43.389000+00:00",
+      "summary": "agent log: GPU Xid error {\"gpu\": 0, \"xid\": 79, \"uuid\": \"GPU-49eb5132-fc3a-08bc-97ef-93d4917c9a43\"}",
+      "value": 79,
+      "anomaly": true
+    },
+    {
+      "id": "E6",
+      "source": "event",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T21:15:27+00:00",
+      "summary": "Event EccUncorrectable: SimGPUError=True: GPU 0 Xid 48: double-bit ECC error (earlier episode, closed at 21:15:57)",
+      "value": "EccUncorrectable",
+      "anomaly": false
+    },
+    {
+      "id": "E7",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T21:16:07+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-211527-worker: gpu_ecc_uncorrectable (baseline_only) at /incidents/inc-20261208-211527-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E8",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T21:16:57+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-211638-worker: gpu_ecc_sbe_storm (baseline_only) at /incidents/inc-20261208-211638-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E9",
+      "source": "event",
+      "signal": "event:NodeNotSchedulable",
+      "time": "2026-12-08T21:19:43+00:00",
+      "summary": "Event NodeNotSchedulable: Node nodemedic-worker status is now: NodeNotSchedulable",
+      "value": "NodeNotSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E10",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T21:09:57+00:00",
+      "summary": "Event NodeResetCompleted: reset 8e8ed84b-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E11",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T21:15:57+00:00",
+      "summary": "Event NodeResetCompleted: reset 1cdb81a2-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E12",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T21:20:08+00:00",
+      "summary": "Event NodeResetCompleted: reset f053aeb9-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E13",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T21:15:37+00:00",
+      "summary": "Event NodeResetStarted: reset 1cdb81a2-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E14",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T21:19:48+00:00",
+      "summary": "Event NodeResetStarted: reset f053aeb9-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E15",
+      "source": "event",
+      "signal": "event:NodeSchedulable",
+      "time": "2026-12-08T21:17:51+00:00",
+      "summary": "Event NodeSchedulable: Node nodemedic-worker status is now: NodeSchedulable",
+      "value": "NodeSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E16",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T21:15:28+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-gpu-fatal-20261208211528: plan FullCycle for gpu-fatal (gpu-fatal (EccUncorrectable))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E17",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T21:16:53+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-gpu-ecc-storm-20261208211653: plan CordonOnly for gpu-ecc-storm (gpu-ecc-storm (EccCorrectableStorm))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E18",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T21:19:40+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-gpu-fatal-20261208211940: plan FullCycle for gpu-fatal (gpu-fatal (XidFatal))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E19",
+      "source": "prometheus",
+      "signal": "collective",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "collective check: 0% of this node's links degraded",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E20",
+      "source": "prometheus",
+      "signal": "cpu_pressure",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "node cgroup CPU pressure (PSI some avg10) peaked at 1%",
+      "value": 1.07,
+      "anomaly": false
+    },
+    {
+      "id": "E21",
+      "source": "prometheus",
+      "signal": "ecc_dbe",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "double-bit ECC errors: 0",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E22",
+      "source": "prometheus",
+      "signal": "ecc_sbe",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "single-bit ECC errors: +0 per minute (normal)",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E23",
+      "source": "prometheus",
+      "signal": "gpu_temp",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "max GPU temperature 49 C (normal, limit 90 C)",
+      "value": 49.1,
+      "anomaly": false
+    },
+    {
+      "id": "E24",
+      "source": "prometheus",
+      "signal": "kubelet",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "kubelet healthz answering",
+      "value": 1.0,
+      "anomaly": false
+    },
+    {
+      "id": "E25",
+      "source": "log",
+      "signal": "condition:SimGPUError",
+      "time": "2026-12-08T21:15:27.870000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimGPUError\", \"reason\": \"EccUncorrectable\", \"detail\": \"GPU 0 Xid 48: double-bit ECC error\"} (earlier episode, closed at 21:15:57)",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E26",
+      "source": "log",
+      "signal": "log",
+      "time": "2026-12-08T21:15:37.858000+00:00",
+      "summary": "agent log: reset requested: node going dark {\"uid\": \"1cdb81a2-1\", \"seconds\": 20.0}",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E27",
+      "source": "log",
+      "signal": "log",
+      "time": "2026-12-08T21:19:48.387000+00:00",
+      "summary": "agent log: reset requested: node going dark {\"uid\": \"f053aeb9-1\", \"seconds\": 20.0}",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E28",
+      "source": "log",
+      "signal": "xid",
+      "time": "2026-12-08T21:15:27.862000+00:00",
+      "summary": "agent log: GPU Xid error {\"gpu\": 0, \"xid\": 48, \"uuid\": \"GPU-49eb5132-fc3a-08bc-97ef-93d4917c9a43\"} (earlier episode, closed at 21:15:57)",
+      "value": 48,
+      "anomaly": false
+    },
+    {
+      "id": "E29",
+      "source": "remediation",
+      "signal": "remediation",
+      "time": "2026-12-08T21:19:38+00:00",
+      "summary": "NodeRemediation nodemedic-worker-gpu-fatal-20261208211940: class gpu-fatal, plan FullCycle, phase Succeeded",
+      "value": "Succeeded",
+      "anomaly": false
+    }
+  ],
+  "baseline_rule": "node condition reason XidFatal",
+  "nodes": [
+    "nodemedic-control-plane",
+    "nodemedic-worker",
+    "nodemedic-worker2"
+  ],
+  "window": "21:09:38 to 21:19:58 UTC",
+  "validation_errors": [],
+  "timeline": [
+    [
+      "Cordoning",
+      "2026-12-08T21:19:40Z"
+    ],
+    [
+      "Pending",
+      "2026-12-08T21:19:40Z"
+    ],
+    [
+      "Draining",
+      "2026-12-08T21:19:42Z"
+    ],
+    [
+      "Resetting",
+      "2026-12-08T21:19:44Z"
+    ],
+    [
+      "Verifying",
+      "2026-12-08T21:20:08Z"
+    ],
+    [
+      "Uncordoning",
+      "2026-12-08T21:20:14Z"
+    ],
+    [
+      "Succeeded",
+      "2026-12-08T21:20:16Z"
+    ]
+  ]
+}

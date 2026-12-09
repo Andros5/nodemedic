@@ -77,6 +77,18 @@ What the numbers say:
   [docs/slo.md](docs/slo.md)).
 <!-- RESULTS:END -->
 
+### Screenshots
+
+From a real run on GitHub Actions (`demo-video.yml`, lite profile): an Xid 79 on
+`nodemedic-worker2` is remediated while the inference SLO holds. The inference engine is the
+stub here, because llama.cpp on a 2-CPU runner cannot meet a 4 s threshold.
+
+![Fleet dashboard: worker2 remediating (blue) after an Xid 79, GPUs visible dropping to 7](docs/img/fleet.jpg)
+
+![SLO dashboard: error budget, good requests, burn rate and goodput during the fault](docs/img/slo.jpg)
+
+![Argo CD: the app of apps with every application Healthy and Synced](docs/img/argocd.jpg)
+
 ## Quickstart
 
 Prerequisites: Docker, Terraform ≥ 1.9, kubectl, kind, [uv](https://docs.astral.sh/uv/),

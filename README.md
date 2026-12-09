@@ -40,18 +40,41 @@ flowchart LR
 ## Results
 
 <!-- RESULTS:START -->
-Measured on the lite profile (2 GPU workers) during development:
+50 seeded faults injected by the CI campaign on the lite profile (2 GPU workers, a 2-CPU
+GitHub runner); full report in [eval/reports/campaign-v2.md](eval/reports/campaign-v2.md).
 
-| Fault | Plan | Detection to back in service |
+| Metric | Value |
+|---|---|
+| Faults remediated (of those that need it) | 44/44, none missed |
+| False positives (remediation without a fault) | 0 |
+| MTTR P50 / P95 (detection to back in service) | 53 s / 64 s |
+| Time to detect P50 / P95 | 12.2 s / 47.6 s |
+| Root cause correct: rule baseline | 43/46 (93%) |
+| Root cause correct: copilot (qwen3.5:2b on CPU) | 34/46 (74%) |
+| Copilot answers rejected by the validator (rules answered) | 19/46 |
+| Reports whose citations all point at real evidence | 46/46 |
+
+| Fault | Plan | MTTR P50 |
 |---|---|---|
-| xid-79 (GPU off the bus) | cordon, drain, reset, verify | 43 s |
+| xid-79 (GPU off the bus) | cordon, drain, reset, verify | 38.5 s |
+| xid-48 (uncorrectable ECC) | cordon, drain, reset, verify | 39 s |
 | kubelet-down | cordon, reset (no drain) | 37 s |
-| cpu-pressure (noisy neighbour) | cordon, drain, reset, verify | 54 s |
-| xid-48 persistent | two resets, then Failed (node left cordoned) | 306 s |
-| third fault on one node | drained and quarantined | |
+| net-degraded | cordon, drain, reset, verify | 53.5 s |
+| cpu-pressure (noisy neighbour) | cordon, drain, reset, verify | 59 s |
+| thermal | cordon, drain, reset, verify | 63 s |
+| ecc-sbe storm | cordon, drain, reset, verify | 63.5 s |
+| xid-13 (application fault) | no action: the node is healthy | |
 
-The 50-fault campaign (MTTR, availability, goodput, copilot vs rule-based baseline) is in
-[eval/reports](eval/reports).
+What the numbers say:
+- The control loop is the reliable part: every fault that needed a remediation got one,
+  and no healthy node was touched.
+- A 2B model on two CPU cores is worse than the rules at naming the root cause. The
+  validator is what keeps that safe: every answer it rejected fell back to the rules, and
+  no report cited evidence that does not exist.
+- LLM availability in CI (27%) is not a property of NodeMedic: on two CPUs the model's P95
+  latency is 30 s even before the first fault, so the SLO threshold cannot be calibrated
+  there ([ADR 0019](docs/adr/0019-the-ci-campaign-replays-evidence-packs-through-the-model.md),
+  [docs/slo.md](docs/slo.md)).
 <!-- RESULTS:END -->
 
 ## Quickstart

@@ -1,0 +1,309 @@
+{
+  "id": "inc-20261208-194241-worker",
+  "node": "nodemedic-worker",
+  "opened_at": "2026-12-08T19:42:41+00:00",
+  "t0": "2026-12-08T19:42:41+00:00",
+  "triggers": [
+    "NodeRemediation"
+  ],
+  "root_cause_label": "gpu_ecc_sbe_storm",
+  "affected_node": "nodemedic-worker",
+  "confidence": 0.6,
+  "summary": "Rule-based baseline: node condition reason EccCorrectableStorm on nodemedic-worker.",
+  "source": "baseline_only",
+  "baseline_label": "gpu_ecc_sbe_storm",
+  "citations_valid": true,
+  "cited_ids": [
+    "E1"
+  ],
+  "relevant_citations": {
+    "E1": "condition:SimGPUDegraded"
+  },
+  "latency_s": 0.0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "remediation": "nodemedic-worker-gpu-thermal-20261208193935",
+  "diagnosis": {
+    "root_cause_label": "gpu_ecc_sbe_storm",
+    "affected_node": "nodemedic-worker",
+    "confidence": 0.6,
+    "summary": "Rule-based baseline: node condition reason EccCorrectableStorm on nodemedic-worker.",
+    "causal_chain": [
+      {
+        "claim": "SimGPUDegraded=True (EccCorrectableStorm): GPU 0: +56 correctable ECC errors per sample, 3 rows remapped",
+        "evidence_ids": [
+          "E1"
+        ]
+      }
+    ],
+    "ruled_out": [],
+    "next_steps": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "condition",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "SimGPUDegraded=True (EccCorrectableStorm): GPU 0: +56 correctable ECC errors per sample, 3 rows remapped",
+      "value": "EccCorrectableStorm",
+      "anomaly": true
+    },
+    {
+      "id": "E2",
+      "source": "event",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "Event EccCorrectableStorm: SimGPUDegraded=True: GPU 0: +56 correctable ECC errors per sample, 3 rows remapped",
+      "value": "EccCorrectableStorm",
+      "anomaly": true
+    },
+    {
+      "id": "E3",
+      "source": "prometheus",
+      "signal": "cpu_pressure",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "node cgroup CPU pressure (PSI some avg10) peaked at 64%",
+      "value": 63.85,
+      "anomaly": true
+    },
+    {
+      "id": "E4",
+      "source": "prometheus",
+      "signal": "ecc_sbe",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "single-bit ECC errors: +356 per minute (storm)",
+      "value": 356.0,
+      "anomaly": true
+    },
+    {
+      "id": "E5",
+      "source": "prometheus",
+      "signal": "remapped_rows",
+      "time": "2026-12-08T19:42:56+00:00",
+      "summary": "DCGM_FI_DEV_CORRECTABLE_REMAPPED_ROWS rose to 5",
+      "value": 5.0,
+      "anomaly": true
+    },
+    {
+      "id": "E6",
+      "source": "prometheus",
+      "signal": "xid",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "DCGM_FI_DEV_XID_ERRORS GPU 0 = 92",
+      "value": 92,
+      "anomaly": true
+    },
+    {
+      "id": "E7",
+      "source": "log",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T19:42:41.056000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimGPUDegraded\", \"reason\": \"EccCorrectableStorm\", \"detail\": \"GPU 0: +56 correctable ECC errors per sample, 3 rows remapped\"}",
+      "value": null,
+      "anomaly": true
+    },
+    {
+      "id": "E8",
+      "source": "event",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T19:39:20+00:00",
+      "summary": "Event ThermalThrottle: SimGPUDegraded=True: GPU 0 at 95 C, thermal violations rising (earlier episode, closed at 19:40:10)",
+      "value": "ThermalThrottle",
+      "anomaly": false
+    },
+    {
+      "id": "E9",
+      "source": "event",
+      "signal": "event:IncidentReportReady",
+      "time": "2026-12-08T19:40:21+00:00",
+      "summary": "Event IncidentReportReady: inc-20261208-193920-worker: gpu_thermal (baseline_only) at /incidents/inc-20261208-193920-worker",
+      "value": "IncidentReportReady",
+      "anomaly": false
+    },
+    {
+      "id": "E10",
+      "source": "event",
+      "signal": "event:NodeNotSchedulable",
+      "time": "2026-12-08T19:39:38+00:00",
+      "summary": "Event NodeNotSchedulable: Node nodemedic-worker status is now: NodeNotSchedulable",
+      "value": "NodeNotSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E11",
+      "source": "event",
+      "signal": "event:NodeResetCompleted",
+      "time": "2026-12-08T19:40:10+00:00",
+      "summary": "Event NodeResetCompleted: reset 4cc02f08-1 completed",
+      "value": "NodeResetCompleted",
+      "anomaly": false
+    },
+    {
+      "id": "E12",
+      "source": "event",
+      "signal": "event:NodeResetStarted",
+      "time": "2026-12-08T19:39:50+00:00",
+      "summary": "Event NodeResetStarted: reset 4cc02f08-1: node going dark for 20s",
+      "value": "NodeResetStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E13",
+      "source": "event",
+      "signal": "event:NodeSchedulable",
+      "time": "2026-12-08T19:40:19+00:00",
+      "summary": "Event NodeSchedulable: Node nodemedic-worker status is now: NodeSchedulable",
+      "value": "NodeSchedulable",
+      "anomaly": false
+    },
+    {
+      "id": "E14",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T19:39:35+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-gpu-thermal-20261208193935: plan FullCycle for gpu-thermal (gpu-thermal (ThermalThrottle))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E15",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T19:39:40+00:00",
+      "summary": "Event PodEvicted: evicted inference/llm-server-649869678d-dgpvs",
+      "value": "PodEvicted",
+      "anomaly": false
+    },
+    {
+      "id": "E16",
+      "source": "event",
+      "signal": "remediation",
+      "time": "2026-12-08T19:42:57+00:00",
+      "summary": "Event RemediationStarted: nodemedic-worker-gpu-ecc-storm-20261208194257: plan CordonOnly for gpu-ecc-storm (gpu-ecc-storm (EccCorrectableStorm))",
+      "value": "RemediationStarted",
+      "anomaly": false
+    },
+    {
+      "id": "E17",
+      "source": "prometheus",
+      "signal": "collective",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "collective check: 0% of this node's links degraded",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E18",
+      "source": "prometheus",
+      "signal": "ecc_dbe",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "double-bit ECC errors: 0",
+      "value": 0.0,
+      "anomaly": false
+    },
+    {
+      "id": "E19",
+      "source": "prometheus",
+      "signal": "gpu_missing",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "GPUs answering on the node: 8 of 8",
+      "value": 8.0,
+      "anomaly": false
+    },
+    {
+      "id": "E20",
+      "source": "prometheus",
+      "signal": "gpu_temp",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "max GPU temperature 48 C (normal, limit 90 C)",
+      "value": 48.4,
+      "anomaly": false
+    },
+    {
+      "id": "E21",
+      "source": "prometheus",
+      "signal": "kubelet",
+      "time": "2026-12-08T19:42:41+00:00",
+      "summary": "kubelet healthz answering",
+      "value": 1.0,
+      "anomaly": false
+    },
+    {
+      "id": "E22",
+      "source": "log",
+      "signal": "collective",
+      "time": "2026-12-08T19:33:26.203000+00:00",
+      "summary": "agent log: collective check degraded {\"detail\": \"1/2 links degraded: nodemedic-worker2 rtt=0ms bw=0.04Gbps\", \"ratio\": 0.5} (earlier episode, closed at 19:40:10)",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E23",
+      "source": "log",
+      "signal": "condition:SimGPUDegraded",
+      "time": "2026-12-08T19:39:20.609000+00:00",
+      "summary": "agent log: condition set {\"condition\": \"SimGPUDegraded\", \"reason\": \"ThermalThrottle\", \"detail\": \"GPU 0 at 95 C, thermal violations rising\"} (earlier episode, closed at 19:40:10)",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E24",
+      "source": "log",
+      "signal": "log",
+      "time": "2026-12-08T19:39:50.383000+00:00",
+      "summary": "agent log: reset requested: node going dark {\"uid\": \"4cc02f08-1\", \"seconds\": 20.0}",
+      "value": null,
+      "anomaly": false
+    },
+    {
+      "id": "E25",
+      "source": "remediation",
+      "signal": "remediation",
+      "time": "2026-12-08T19:39:20+00:00",
+      "summary": "NodeRemediation nodemedic-worker-gpu-thermal-20261208193935: class gpu-thermal, plan FullCycle, phase Succeeded",
+      "value": "Succeeded",
+      "anomaly": false
+    }
+  ],
+  "baseline_rule": "node condition reason EccCorrectableStorm",
+  "nodes": [
+    "nodemedic-control-plane",
+    "nodemedic-worker",
+    "nodemedic-worker2"
+  ],
+  "window": "19:32:41 to 19:43:01 UTC",
+  "validation_errors": [],
+  "timeline": [
+    [
+      "Cordoning",
+      "2026-12-08T19:39:35Z"
+    ],
+    [
+      "Pending",
+      "2026-12-08T19:39:35Z"
+    ],
+    [
+      "Draining",
+      "2026-12-08T19:39:37Z"
+    ],
+    [
+      "Resetting",
+      "2026-12-08T19:39:46Z"
+    ],
+    [
+      "Verifying",
+      "2026-12-08T19:40:10Z"
+    ],
+    [
+      "Uncordoning",
+      "2026-12-08T19:40:17Z"
+    ],
+    [
+      "Succeeded",
+      "2026-12-08T19:40:19Z"
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "campaign": "campaign-v2",
+  "seed": 42,
+  "count": 50,
+  "started_at": "2026-12-08T19:39:07Z",
+  "finished_at": "2026-12-08T21:23:41Z",
+  "nodes": [
+    "gpu-1",
+    "gpu-2"
+  ],
+  "policy_overrides": {
+    "rate-limit-per-hour": 600,
+    "node-backoff-seconds": 0,
+    "repeat-offender-threshold": 1000
+  },
+  "prometheus": {
+    "availability": 0.2701357912189099,
+    "success_ratio": 0.9575235792031782,
+    "service_goodput": 0.26726777553815145,
+    "requests": 1581.7748654042548,
+    "p95_latency_s": 30.0
+  },
+  "baseline": {
+    "availability": 0.08153605633802817,
+    "success_ratio": 0.7887323943661972,
+    "service_goodput": 0.1040454230809966,
+    "requests": 74.73684210526315,
+    "p95_latency_s": 30.0,
+    "suggested_threshold_s": 45.0,
+    "window_s": 300.0
+  }
+}

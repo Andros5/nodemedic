@@ -31,3 +31,6 @@ eval/runs/
 eval/ledger/*.meta.json
 # sandbox dev runs; real campaign results are committed from campaign/<name>
 eval/reports/sb-*.md
+
+# Local notes for coding agents; not part of the project.
+/CLAUDE.md

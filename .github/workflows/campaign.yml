@@ -71,7 +71,13 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL https://ollama.com/install.sh | sh
-          for i in $(seq 1 30); do curl -fs http://localhost:11434/api/version && break; sleep 2; done
+          # The installer starts a systemd unit, but it is not always up yet (or at all).
+          sudo systemctl start ollama 2>/dev/null || true
+          up() { curl -fs http://localhost:11434/api/version >/dev/null; }
+          for i in $(seq 1 30); do up && break; sleep 2; done
+          if ! up; then (ollama serve >/tmp/ollama.log 2>&1 &); fi
+          for i in $(seq 1 60); do up && break; sleep 2; done
+          up || { cat /tmp/ollama.log || true; exit 1; }
           ollama pull "${{ inputs.copilot_model }}"
       - name: replay the evidence packs through the model
         if: always()

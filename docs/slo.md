@@ -38,6 +38,9 @@ Multiply by 1.5, round up to the next half second, set `loadgen.sloThresholdSeco
 measured at 0.25 requests/s on a 2-CPU runner (ADR 0019), so it is a lower bound for the
 demo's T, not a replacement for it.
 
+For reference, campaign-v2 measured a fault-free P95 of 30 s on that runner (suggested
+T = 45 s), which is why its 27% availability says nothing about the demo machine.
+
 ## Burn-rate alerts
 
 Burn rate = error ratio / (1 − SLO). A burn rate of 1 spends exactly the budget over the

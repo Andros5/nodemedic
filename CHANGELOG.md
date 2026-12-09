@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Results of the 50-fault CI campaign (campaign-v2) in `eval/reports` and the README:
+  44/44 remediated, 0 false positives, MTTR P50 53 s; copilot 34/46 vs rule baseline 43/46.
+
 ### Changed
 - The copilot's JSON schema bounds every answer (summary 300 characters, 4 claims, 3
   ruled-out labels, 3 next steps) and `maxTokens` is 1000: in the first CI campaign most

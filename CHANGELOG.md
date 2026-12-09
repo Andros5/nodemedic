@@ -16,6 +16,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   A failing answer gets the repair turn, then falls back to the rule baseline.
 
 ### Fixed
+- The CI campaign and replay workflows wait for Ollama to answer before pulling the model,
+  and start `ollama serve` themselves when the installer's service is not up.
 - The Remediation dashboard read "No data" (or 0) after the first remediation: labelled
   counters and histograms are now created at zero when the controller starts, so
   `increase()` has a sample to compare with.

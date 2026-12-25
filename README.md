@@ -50,8 +50,9 @@ GitHub runner); full report in [eval/reports/campaign-v2.md](eval/reports/campai
 | MTTR P50 / P95 (detection to back in service) | 53 s / 64 s |
 | Time to detect P50 / P95 | 12.2 s / 47.6 s |
 | Root cause correct: rule baseline | 43/46 (93%) |
-| Root cause correct: copilot (qwen3.5:2b on CPU) | 34/46 (74%) |
-| Copilot answers rejected by the validator (rules answered) | 19/46 |
+| Copilot answers accepted by the validator (qwen3.5:2b on CPU) | 27/46 |
+| Root cause correct in those 27: the model / the rules | 16/27 (59%) / 25/27 (93%) |
+| Root cause correct: copilot as shipped, the rules answering the other 19 | 34/46 (74%) |
 | Reports whose citations all point at real evidence | 46/46 |
 
 | Fault | Plan | MTTR P50 |
@@ -68,9 +69,11 @@ GitHub runner); full report in [eval/reports/campaign-v2.md](eval/reports/campai
 What the numbers say:
 - The control loop is the reliable part: every fault that needed a remediation got one,
   and no healthy node was touched.
-- A 2B model on two CPU cores is worse than the rules at naming the root cause. The
-  validator is what keeps that safe: every answer it rejected fell back to the rules, and
-  no report cited evidence that does not exist.
+- A 2B model on two CPU cores is worse than the rules at naming the root cause: 16 of its
+  27 accepted answers were right, and the rules got 25 of the same 27. Of the copilot's 34
+  correct reports, 18 were written by the rules. The validator is what keeps that safe:
+  every answer it rejected fell back to the rules, and no report cited evidence that does
+  not exist.
 - LLM availability in CI (27%) is not a property of NodeMedic: on two CPUs the model's P95
   latency is 30 s even before the first fault, so the SLO threshold cannot be calibrated
   there ([ADR 0019](docs/adr/0019-the-ci-campaign-replays-evidence-packs-through-the-model.md),
